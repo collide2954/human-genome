@@ -1,52 +1,52 @@
 export default {
-  "generated": "2026-11-29T15:28:16.058Z",
+  "generated": "2026-12-06T15:35:13.350Z",
   "asOf": {
-    "assembly": "2026-11-29T15:28:16.058Z",
-    "sequence": "2026-11-29T15:28:16.058Z",
-    "repeats": "2026-11-29T15:28:16.058Z",
-    "genes": "2026-11-29T15:28:16.058Z",
-    "catalogs": "2026-11-29T15:28:16.058Z",
-    "proteins": "2026-11-29T15:28:16.058Z",
-    "targets": "2026-11-29T15:28:16.058Z",
-    "expression": "2026-11-29T15:28:16.058Z",
-    "networks": "2026-11-29T15:28:16.058Z",
-    "pathways": "2026-11-29T15:28:16.058Z",
-    "ontology": "2026-11-29T15:28:16.058Z",
-    "regulation": "2026-11-29T15:28:16.058Z",
-    "trnas": "2026-11-29T15:28:16.058Z",
-    "encode": "2026-11-29T15:28:16.058Z",
-    "structure": "2026-11-29T15:28:16.058Z",
-    "variation": "2026-11-29T15:28:16.058Z",
-    "constraint": "2026-11-29T15:28:16.058Z",
-    "ancestry": "2026-11-29T15:28:16.058Z",
-    "ancient": "2026-11-29T15:28:16.058Z",
-    "igsr": "2026-11-29T15:28:16.058Z",
-    "assemblies": "2026-11-29T15:28:16.058Z",
-    "clinvar": "2026-11-29T15:28:16.058Z",
-    "clinvarTable": "2026-11-29T15:28:16.058Z",
-    "domains": "2026-11-29T15:28:16.058Z",
-    "clinvarGrowth": "2026-11-29T15:28:16.058Z",
-    "validity": "2026-11-29T15:28:16.058Z",
-    "regions": "2026-11-29T15:28:16.058Z",
-    "expansions": "2026-11-29T15:28:16.058Z",
-    "hpo": "2026-11-29T15:28:16.058Z",
-    "orphanet": "2026-11-29T15:28:16.058Z",
-    "gtr": "2026-11-29T15:28:16.058Z",
-    "fda": "2026-11-29T15:28:16.058Z",
-    "trials": "2026-11-29T15:28:16.058Z",
-    "intogen": "2026-11-29T15:28:16.058Z",
-    "gdc": "2026-11-29T15:28:16.058Z",
-    "cpic": "2026-11-29T15:28:16.058Z",
-    "fdaPgx": "2026-11-29T15:28:16.058Z",
-    "clinpgx": "2026-11-29T15:28:16.058Z",
-    "gwas": "2026-11-29T15:28:16.058Z",
-    "pgs": "2026-11-29T15:28:16.058Z",
-    "panukb": "2026-11-29T15:28:16.058Z",
-    "orthologs": "2026-11-29T15:28:16.058Z",
-    "compara": "2026-11-29T15:28:16.058Z",
-    "eukaryotes": "2026-11-29T15:28:16.058Z",
-    "primates": "2026-11-29T15:28:16.058Z",
-    "conservation": "2026-11-29T15:28:16.058Z"
+    "assembly": "2026-12-06T15:35:13.350Z",
+    "sequence": "2026-12-06T15:35:13.350Z",
+    "repeats": "2026-12-06T15:35:13.350Z",
+    "genes": "2026-12-06T15:35:13.350Z",
+    "catalogs": "2026-12-06T15:35:13.350Z",
+    "proteins": "2026-12-06T15:35:13.350Z",
+    "targets": "2026-12-06T15:35:13.350Z",
+    "expression": "2026-12-06T15:35:13.350Z",
+    "networks": "2026-12-06T15:35:13.350Z",
+    "pathways": "2026-12-06T15:35:13.350Z",
+    "ontology": "2026-12-06T15:35:13.350Z",
+    "regulation": "2026-12-06T15:35:13.350Z",
+    "trnas": "2026-12-06T15:35:13.350Z",
+    "encode": "2026-12-06T15:35:13.350Z",
+    "structure": "2026-12-06T15:35:13.350Z",
+    "variation": "2026-12-06T15:35:13.350Z",
+    "constraint": "2026-12-06T15:35:13.350Z",
+    "ancestry": "2026-12-06T15:35:13.350Z",
+    "ancient": "2026-12-06T15:35:13.350Z",
+    "igsr": "2026-12-06T15:35:13.350Z",
+    "assemblies": "2026-12-06T15:35:13.350Z",
+    "clinvar": "2026-12-06T15:35:13.350Z",
+    "clinvarTable": "2026-12-06T15:35:13.350Z",
+    "domains": "2026-12-06T15:35:13.350Z",
+    "clinvarGrowth": "2026-12-06T15:35:13.350Z",
+    "validity": "2026-12-06T15:35:13.350Z",
+    "regions": "2026-12-06T15:35:13.350Z",
+    "expansions": "2026-12-06T15:35:13.350Z",
+    "hpo": "2026-12-06T15:35:13.350Z",
+    "orphanet": "2026-12-06T15:35:13.350Z",
+    "gtr": "2026-12-06T15:35:13.350Z",
+    "fda": "2026-12-06T15:35:13.350Z",
+    "trials": "2026-12-06T15:35:13.350Z",
+    "intogen": "2026-12-06T15:35:13.350Z",
+    "gdc": "2026-12-06T15:35:13.350Z",
+    "cpic": "2026-12-06T15:35:13.350Z",
+    "fdaPgx": "2026-12-06T15:35:13.350Z",
+    "clinpgx": "2026-12-06T15:35:13.350Z",
+    "gwas": "2026-12-06T15:35:13.350Z",
+    "pgs": "2026-12-06T15:35:13.350Z",
+    "panukb": "2026-12-06T15:35:13.350Z",
+    "orthologs": "2026-12-06T15:35:13.350Z",
+    "compara": "2026-12-06T15:35:13.350Z",
+    "eukaryotes": "2026-12-06T15:35:13.350Z",
+    "primates": "2026-12-06T15:35:13.350Z",
+    "conservation": "2026-12-06T15:35:13.350Z"
   },
   "failed": [],
   "assembly": {
@@ -9388,17 +9388,17 @@ export default {
   },
   "catalogs": {
     "hgnc": {
-      "approved": 45470,
+      "approved": 45601,
       "locusGroups": {
-        "protein-coding gene": 19299,
-        "non-coding RNA": 10470,
-        "pseudogene": 14698,
+        "protein-coding gene": 19300,
+        "non-coding RNA": 10601,
+        "pseudogene": 14697,
         "other": 1003
       },
       "locusTypes": {
-        "gene with protein product": 19299,
-        "pseudogene": 14457,
-        "RNA, long non-coding": 7132,
+        "gene with protein product": 19300,
+        "pseudogene": 14456,
+        "RNA, long non-coding": 7263,
         "RNA, micro": 1912,
         "RNA, transfer": 591,
         "RNA, small nucleolar": 568,
@@ -9462,7 +9462,7 @@ export default {
           [2023, 312],
           [2024, 112],
           [2025, 914],
-          [2026, 567]
+          [2026, 696]
         ],
         "symbolChanged": [
           [2001, 78],
@@ -9476,7 +9476,7 @@ export default {
           [2009, 372],
           [2010, 856],
           [2011, 621],
-          [2012, 1057],
+          [2012, 1056],
           [2013, 412],
           [2014, 833],
           [2015, 234],
@@ -9490,12 +9490,12 @@ export default {
           [2023, 147],
           [2024, 36],
           [2025, 93],
-          [2026, 122]
+          [2026, 125]
         ],
         "nameChanged": [
           [2001, 65],
           [2002, 75],
-          [2003, 96],
+          [2003, 94],
           [2004, 234],
           [2005, 329],
           [2006, 494],
@@ -9504,21 +9504,21 @@ export default {
           [2009, 182],
           [2010, 513],
           [2011, 802],
-          [2012, 1554],
+          [2012, 1553],
           [2013, 699],
           [2014, 423],
           [2015, 4725],
-          [2016, 5415],
-          [2017, 1166],
-          [2018, 1775],
+          [2016, 5412],
+          [2017, 1165],
+          [2018, 1771],
           [2019, 2547],
           [2020, 470],
-          [2021, 446],
+          [2021, 445],
           [2022, 331],
           [2023, 346],
           [2024, 205],
           [2025, 404],
-          [2026, 2644]
+          [2026, 2662]
         ]
       },
       "placeholders": {
@@ -9529,7 +9529,7 @@ export default {
       "groups": [
         {
           "name": "Antisense RNAs",
-          "n": 3042
+          "n": 3159
         },
         {
           "name": "Long independently transcribed non-coding RNAs",
@@ -9549,7 +9549,7 @@ export default {
         },
         {
           "name": "Divergent transcripts",
-          "n": 762
+          "n": 776
         },
         {
           "name": "Long non-coding RNAs with non-systematic symbols",
@@ -9808,10 +9808,10 @@ export default {
       }
     },
     "geneInfo": {
-      "total": 194135,
+      "total": 194206,
       "types": {
         "biological-region": 128261,
-        "ncRNA": 22856,
+        "ncRNA": 22927,
         "protein-coding": 20602,
         "pseudo": 17512,
         "snoRNA": 1199,
@@ -9864,7 +9864,7 @@ export default {
           "n": 19
         }
       ],
-      "uncharacterized": 14396
+      "uncharacterized": 14345
     },
     "mane": {
       "release": "1.5",
@@ -15690,17 +15690,17 @@ export default {
       ]
     },
     "dosage": {
-      "date": "29 Nov,2026",
+      "date": "06 Dec,2026",
       "hi": {
         "0": 326,
         "1": 143,
         "2": 15,
-        "3": 424,
+        "3": 425,
         "30": 597,
         "40": 35
       },
       "ts": {
-        "0": 1317,
+        "0": 1318,
         "1": 10,
         "2": 1,
         "3": 3,
@@ -15709,14 +15709,14 @@ export default {
     },
     "byDosage": {
       "other": {
-        "n": 17015,
+        "n": 17014,
         "median": 0.972,
-        "counts": [2, 25, 80, 172, 242, 297, 345, 425, 468, 437, 498, 539, 571, 591, 594, 698, 707, 730, 747, 753, 836, 709, 748, 616, 567, 484, 429, 386, 349, 311, 264, 219, 237, 196, 234, 230, 275, 419, 405, 180]
+        "counts": [2, 25, 80, 171, 242, 297, 345, 425, 468, 437, 498, 539, 571, 591, 594, 698, 707, 730, 747, 753, 836, 709, 748, 616, 567, 484, 429, 386, 349, 311, 264, 219, 237, 196, 234, 230, 275, 419, 405, 180]
       },
       "sufficient": {
-        "n": 316,
-        "median": 0.278,
-        "counts": [1, 20, 40, 36, 47, 23, 23, 20, 17, 11, 9, 7, 9, 9, 2, 3, 5, 5, 6, 2, 1, 3, 3, 1, 0, 2, 0, 1, 0, 1, 0, 1, 2, 0, 1, 0, 1, 0, 3, 1]
+        "n": 317,
+        "median": 0.277,
+        "counts": [1, 20, 40, 37, 47, 23, 23, 20, 17, 11, 9, 7, 9, 9, 2, 3, 5, 5, 6, 2, 1, 3, 3, 1, 0, 2, 0, 1, 0, 1, 0, 1, 2, 0, 1, 0, 1, 0, 3, 1]
       }
     }
   },
@@ -21503,7 +21503,7 @@ export default {
     }
   },
   "assemblies": {
-    "total": 2594,
+    "total": 2595,
     "byYear": {
       "2004": {
         "Chromosome": 4
@@ -21586,7 +21586,7 @@ export default {
       "2026": {
         "Complete Genome": 3,
         "Chromosome": 637,
-        "Contig": 5,
+        "Contig": 6,
         "Scaffold": 10
       }
     },
@@ -21594,7 +21594,7 @@ export default {
       "Chromosome": 1191,
       "Complete Genome": 5,
       "Scaffold": 988,
-      "Contig": 410
+      "Contig": 411
     },
     "submitters": [
       {
@@ -24099,6 +24099,7 @@ export default {
       ["2015-12-30", 47466, "Scaffold", "GCA_001483655.1"],
       ["2019-03-04", 45618, "Scaffold", "GCA_900009345.2"],
       ["2011-01-06", 23924, "Scaffold", "GCA_000185165.1"],
+      ["2026-11-25", 16565, "Contig", "GCA_990208002.1"],
       ["2010-06-21", 887, "Scaffold", "GCA_000005465.1"],
       ["2023-05-18", 2668988, "Chromosome", "GCA_948473235.1"],
       ["2023-05-18", 2640901, "Chromosome", "GCA_948474675.1"],
@@ -24250,48 +24251,48 @@ export default {
     }
   },
   "clinvar": {
-    "release": "2026-11-22",
-    "records": 4621342,
+    "release": "2026-11-29",
+    "records": 4621475,
     "classes": {
-      "Pathogenic": 190240,
+      "Pathogenic": 190271,
       "Pathogenic/Likely pathogenic": 45839,
-      "Likely pathogenic": 132173,
-      "Uncertain significance": 2392498,
+      "Likely pathogenic": 132233,
+      "Uncertain significance": 2392530,
       "Likely benign": 1143472,
-      "Benign/Likely benign": 84594,
-      "Benign": 193176,
-      "Conflicting": 184250,
-      "Other": 11193,
+      "Benign/Likely benign": 84592,
+      "Benign": 193181,
+      "Conflicting": 184253,
+      "Other": 11197,
       "none": 243907
     },
     "consequences": {
       "splice site": {
-        "Pathogenic": 15518,
-        "Pathogenic/Likely pathogenic": 5793,
-        "Likely pathogenic": 31515,
-        "Uncertain significance": 12862,
+        "Pathogenic": 15521,
+        "Pathogenic/Likely pathogenic": 5794,
+        "Likely pathogenic": 31517,
+        "Uncertain significance": 12864,
         "Likely benign": 980,
         "Benign/Likely benign": 114,
         "Benign": 234,
-        "Conflicting": 2630,
+        "Conflicting": 2631,
         "Other": 324
       },
       "nonsense": {
-        "Pathogenic": 54824,
-        "Pathogenic/Likely pathogenic": 11812,
-        "Likely pathogenic": 21022,
-        "Uncertain significance": 14259,
+        "Pathogenic": 54827,
+        "Pathogenic/Likely pathogenic": 11815,
+        "Likely pathogenic": 21031,
+        "Uncertain significance": 14260,
         "Likely benign": 849,
         "Benign/Likely benign": 66,
         "Benign": 227,
         "Conflicting": 2492,
-        "Other": 506
+        "Other": 507
       },
       "frameshift": {
-        "Pathogenic": 91144,
-        "Pathogenic/Likely pathogenic": 12901,
-        "Likely pathogenic": 37609,
-        "Uncertain significance": 20019,
+        "Pathogenic": 91169,
+        "Pathogenic/Likely pathogenic": 12898,
+        "Likely pathogenic": 37639,
+        "Uncertain significance": 20021,
         "Likely benign": 958,
         "Benign/Likely benign": 68,
         "Benign": 419,
@@ -24316,40 +24317,40 @@ export default {
         "Uncertain significance": 3425,
         "Likely benign": 194,
         "Benign/Likely benign": 35,
-        "Benign": 64,
-        "Conflicting": 373,
+        "Benign": 65,
+        "Conflicting": 372,
         "Other": 12
       },
       "in-frame indel": {
-        "Pathogenic": 1543,
-        "Pathogenic/Likely pathogenic": 490,
+        "Pathogenic": 1544,
+        "Pathogenic/Likely pathogenic": 489,
         "Likely pathogenic": 1833,
-        "Uncertain significance": 22428,
+        "Uncertain significance": 22427,
         "Likely benign": 1813,
         "Benign/Likely benign": 685,
         "Benign": 715,
-        "Conflicting": 2329,
+        "Conflicting": 2330,
         "Other": 230
       },
       "missense": {
-        "Pathogenic": 22461,
-        "Pathogenic/Likely pathogenic": 13163,
-        "Likely pathogenic": 35828,
-        "Uncertain significance": 2185154,
+        "Pathogenic": 22458,
+        "Pathogenic/Likely pathogenic": 13162,
+        "Likely pathogenic": 35846,
+        "Uncertain significance": 2185179,
         "Likely benign": 109944,
         "Benign/Likely benign": 17023,
-        "Benign": 27968,
-        "Conflicting": 123396,
-        "Other": 4538
+        "Benign": 27970,
+        "Conflicting": 123399,
+        "Other": 4540
       },
       "synonymous": {
         "Pathogenic": 285,
         "Pathogenic/Likely pathogenic": 179,
         "Likely pathogenic": 365,
-        "Uncertain significance": 21589,
-        "Likely benign": 636833,
-        "Benign/Likely benign": 46123,
-        "Benign": 35846,
+        "Uncertain significance": 21590,
+        "Likely benign": 636832,
+        "Benign/Likely benign": 46122,
+        "Benign": 35848,
         "Conflicting": 29445,
         "Other": 411
       },
@@ -24357,7 +24358,7 @@ export default {
         "Pathogenic": 331,
         "Pathogenic/Likely pathogenic": 66,
         "Likely pathogenic": 156,
-        "Uncertain significance": 41734,
+        "Uncertain significance": 41735,
         "Likely benign": 15745,
         "Benign/Likely benign": 2532,
         "Benign": 17352,
@@ -24365,15 +24366,15 @@ export default {
         "Other": 620
       },
       "intron": {
-        "Pathogenic": 1674,
-        "Pathogenic/Likely pathogenic": 805,
+        "Pathogenic": 1676,
+        "Pathogenic/Likely pathogenic": 806,
         "Likely pathogenic": 2191,
-        "Uncertain significance": 58001,
-        "Likely benign": 371331,
-        "Benign/Likely benign": 17470,
+        "Uncertain significance": 58002,
+        "Likely benign": 371332,
+        "Benign/Likely benign": 17469,
         "Benign": 104845,
-        "Conflicting": 17788,
-        "Other": 2747
+        "Conflicting": 17787,
+        "Other": 2748
       },
       "non-coding RNA": {
         "Pathogenic": 43,
@@ -24400,7 +24401,7 @@ export default {
       "none": {
         "Pathogenic": 1274,
         "Pathogenic/Likely pathogenic": 215,
-        "Likely pathogenic": 736,
+        "Likely pathogenic": 737,
         "Uncertain significance": 9295,
         "Likely benign": 4002,
         "Benign/Likely benign": 427,
@@ -24410,31 +24411,31 @@ export default {
       }
     },
     "stars": {
-      "Pathogenic": [19871, 126301, 34222, 9823, 23],
+      "Pathogenic": [19871, 126307, 34224, 9846, 23],
       "Pathogenic/Likely pathogenic": [576, 30, 45227, 6, 0],
-      "Likely pathogenic": [9193, 106463, 13467, 3050, 0],
-      "Uncertain significance": [33738, 2026864, 327810, 4086, 0],
-      "Likely benign": [25471, 935104, 180024, 2873, 0],
-      "Benign/Likely benign": [109, 377, 84106, 2, 0],
-      "Benign": [6336, 100850, 83110, 2880, 0],
-      "Conflicting": [343, 183905, 0, 2, 0],
-      "Other": [10805, 114, 168, 78, 28]
+      "Likely pathogenic": [9192, 106509, 13472, 3060, 0],
+      "Uncertain significance": [33737, 2026888, 327816, 4089, 0],
+      "Likely benign": [25471, 935094, 180018, 2889, 0],
+      "Benign/Likely benign": [109, 377, 84104, 2, 0],
+      "Benign": [6336, 100850, 83107, 2888, 0],
+      "Conflicting": [343, 183908, 0, 2, 0],
+      "Other": [10808, 114, 169, 78, 28]
     },
     "types": {
-      "Deletion": 175275,
-      "single nucleotide variant": 4290204,
-      "Microsatellite": 41394,
-      "Insertion": 15883,
-      "Indel": 21121,
-      "Duplication": 75203,
+      "Deletion": 175312,
+      "single nucleotide variant": 4290277,
+      "Microsatellite": 41398,
+      "Insertion": 15884,
+      "Indel": 21123,
+      "Duplication": 75219,
       "Variation": 698,
       "Inversion": 1564
     },
     "origin": {
-      "germline": 4311528,
+      "germline": 4311618,
       "somatic": 7008,
       "both": 3510,
-      "unknown": 299296
+      "unknown": 299339
     },
     "oncogenicity": {
       "Likely oncogenic": 1299,
@@ -24452,21 +24453,21 @@ export default {
       "Tier IV - Benign/Likely benign": 41
     },
     "spectrum": {
-      "plp": [1880, 5957, 1385, 1329, 1318, 1298, 1015, 2094, 1366, 1830, 1288, 972, 4432, 4242, 3343, 3793, 1783, 3635, 1503, 1903, 879, 951, 1212, 2589, 670, 685, 780, 890, 3047, 746, 715, 1505, 6148, 9398, 4133, 2334, 13063, 3467, 7795, 4773, 7051, 3008, 4597, 1391, 4341, 3284, 4779, 1801, 529, 1082, 1642, 403, 639, 566, 1726, 519, 1135, 723, 1369, 417, 1712, 1564, 2434, 811, 1067, 1108, 2041, 1042, 2304, 1175, 6707, 1170, 3085, 746, 2204, 618, 358, 680, 819, 646, 513, 544, 1837, 560, 645, 365, 2432, 563, 1347, 375, 1626, 344, 1307, 286, 460, 295],
-      "blb": [7153, 6554, 4222, 2404, 9809, 11570, 10641, 5290, 9246, 9308, 10985, 3706, 6881, 8179, 4547, 6910, 7354, 3667, 3285, 3793, 11291, 14865, 13271, 11003, 6545, 6566, 5755, 4811, 8513, 9085, 4093, 12951, 39016, 26953, 57551, 29255, 38380, 40092, 76423, 51022, 28557, 30282, 54540, 37324, 28431, 32572, 38472, 36506, 3393, 3414, 4884, 2734, 2271, 4587, 7093, 2897, 1786, 2665, 4121, 1871, 4056, 3134, 3128, 4151, 27320, 11409, 45030, 27113, 11602, 15312, 36844, 23399, 11367, 9489, 22111, 16960, 13548, 13172, 19167, 22191, 2480, 1599, 4705, 2257, 2775, 6427, 12582, 5748, 1861, 2221, 6471, 2256, 3612, 4587, 6451, 7542],
+      "plp": [1880, 5958, 1386, 1329, 1319, 1298, 1016, 2095, 1367, 1832, 1288, 972, 4433, 4244, 3344, 3794, 1784, 3634, 1503, 1903, 879, 951, 1211, 2590, 670, 685, 780, 890, 3047, 746, 715, 1505, 6148, 9400, 4134, 2335, 13063, 3468, 7795, 4773, 7053, 3009, 4597, 1392, 4342, 3284, 4778, 1802, 529, 1082, 1643, 403, 639, 566, 1727, 519, 1135, 724, 1370, 417, 1713, 1564, 2435, 811, 1067, 1109, 2042, 1042, 2304, 1175, 6708, 1170, 3086, 746, 2205, 618, 358, 679, 819, 646, 513, 544, 1837, 560, 645, 365, 2432, 563, 1347, 375, 1626, 344, 1307, 286, 460, 296],
+      "blb": [7153, 6554, 4222, 2404, 9809, 11570, 10641, 5290, 9246, 9308, 10985, 3706, 6881, 8179, 4547, 6910, 7354, 3667, 3285, 3793, 11291, 14865, 13271, 11003, 6545, 6566, 5755, 4811, 8513, 9085, 4093, 12951, 39016, 26953, 57551, 29255, 38380, 40092, 76423, 51022, 28558, 30282, 54541, 37324, 28431, 32572, 38472, 36506, 3393, 3414, 4884, 2734, 2271, 4587, 7093, 2897, 1786, 2665, 4121, 1871, 4056, 3134, 3128, 4151, 27320, 11409, 45030, 27113, 11602, 15312, 36844, 23399, 11367, 9489, 22111, 16960, 13548, 13172, 19167, 22191, 2480, 1600, 4705, 2257, 2775, 6427, 12582, 5748, 1861, 2221, 6471, 2256, 3612, 4587, 6451, 7542],
       "mismatches": 0,
       "skipped": 543
     },
     "genes": {
-      "date": "November 22, 2026",
-      "genes": 19260,
+      "date": "November 29, 2026",
+      "genes": 19259,
       "withPlp": 8550,
-      "plp": 413352,
-      "vus": 2601977,
+      "plp": 413459,
+      "vus": 2601926,
       "top": [
         {
           "gene": "TTN",
-          "plp": 6208,
+          "plp": 6210,
           "vus": 12674,
           "conflicts": 4591,
           "alleles": 41475
@@ -24480,7 +24481,7 @@ export default {
         },
         {
           "gene": "NF1",
-          "plp": 6006,
+          "plp": 6012,
           "vus": 5953,
           "conflicts": 1439,
           "alleles": 18013
@@ -24550,7 +24551,7 @@ export default {
         },
         {
           "gene": "LDLR",
-          "plp": 2343,
+          "plp": 2344,
           "vus": 1231,
           "conflicts": 352,
           "alleles": 4965
@@ -24599,37 +24600,37 @@ export default {
         },
         {
           "gene": "COL4A5",
-          "plp": 1656,
+          "plp": 1657,
           "vus": 637,
           "conflicts": 163,
           "alleles": 3929
         }
       ],
-      "lorenz": [0, 0.311, 0.4148, 0.4862, 0.5395, 0.5848, 0.6235, 0.6582, 0.6884, 0.7155, 0.7391, 0.7602, 0.779, 0.7963, 0.812, 0.8264, 0.8392, 0.8511, 0.8618, 0.8717, 0.8807, 0.8891, 0.8968, 0.9039, 0.9104, 0.9165, 0.922, 0.9272, 0.9319, 0.9363, 0.9403, 0.9441, 0.9476, 0.9508, 0.9539, 0.9567, 0.9593, 0.9617, 0.9639, 0.966, 0.9679, 0.9698, 0.9714, 0.973, 0.9745, 0.9759, 0.9772, 0.9784, 0.9795, 0.9806, 0.9816, 0.9826, 0.9834, 0.9842, 0.985, 0.9859, 0.9865, 0.9871, 0.9877, 0.9884, 0.989, 0.9896, 0.99, 0.9904, 0.9908, 0.9913, 0.9917, 0.9921, 0.9925, 0.9929, 0.9933, 0.9937, 0.9942, 0.9944, 0.9946, 0.9948, 0.995, 0.9952, 0.9954, 0.9957, 0.9959, 0.9961, 0.9963, 0.9965, 0.9967, 0.9969, 0.9971, 0.9973, 0.9975, 0.9977, 0.9979, 0.9981, 0.9983, 0.9986, 0.9988, 0.999, 0.9992, 0.9994, 0.9996, 0.9998, 1]
+      "lorenz": [0, 0.311, 0.4148, 0.4861, 0.5395, 0.5847, 0.6235, 0.6582, 0.6884, 0.7155, 0.7391, 0.7602, 0.779, 0.7963, 0.812, 0.8264, 0.8392, 0.851, 0.8618, 0.8717, 0.8807, 0.8891, 0.8968, 0.9039, 0.9104, 0.9164, 0.922, 0.9272, 0.9319, 0.9363, 0.9403, 0.9441, 0.9475, 0.9508, 0.9538, 0.9567, 0.9593, 0.9617, 0.9639, 0.966, 0.9679, 0.9698, 0.9714, 0.973, 0.9745, 0.9759, 0.9772, 0.9784, 0.9795, 0.9806, 0.9816, 0.9826, 0.9834, 0.9842, 0.985, 0.9859, 0.9865, 0.9871, 0.9877, 0.9884, 0.989, 0.9896, 0.99, 0.9904, 0.9908, 0.9913, 0.9917, 0.9921, 0.9925, 0.9929, 0.9933, 0.9937, 0.9942, 0.9944, 0.9946, 0.9948, 0.995, 0.9952, 0.9955, 0.9957, 0.9959, 0.9961, 0.9963, 0.9965, 0.9967, 0.9969, 0.9971, 0.9973, 0.9975, 0.9977, 0.9979, 0.9981, 0.9983, 0.9986, 0.9988, 0.999, 0.9992, 0.9994, 0.9996, 0.9998, 1]
     },
     "organizations": {
-      "organizations": 3630,
-      "submissions": 7428594,
+      "organizations": 3632,
+      "submissions": 7428940,
       "types": [
         {
           "type": "lab",
-          "orgs": 2509,
-          "submissions": 7194744
+          "orgs": 2510,
+          "submissions": 7194983
         },
         {
           "type": "consortium",
           "orgs": 81,
-          "submissions": 79807
+          "submissions": 79867
         },
         {
           "type": "resource",
           "orgs": 18,
-          "submissions": 47625
+          "submissions": 47635
         },
         {
           "type": "clinic",
-          "orgs": 698,
-          "submissions": 44017
+          "orgs": 699,
+          "submissions": 44054
         },
         {
           "type": "other",
@@ -24656,7 +24657,7 @@ export default {
         {
           "country": "United States",
           "orgs": 613,
-          "submissions": 5891475
+          "submissions": 5891552
         },
         {
           "country": "Canada",
@@ -24671,12 +24672,12 @@ export default {
         {
           "country": "Germany",
           "orgs": 147,
-          "submissions": 207594
+          "submissions": 207748
         },
         {
           "country": "not stated",
           "orgs": 151,
-          "submissions": 59658
+          "submissions": 59662
         },
         {
           "country": "Iran",
@@ -24696,12 +24697,12 @@ export default {
         {
           "country": "China",
           "orgs": 666,
-          "submissions": 25730
+          "submissions": 25757
         },
         {
           "country": "United Kingdom",
           "orgs": 94,
-          "submissions": 23776
+          "submissions": 23829
         },
         {
           "country": "Australia",
@@ -24711,12 +24712,12 @@ export default {
         {
           "country": "India",
           "orgs": 160,
-          "submissions": 19635
+          "submissions": 19640
         },
         {
           "country": "South Korea",
-          "orgs": 45,
-          "submissions": 19471
+          "orgs": 46,
+          "submissions": 19480
         },
         {
           "country": "France",
@@ -24822,23 +24823,23 @@ export default {
         }
       ],
       "methods": {
-        "clinical testing": 6540699,
-        "research": 76863,
-        "literature only": 66217,
-        "curation": 67513,
+        "clinical testing": 6540937,
+        "research": 76901,
+        "literature only": 66227,
+        "curation": 67573,
         "phenotyping": 6723
       }
     }
   },
   "clinvarTable": {
-    "records": 4644440,
+    "records": 4644575,
     "types": {
-      "Indel": 21267,
-      "Deletion": 179252,
-      "single nucleotide variant": 4292523,
-      "Duplication": 76797,
-      "Microsatellite": 41482,
-      "Insertion": 16036,
+      "Indel": 21269,
+      "Deletion": 179289,
+      "single nucleotide variant": 4292597,
+      "Duplication": 76813,
+      "Microsatellite": 41486,
+      "Insertion": 16038,
       "Variation": 703,
       "Translocation": 28,
       "Inversion": 1582,
@@ -24848,10 +24849,10 @@ export default {
     },
     "submitters": {
       "bins": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11+"],
-      "P/LP": [256348, 56262, 22906, 12390, 7532, 5224, 3667, 2710, 2060, 1598, 6923],
-      "VUS": [2042456, 238945, 69408, 25586, 11180, 5265, 2595, 1373, 737, 482, 832],
-      "B/LB": [1041513, 224406, 71804, 31963, 17642, 10881, 7319, 5211, 3786, 2705, 9121],
-      "Conflicting": [767, 62258, 41372, 25926, 16861, 10916, 7618, 5083, 3473, 2456, 7720]
+      "P/LP": [256406, 56281, 22914, 12389, 7531, 5224, 3673, 2710, 2060, 1601, 6924],
+      "VUS": [2042480, 238951, 69407, 25586, 11181, 5266, 2595, 1373, 736, 483, 833],
+      "B/LB": [1041503, 224411, 71808, 31963, 17643, 10879, 7320, 5211, 3787, 2705, 9124],
+      "Conflicting": [767, 62262, 41375, 25927, 16861, 10914, 7619, 5084, 3473, 2454, 7717]
     },
     "evaluated": {
       "P/LP": {
@@ -24869,8 +24870,8 @@ export default {
         "1989": 42,
         "1990": 79,
         "1991": 83,
-        "1992": 152,
-        "1993": 139,
+        "1992": 151,
+        "1993": 138,
         "1994": 140,
         "1995": 188,
         "1996": 159,
@@ -24888,7 +24889,7 @@ export default {
         "2008": 392,
         "2009": 530,
         "2010": 1183,
-        "2011": 2935,
+        "2011": 2934,
         "2012": 1510,
         "2013": 3566,
         "2014": 2284,
@@ -24896,15 +24897,15 @@ export default {
         "2016": 9492,
         "2017": 9344,
         "2018": 10187,
-        "2019": 14586,
-        "2020": 13941,
-        "2021": 21885,
-        "2022": 38400,
-        "2023": 52347,
-        "2024": 66787,
-        "2025": 72700,
-        "2026": 34204,
-        "none": 14046
+        "2019": 14583,
+        "2020": 13940,
+        "2021": 21881,
+        "2022": 38394,
+        "2023": 52340,
+        "2024": 66769,
+        "2025": 72667,
+        "2026": 34371,
+        "none": 14047
       },
       "VUS": {
         "1991": 1,
@@ -24930,13 +24931,13 @@ export default {
         "2017": 13181,
         "2018": 59582,
         "2019": 30550,
-        "2020": 31862,
-        "2021": 145794,
-        "2022": 266095,
-        "2023": 308487,
-        "2024": 520695,
-        "2025": 877195,
-        "2026": 117700,
+        "2020": 31861,
+        "2021": 145793,
+        "2022": 266093,
+        "2023": 308483,
+        "2024": 520690,
+        "2025": 877189,
+        "2026": 117751,
         "none": 11751
       },
       "B/LB": {
@@ -24966,17 +24967,17 @@ export default {
         "2013": 1072,
         "2014": 615,
         "2015": 4608,
-        "2016": 3728,
+        "2016": 3727,
         "2017": 10099,
         "2018": 105295,
-        "2019": 61629,
+        "2019": 61628,
         "2020": 32064,
-        "2021": 80599,
-        "2022": 139493,
-        "2023": 225916,
-        "2024": 250549,
-        "2025": 337291,
-        "2026": 165798,
+        "2021": 80598,
+        "2022": 139492,
+        "2023": 225911,
+        "2024": 250547,
+        "2025": 337286,
+        "2026": 165817,
         "none": 3242
       },
       "Conflicting": {
@@ -25004,10 +25005,10 @@ export default {
         "2020": 710,
         "2021": 1685,
         "2022": 5090,
-        "2023": 11897,
-        "2024": 26765,
-        "2025": 74411,
-        "2026": 61124,
+        "2023": 11896,
+        "2024": 26763,
+        "2025": 74405,
+        "2026": 61136,
         "none": 27
       }
     },
@@ -32633,50 +32634,50 @@ export default {
         }
       },
       {
-        "release": "2026-11-22",
-        "records": 4621342,
+        "release": "2026-11-29",
+        "records": 4621475,
         "classes": {
-          "Pathogenic": 190240,
+          "Pathogenic": 190271,
           "Pathogenic/Likely pathogenic": 45839,
-          "Likely pathogenic": 132173,
-          "Uncertain significance": 2392498,
+          "Likely pathogenic": 132233,
+          "Uncertain significance": 2392530,
           "Likely benign": 1143472,
-          "Benign/Likely benign": 84594,
-          "Benign": 193176,
-          "Conflicting": 184250,
-          "Other": 11193,
+          "Benign/Likely benign": 84592,
+          "Benign": 193181,
+          "Conflicting": 184253,
+          "Other": 11197,
           "none": 243907
         }
       }
     ]
   },
   "validity": {
-    "date": "2026-11-29",
-    "curations": 3741,
-    "genes": 3088,
-    "diseases": 2192,
+    "date": "2026-12-06",
+    "curations": 3746,
+    "genes": 3093,
+    "diseases": 2197,
     "classes": {
-      "Definitive": 2340,
-      "Strong": 84,
+      "Definitive": 2343,
+      "Strong": 83,
       "Moderate": 462,
-      "Limited": 555,
-      "Disputed": 201,
+      "Limited": 557,
+      "Disputed": 202,
       "Refuted": 49,
       "No Known Disease Relationship": 50
     },
     "byMoi": {
       "AD": {
-        "Definitive": 822,
+        "Definitive": 824,
         "Limited": 273,
-        "Strong": 36,
+        "Strong": 35,
         "No Known Disease Relationship": 24,
         "Refuted": 40,
-        "Disputed": 144,
+        "Disputed": 145,
         "Moderate": 166
       },
       "AR": {
         "Definitive": 1280,
-        "Limited": 248,
+        "Limited": 250,
         "Moderate": 263,
         "Disputed": 33,
         "Strong": 44,
@@ -32685,7 +32686,7 @@ export default {
       },
       "XL": {
         "Moderate": 22,
-        "Definitive": 152,
+        "Definitive": 153,
         "Limited": 16,
         "Disputed": 14,
         "Refuted": 2,
@@ -32762,7 +32763,7 @@ export default {
       "2022": {
         "Definitive": 345,
         "Moderate": 31,
-        "Limited": 42,
+        "Limited": 43,
         "Strong": 6,
         "Disputed": 22,
         "Refuted": 4,
@@ -32770,7 +32771,7 @@ export default {
       },
       "2023": {
         "Moderate": 61,
-        "Strong": 11,
+        "Strong": 10,
         "Definitive": 346,
         "Limited": 64,
         "Disputed": 27,
@@ -32779,7 +32780,7 @@ export default {
       },
       "2024": {
         "Definitive": 377,
-        "Limited": 128,
+        "Limited": 129,
         "Refuted": 4,
         "Moderate": 102,
         "Disputed": 31,
@@ -32787,7 +32788,7 @@ export default {
         "Strong": 22
       },
       "2025": {
-        "Definitive": 286,
+        "Definitive": 285,
         "Moderate": 102,
         "Limited": 104,
         "Strong": 14,
@@ -32796,8 +32797,8 @@ export default {
         "Refuted": 4
       },
       "2026": {
-        "Definitive": 176,
-        "Disputed": 19,
+        "Definitive": 180,
+        "Disputed": 20,
         "Limited": 93,
         "Refuted": 5,
         "Moderate": 96,
@@ -32916,7 +32917,7 @@ export default {
       },
       {
         "name": "Leukodystrophy and Leukoencephalopathy Gene Curation Expert Panel",
-        "n": 46
+        "n": 47
       },
       {
         "name": "Lysosomal Diseases Gene Curation Expert Panel",
@@ -32955,15 +32956,15 @@ export default {
         "n": 28
       },
       {
+        "name": "Glomerulopathy Gene Curation Expert Panel",
+        "n": 27
+      },
+      {
         "name": "Pulmonary Hypertension Gene Curation Expert Panel",
         "n": 25
       },
       {
         "name": "Arrhythmogenic Right Ventricular Cardiomyopathy Gene Curation Expert Panel",
-        "n": 24
-      },
-      {
-        "name": "Glomerulopathy Gene Curation Expert Panel",
         "n": 24
       },
       {
@@ -32995,15 +32996,15 @@ export default {
         "n": 12
       },
       {
+        "name": "Male Infertility Gene Curation Expert Panel",
+        "n": 12
+      },
+      {
         "name": "Catecholaminergic Polymorphic Ventricular Tachycardia Gene Curation Expert Panel",
         "n": 11
       },
       {
         "name": "Heritable Thoracic Aortic Aneurysm and Dissection Gene Curation Expert Panel",
-        "n": 11
-      },
-      {
-        "name": "Male Infertility Gene Curation Expert Panel",
         "n": 11
       },
       {
@@ -33045,9 +33046,9 @@ export default {
     ],
     "loeufByMoi": {
       "other": {
-        "n": 15026,
+        "n": 15025,
         "median": 0.991,
-        "counts": [2, 20, 64, 144, 205, 261, 302, 368, 407, 382, 428, 453, 497, 514, 518, 589, 594, 592, 634, 647, 724, 615, 665, 551, 515, 439, 394, 361, 325, 288, 231, 211, 224, 184, 224, 221, 262, 410, 392, 169]
+        "counts": [2, 20, 64, 144, 205, 261, 302, 368, 407, 382, 428, 453, 497, 514, 518, 589, 593, 592, 634, 647, 724, 615, 665, 551, 515, 439, 394, 361, 325, 288, 231, 211, 224, 184, 224, 221, 262, 410, 392, 169]
       },
       "AR": {
         "n": 1363,
@@ -33060,9 +33061,9 @@ export default {
         "counts": [0, 0, 0, 1, 2, 3, 4, 7, 3, 10, 4, 12, 4, 6, 5, 5, 11, 8, 6, 6, 4, 5, 4, 3, 1, 3, 1, 0, 0, 1, 0, 0, 2, 0, 0, 0, 0, 1, 0, 3]
       },
       "AD": {
-        "n": 763,
+        "n": 764,
         "median": 0.404,
-        "counts": [1, 25, 56, 60, 80, 50, 54, 52, 49, 32, 34, 28, 29, 29, 13, 17, 14, 18, 17, 8, 10, 10, 12, 3, 9, 8, 3, 3, 3, 6, 5, 3, 2, 1, 1, 2, 3, 2, 5, 6]
+        "counts": [1, 25, 56, 60, 80, 50, 54, 52, 49, 32, 34, 28, 29, 29, 13, 17, 15, 18, 17, 8, 10, 10, 12, 3, 9, 8, 3, 3, 3, 6, 5, 3, 2, 1, 1, 2, 3, 2, 5, 6]
       },
       "SD": {
         "n": 43,
@@ -33077,7 +33078,7 @@ export default {
     }
   },
   "regions": {
-    "date": "29 Nov,2026",
+    "date": "06 Dec,2026",
     "regions": 516,
     "hi": {
       "0": 91,
@@ -33681,7 +33682,7 @@ export default {
     ]
   },
   "expansions": {
-    "updated": "2026-11-24",
+    "updated": null,
     "loci": [
       {
         "id": "OPDM5_ABCD3",
@@ -35695,12 +35696,12 @@ export default {
     }
   },
   "gtr": {
-    "tests": 63423,
-    "labs": 291,
+    "tests": 63409,
+    "labs": 290,
     "countries": [
       {
         "country": "United States",
-        "tests": 31388,
+        "tests": 31373,
         "labs": 179
       },
       {
@@ -35735,7 +35736,7 @@ export default {
       },
       {
         "country": "Netherlands",
-        "tests": 1280,
+        "tests": 1283,
         "labs": 5
       },
       {
@@ -35760,8 +35761,8 @@ export default {
       },
       {
         "country": "Poland",
-        "tests": 91,
-        "labs": 2
+        "tests": 89,
+        "labs": 1
       },
       {
         "country": "Denmark",
@@ -35777,19 +35778,19 @@ export default {
     "methods": [
       {
         "method": "Sequence analysis of the entire coding region",
-        "tests": 46647
+        "tests": 46637
       },
       {
         "method": "Deletion/duplication analysis",
-        "tests": 28855
+        "tests": 28839
       },
       {
         "method": "Sequence analysis of select exons",
-        "tests": 5055
+        "tests": 5054
       },
       {
         "method": "Targeted variant analysis",
-        "tests": 4289
+        "tests": 4286
       },
       {
         "method": "Mutation scanning of the entire coding region",
@@ -35813,7 +35814,7 @@ export default {
       },
       {
         "method": "Mutation scanning of select exons",
-        "tests": 154
+        "tests": 155
       },
       {
         "method": "FISH-metaphase",
@@ -35878,7 +35879,7 @@ export default {
     ],
     "genesPerTest": {
       "bins": ["0", "1", "2-10", "11-100", "101-1000", ">1000"],
-      "counts": [2394, 54885, 3207, 2432, 486, 19]
+      "counts": [2392, 54864, 3204, 2441, 489, 19]
     },
     "topGenes": [
       {
@@ -35887,35 +35888,35 @@ export default {
       },
       {
         "gene": "PTEN",
-        "tests": 577
+        "tests": 579
       },
       {
         "gene": "NF1",
-        "tests": 512
+        "tests": 514
       },
       {
         "gene": "ATM",
-        "tests": 492
+        "tests": 496
       },
       {
         "gene": "BRCA2",
-        "tests": 481
+        "tests": 480
+      },
+      {
+        "gene": "KRAS",
+        "tests": 460
       },
       {
         "gene": "MLH1",
         "tests": 460
       },
       {
-        "gene": "KRAS",
-        "tests": 455
-      },
-      {
         "gene": "LMNA",
-        "tests": 445
+        "tests": 449
       },
       {
         "gene": "BRAF",
-        "tests": 440
+        "tests": 445
       },
       {
         "gene": "MSH2",
@@ -35931,61 +35932,61 @@ export default {
       },
       {
         "gene": "SMAD4",
-        "tests": 416
+        "tests": 417
       },
       {
         "gene": "HRAS",
-        "tests": 401
+        "tests": 404
       },
       {
         "gene": "PMS2",
         "tests": 399
       },
       {
+        "gene": "NRAS",
+        "tests": 385
+      },
+      {
         "gene": "FGFR3",
         "tests": 382
       },
       {
-        "gene": "NRAS",
+        "gene": "PTPN11",
         "tests": 381
       },
       {
-        "gene": "PTPN11",
-        "tests": 376
-      },
-      {
         "gene": "PALB2",
-        "tests": 366
+        "tests": 367
       },
       {
         "gene": "FBN1",
-        "tests": 360
+        "tests": 364
       }
     ],
     "development": {
-      "not stated": 28275,
-      "Test developed by laboratory (no manufacturer test name)": 31194,
+      "not stated": 28273,
+      "Test developed by laboratory (no manufacturer test name)": 31184,
       "Manufactured (research use only; not FDA-reviewed)": 221,
       "FDA-reviewed (has FDA test name)": 3623,
-      "Test developed by laboratory but exempt from FDA oversight (eg. NYS CLEP approved, offered within a hospital or clinic)": 105,
+      "Test developed by laboratory but exempt from FDA oversight (eg. NYS CLEP approved, offered within a hospital or clinic)": 103,
       "Modified FDA (has FDA-reviewed entry, but with lab modifications/field changes)": 5
     },
     "created": {
-      "2012": 224,
-      "2013": 3594,
-      "2014": 5193,
+      "2012": 207,
+      "2013": 3586,
+      "2014": 5187,
       "2015": 3400,
-      "2016": 13011,
-      "2017": 1171,
+      "2016": 13010,
+      "2017": 1166,
       "2018": 1924,
       "2019": 5611,
       "2020": 13051,
-      "2021": 2379,
+      "2021": 2377,
       "2022": 401,
-      "2023": 6826,
+      "2023": 6825,
       "2024": 390,
-      "2025": 5940,
-      "2026": 308
+      "2025": 5939,
+      "2026": 335
     }
   },
   "fda": [
@@ -36267,7 +36268,7 @@ export default {
   ],
   "trials": {
     "aav": {
-      "total": 407,
+      "total": 408,
       "byYear": {
         "1999": 1,
         "2003": 3,
@@ -36293,22 +36294,22 @@ export default {
         "2023": 46,
         "2024": 49,
         "2025": 42,
-        "2026": 48,
+        "2026": 49,
         "2027": 3
       },
       "undated": 0,
       "phases": {
-        "Phase 2": 204,
-        "Phase 1": 97,
-        "Phase 3": 56,
-        "Not applicable": 18,
+        "Phase 2": 205,
         "Early phase 1": 29,
+        "Phase 3": 56,
+        "Phase 1": 97,
+        "Not applicable": 18,
         "Phase 4": 3
       },
-      "recruiting": 108
+      "recruiting": 107
     },
     "lentiviral": {
-      "total": 424,
+      "total": 426,
       "byYear": {
         "2003": 1,
         "2004": 1,
@@ -36332,19 +36333,19 @@ export default {
         "2023": 27,
         "2024": 32,
         "2025": 38,
-        "2026": 51,
+        "2026": 53,
         "2027": 11,
         "2028": 1
       },
       "undated": 0,
       "phases": {
         "Phase 1": 201,
-        "Phase 2": 148,
+        "Phase 2": 150,
         "Phase 3": 12,
-        "Early phase 1": 39,
-        "Not applicable": 24
+        "Not applicable": 24,
+        "Early phase 1": 39
       },
-      "recruiting": 85
+      "recruiting": 86
     },
     "retroviral": {
       "total": 323,
@@ -36390,17 +36391,17 @@ export default {
       },
       "undated": 14,
       "phases": {
+        "Not applicable": 47,
         "Phase 2": 104,
-        "Phase 3": 38,
         "Phase 1": 91,
         "Phase 4": 35,
-        "Not applicable": 47,
+        "Phase 3": 38,
         "Early phase 1": 8
       },
-      "recruiting": 24
+      "recruiting": 23
     },
     "cart": {
-      "total": 2572,
+      "total": 2576,
       "byYear": {
         "1997": 1,
         "2003": 1,
@@ -36419,23 +36420,23 @@ export default {
         "2019": 153,
         "2020": 171,
         "2021": 203,
-        "2022": 210,
-        "2023": 235,
+        "2022": 211,
+        "2023": 234,
         "2024": 354,
         "2025": 401,
-        "2026": 394,
-        "2027": 44
+        "2026": 397,
+        "2027": 45
       },
       "undated": 0,
       "phases": {
-        "Phase 2": 816,
         "Phase 1": 1112,
+        "Phase 2": 819,
+        "Not applicable": 200,
         "Early phase 1": 384,
-        "Not applicable": 199,
         "Phase 3": 54,
         "Phase 4": 7
       },
-      "recruiting": 864
+      "recruiting": 861
     },
     "editing": {
       "total": 158,
@@ -36453,20 +36454,20 @@ export default {
         "2022": 12,
         "2023": 15,
         "2024": 25,
-        "2025": 21,
+        "2025": 20,
         "2026": 25,
-        "2027": 2,
+        "2027": 3,
         "2028": 1
       },
       "undated": 0,
       "phases": {
-        "Phase 1": 60,
         "Early phase 1": 16,
+        "Phase 1": 60,
         "Not applicable": 22,
         "Phase 2": 50,
         "Phase 3": 10
       },
-      "recruiting": 42
+      "recruiting": 41
     },
     "antisense": {
       "total": 364,
@@ -36506,14 +36507,14 @@ export default {
       },
       "undated": 0,
       "phases": {
+        "Phase 2": 188,
         "Phase 1": 113,
         "Phase 3": 32,
-        "Phase 2": 188,
         "Not applicable": 21,
         "Early phase 1": 7,
         "Phase 4": 3
       },
-      "recruiting": 48
+      "recruiting": 50
     },
     "sirna": {
       "total": 170,
@@ -36545,13 +36546,13 @@ export default {
       "undated": 0,
       "phases": {
         "Phase 1": 67,
-        "Phase 3": 26,
         "Phase 2": 68,
-        "Phase 4": 2,
+        "Phase 3": 26,
+        "Not applicable": 3,
         "Early phase 1": 4,
-        "Not applicable": 3
+        "Phase 4": 2
       },
-      "recruiting": 38
+      "recruiting": 37
     }
   },
   "intogen": {
@@ -43204,7 +43205,7 @@ export default {
       "pediatric": 629
     },
     "labels": {
-      "created": "2026-11-05",
+      "created": "2026-12-05",
       "labels": 1447,
       "sources": {
         "EMA": {
@@ -47546,7 +47547,7 @@ export default {
     }
   },
   "orthologs": {
-    "file": "2026-11-27",
+    "file": "2026-12-06",
     "kinds": [
       {
         "key": "primates",
@@ -47582,7 +47583,7 @@ export default {
       }
     ],
     "vertebrates": {
-      "genes": 19298,
+      "genes": 19299,
       "nodes": [
         {
           "name": "Homininae",
@@ -47597,7 +47598,7 @@ export default {
         {
           "name": "Hominoidea",
           "species": 3,
-          "median": 17246
+          "median": 17297
         },
         {
           "name": "Catarrhini",
@@ -47646,8 +47647,8 @@ export default {
         },
         {
           "name": "Amniota",
-          "species": 254,
-          "median": 13260
+          "species": 255,
+          "median": 13262
         },
         {
           "name": "Tetrapoda",
@@ -47697,7 +47698,7 @@ export default {
         ["9601", "Pongo abelii", "primates", 1, 17557],
         ["9600", "Pongo pygmaeus", "primates", 1, 17492],
         ["9590", "Symphalangus syndactylus", "primates", 2, 17348],
-        ["61853", "Nomascus leucogenys", "primates", 2, 17246],
+        ["61853", "Nomascus leucogenys", "primates", 2, 17297],
         ["81572", "Hylobates moloch", "primates", 2, 17046],
         ["9544", "Macaca mulatta", "primates", 3, 17522],
         ["9541", "Macaca fascicularis", "primates", 3, 17442],
@@ -47971,6 +47972,7 @@ export default {
         ["27788", "Lepidochelys olivacea", "reptiles", 12, 14610],
         ["44489", "Carettochelys insculpta", "reptiles", 12, 14601],
         ["2991368", "Malaclemys terrapin pileata", "reptiles", 12, 14597],
+        ["68455", "Crocodylus siamensis", "reptiles", 12, 14587],
         ["260615", "Mauremys reevesii", "reptiles", 12, 14579],
         ["8467", "Caretta caretta", "reptiles", 12, 14569],
         ["8472", "Lepidochelys kempii", "reptiles", 12, 14559],
@@ -48008,7 +48010,6 @@ export default {
         ["51853", "Candoia aspera", "reptiles", 12, 14138],
         ["460621", "Euleptes europaea", "reptiles", 12, 14137],
         ["90520", "Podarcis bocagei", "reptiles", 12, 14125],
-        ["68455", "Crocodylus siamensis", "reptiles", 12, 14122],
         ["13085", "Heteronotia binoei", "reptiles", 12, 14088],
         ["140042", "Podarcis erhardii", "reptiles", 12, 14072],
         ["61221", "Varanus komodoensis", "reptiles", 12, 14031],
@@ -48060,6 +48061,7 @@ export default {
         ["223781", "Aquila chrysaetos chrysaetos", "birds", 12, 13440],
         ["9031", "Gallus gallus", "birds", 12, 13416],
         ["1497555", "Lichenostomus cassidix", "birds", 12, 13414],
+        ["8739", "Crotalus viridis", "reptiles", 12, 13412],
         ["30423", "Coloeus monedula", "birds", 12, 13411],
         ["107022", "Bucephala clangula", "birds", 12, 13409],
         ["197941", "Clangula hyemalis", "birds", 12, 13404],
@@ -48557,10 +48559,10 @@ export default {
         ["8030", "Salmo salar", "rayfinned", 16, 5396],
         ["70543", "Myxocyprinus asiaticus", "rayfinned", 16, 5394],
         ["490388", "Oncorhynchus clarkii lewisi", "rayfinned", 16, 5378],
-        ["7962", "Cyprinus carpio", "rayfinned", 16, 5294],
         ["8040", "Salvelinus namaycush", "rayfinned", 16, 5283],
         ["2691554", "Salvelinus sp. IW2-2015", "rayfinned", 16, 5223],
         ["8032", "Salmo trutta", "rayfinned", 16, 5213],
+        ["7962", "Cyprinus carpio", "rayfinned", 16, 5160],
         ["7913", "Polyodon spathula", "rayfinned", 16, 5108],
         ["59861", "Coregonus clupeaformis", "rayfinned", 16, 5018],
         ["307959", "Sinocyclocheilus rhinocerous", "rayfinned", 16, 4640],
@@ -48603,7 +48605,7 @@ export default {
       ]
     },
     "depth": {
-      "genes": 19299,
+      "genes": 19300,
       "nodes": [
         {
           "name": "Homininae",
@@ -48617,8 +48619,8 @@ export default {
         },
         {
           "name": "Hominoidea",
-          "genes": 6,
-          "examples": ["CSAG2", "NPIPB11", "VCX3A", "XAGE1B", "ZNF587B", "ZNF763"]
+          "genes": 3,
+          "examples": ["CSAG2", "XAGE1B", "ZNF587B"]
         },
         {
           "name": "Catarrhini",
@@ -48662,12 +48664,12 @@ export default {
         },
         {
           "name": "Mammalia",
-          "genes": 55,
+          "genes": 54,
           "examples": ["AHSP", "ASPRV1", "C10orf62", "C16orf90", "C19orf18", "C5orf46"]
         },
         {
           "name": "Amniota",
-          "genes": 287,
+          "genes": 288,
           "examples": ["ACKR1", "ACTL10", "ADIG", "AKAP3", "ANKRD18A", "ANKRD36C"]
         },
         {
@@ -48717,70 +48719,70 @@ export default {
         },
         {
           "name": "Opisthokonta",
-          "genes": 4560,
+          "genes": 4561,
           "examples": ["AADAT", "AAK1", "AAMP", "AANAT", "AAR2", "AARS1"]
         }
       ],
       "none": {
-        "genes": 119,
+        "genes": 122,
         "examples": ["ANKRD36B", "ATXN8", "BAGE", "BAGE3", "BAGE4", "BAGE5"]
       }
     },
     "models": {
       "version": "9.0.0",
       "generated": "2026-04-05",
-      "genes": 19299,
-      "disease": 2514,
+      "genes": 19300,
+      "disease": 2516,
       "species": [
         {
           "taxon": "10090",
           "name": "Mus musculus",
           "methods": 10,
-          "genes": 18184,
+          "genes": 18185,
           "all": 14345,
-          "most": 3398,
+          "most": 3399,
           "fewer": 441,
-          "disease": 2507
+          "disease": 2509
         },
         {
           "taxon": "10116",
           "name": "Rattus norvegicus",
           "methods": 10,
-          "genes": 18326,
+          "genes": 18327,
           "all": 13085,
-          "most": 4271,
+          "most": 4272,
           "fewer": 970,
-          "disease": 2509
+          "disease": 2511
         },
         {
           "taxon": "7955",
           "name": "Danio rerio",
           "methods": 10,
-          "genes": 15261,
+          "genes": 15262,
           "all": 6909,
-          "most": 4678,
+          "most": 4679,
           "fewer": 3674,
-          "disease": 2391
+          "disease": 2393
         },
         {
           "taxon": "8364",
           "name": "Xenopus tropicalis",
           "methods": 9,
-          "genes": 15973,
+          "genes": 15974,
           "all": 9772,
-          "most": 4668,
+          "most": 4669,
           "fewer": 1533,
-          "disease": 2385
+          "disease": 2387
         },
         {
           "taxon": "8355",
           "name": "Xenopus laevis",
           "methods": 1,
-          "genes": 13604,
-          "all": 13604,
+          "genes": 13605,
+          "all": 13605,
           "most": 0,
           "fewer": 0,
-          "disease": 2266
+          "disease": 2268
         },
         {
           "taxon": "7227",
@@ -48790,7 +48792,7 @@ export default {
           "all": 3558,
           "most": 4890,
           "fewer": 2262,
-          "disease": 1832
+          "disease": 1834
         },
         {
           "taxon": "6239",
@@ -48806,11 +48808,11 @@ export default {
           "taxon": "559292",
           "name": "Saccharomyces cerevisiae",
           "methods": 9,
-          "genes": 4560,
+          "genes": 4561,
           "all": 1241,
-          "most": 1900,
+          "most": 1901,
           "fewer": 1419,
-          "disease": 789
+          "disease": 790
         }
       ]
     }
@@ -51562,7 +51564,7 @@ export default {
     }
   },
   "eukaryotes": {
-    "total": 5087,
+    "total": 5102,
     "groups": ["Mammals", "Birds", "Ray-finned fishes", "Other vertebrates", "Insects", "Other animals", "Green plants", "Fungi", "Other eukaryotes"],
     "points": [
       [2.19, 1831, 7, "Encephalitozoon romaleae SJ-2008"],
@@ -52211,6 +52213,7 @@ export default {
       [28.26, 9654, 7, "Aspergillus campestris IBT 28561"],
       [28.29, 11345, 7, "Exophiala viscosa"],
       [28.32, 7164, 7, "Thermochaetoides thermophila DSM 1495"],
+      [28.37, 7359, 7, "Marasmius siccus"],
       [28.38, 9184, 7, "Fibroporia radiculosa"],
       [28.39, 10262, 7, "Penicillium glandicola"],
       [28.44, 10998, 7, "Teratosphaeria nubilosa"],
@@ -52721,6 +52724,7 @@ export default {
       [36.01, 10749, 7, "Cladonia borealis"],
       [36.02, 14506, 7, "Amanita brunnescens Koide BX004"],
       [36.02, 10985, 7, "Alternaria ethzedia"],
+      [36.04, 12891, 7, "Crepidotus cesatii"],
       [36.06, 11167, 7, "Podospora pseudopauciseta"],
       [36.07, 13144, 7, "Cercospora beticola"],
       [36.08, 11893, 7, "Penicillium terrarumae"],
@@ -53291,6 +53295,7 @@ export default {
       [47.72, 14297, 7, "Fusarium obliquiseptatum"],
       [47.75, 17296, 7, "Trematosphaeria pertusa"],
       [47.77, 14721, 7, "Cadophora gregata"],
+      [47.77, 13686, 7, "Baeospora myosura"],
       [47.92, 13677, 7, "Paraphaeosphaeria minitans"],
       [47.99, 7286, 7, "Seirophora scorigena"],
       [47.99, 9862, 7, "Poronia punctata"],
@@ -53624,6 +53629,7 @@ export default {
       [63.13, 10591, 7, "Tirmania nivea"],
       [63.23, 12110, 7, "Terfezia boudieri ATCC MYA-4762"],
       [63.35, 11330, 7, "Fomitiporia mediterranea MF3/22"],
+      [63.36, 15090, 7, "Collybiopsis peronata"],
       [63.41, 18280, 7, "Colletotrichum lupini"],
       [63.45, 20328, 7, "Phlegmacium glaucopus"],
       [63.51, 6859, 7, "Erysiphe pulchra"],
@@ -53704,6 +53710,7 @@ export default {
       [73.35, 10867, 7, "Batrachochytrium salamandrivorans"],
       [73.68, 21022, 7, "Acephala macrosclerotiorum"],
       [74.14, 13059, 7, "Pseudocercospora fijiensis CIRAD86"],
+      [74.28, 20512, 7, "Mycetinis alliaceus"],
       [74.31, 8213, 7, "Leucocoprinus gongylophorus"],
       [74.47, 12765, 7, "Terfezia claveryi"],
       [74.88, 19031, 7, "Desarmillaria tabescens"],
@@ -53783,6 +53790,7 @@ export default {
       [92.05, 16357, 7, "Ganoderma adspersum"],
       [92.18, 10813, 8, "Gracilariopsis chorda"],
       [92.53, 16903, 7, "Pisolithus tinctorius"],
+      [93.67, 19003, 7, "Gymnopus aquosus"],
       [93.99, 30217, 7, "Mycena crocata"],
       [94.06, 11852, 5, "Dirofilaria immitis"],
       [94.61, 19835, 7, "Suillus cothurnatus"],
@@ -53793,6 +53801,7 @@ export default {
       [96.28, 22866, 7, "Rhodocollybia butyracea"],
       [96.38, 11322, 5, "Brugia pahangi"],
       [96.68, 28605, 7, "Mycena pura"],
+      [96.73, 24442, 7, "Gymnopus erythropus"],
       [97.11, 20317, 7, "Armillaria luteobubalina"],
       [97.18, 12345, 7, "Tuber borchii"],
       [97.62, 10540, 4, "Phlebotomus argentipes"],
@@ -53816,6 +53825,7 @@ export default {
       [102.62, 9538, 8, "Hyaloperonospora brassicae"],
       [102.68, 12468, 6, "Apatococcus fuscideae"],
       [103.01, 26996, 8, "Tetrahymena thermophila SB210"],
+      [103.57, 24926, 7, "Mycetinis scorodonius"],
       [103.66, 11598, 5, "Hydatigera taeniaeformis"],
       [103.75, 10879, 5, "Dracunculus medinensis"],
       [103.83, 13724, 6, "Astrephomene gubernaculifera"],
@@ -53847,6 +53857,7 @@ export default {
       [111.95, 11779, 7, "Ancylistes closterii"],
       [112, 29145, 7, "Mycena filopes"],
       [112.35, 15983, 7, "Melampsora americana"],
+      [113.61, 30463, 7, "Marasmius rotula"],
       [113.89, 9716, 8, "Sarcocystis calchasi"],
       [114.21, 22673, 7, "Suillus subluteus"],
       [115.9, 18939, 7, "Lactarius quietus"],
@@ -54324,6 +54335,7 @@ export default {
       [327.27, 13920, 4, "Prenolepis imparis"],
       [327.38, 13876, 4, "Amyelois transitella"],
       [329.28, 21322, 5, "Lingula anatina"],
+      [330.67, 11555, 4, "Andrena haemorrhoa"],
       [332.35, 63131, 6, "Brassica cretica"],
       [333.2, 27580, 6, "Cucurbita pepo subsp. pepo"],
       [333.28, 31977, 5, "Capitella teleta"],
@@ -55926,6 +55938,7 @@ export default {
       [1543.93, 16579, 1, "Sarcoramphus papa"],
       [1546.97, 25238, 5, "Eupentacta fraudatrix"],
       [1555.42, 71964, 6, "Nymphaea micrantha"],
+      [1555.86, 47853, 2, "Cyprinus carpio"],
       [1570.58, 16088, 5, "Paragaleodes judaicus"],
       [1570.98, 30736, 5, "Amphiura filiformis"],
       [1574, 20932, 3, "Podarcis liolepis"],
@@ -55933,6 +55946,7 @@ export default {
       [1576.62, 18065, 1, "Morphnus guianensis"],
       [1583.33, 43901, 2, "Carassius gibelio"],
       [1584.91, 43494, 2, "Barbus barbus"],
+      [1585.85, 20278, 3, "Crotalus viridis"],
       [1589, 22977, 3, "Ophiophagus hannah"],
       [1592.93, 30973, 6, "Papaver nudicaule"],
       [1593.84, 61810, 6, "Chenopodium album"],
@@ -56004,6 +56018,7 @@ export default {
       [1778.38, 18361, 5, "Argiope bruennichi"],
       [1780.68, 13198, 5, "Armadillidium versicolor"],
       [1781.92, 18633, 3, "Euleptes europaea"],
+      [1783.14, 21935, 5, "Deroceras laeve"],
       [1784.3, 24515, 2, "Umbra pygmaea"],
       [1790.5, 19563, 3, "Elgaria multicarinata webbii"],
       [1790.64, 46329, 6, "Mikania micrantha"],
@@ -56090,7 +56105,6 @@ export default {
       [2124.86, 22570, 2, "Gymnothorax javanicus"],
       [2126.18, 18662, 3, "Trachemys scripta elegans"],
       [2126.22, 18287, 0, "Antrozous pallidus"],
-      [2128.06, 18976, 3, "Crocodylus siamensis"],
       [2130.9, 28443, 6, "Nuphar pumila"],
       [2134.36, 19752, 3, "Chelonia mydas"],
       [2138.58, 20562, 0, "Myotis nattereri"],
@@ -56249,6 +56263,7 @@ export default {
       [2439.24, 19918, 0, "Lynx rufus"],
       [2440.1, 10962, 0, "Daubentonia madagascariensis"],
       [2440.26, 20867, 0, "Ailuropoda melanoleuca"],
+      [2440.81, 20664, 3, "Crocodylus siamensis"],
       [2441.33, 20517, 0, "Panthera pardus"],
       [2441.45, 52171, 6, "Helichrysum odoratissimum"],
       [2443.85, 19900, 0, "Callorhinus ursinus"],
@@ -56365,6 +56380,7 @@ export default {
       [2699.06, 22251, 0, "Nyctereutes viverrinus"],
       [2702.2, 21259, 0, "Meriones unguiculatus"],
       [2704.65, 21191, 0, "Marmota flaviventris"],
+      [2706.22, 21651, 5, "Conus crotchii"],
       [2707.17, 21161, 0, "Oryx dammah"],
       [2715.38, 63018, 6, "Papaver somniferum"],
       [2716.32, 46684, 6, "Silene latifolia"],
@@ -56402,7 +56418,6 @@ export default {
       [2841.31, 22274, 0, "Mus caroli"],
       [2842.85, 45073, 2, "Coregonus lavaretus"],
       [2843.68, 20149, 0, "Eubalaena glacialis"],
-      [2843.97, 20527, 0, "Nomascus leucogenys"],
       [2844.77, 20632, 0, "Dipodomys spectabilis"],
       [2846.58, 21079, 0, "Tupaia belangeri chinensis"],
       [2846.67, 18985, 0, "Delphinapterus leucas"],
@@ -56465,6 +56480,7 @@ export default {
       [3060.04, 21271, 0, "Macaca fascicularis"],
       [3061.41, 20986, 0, "Nannospalax galili"],
       [3061.99, 20267, 0, "Mandrillus leucophaeus"],
+      [3068.8, 20484, 0, "Nomascus leucogenys"],
       [3077.76, 26264, 4, "Aposthonia ceylonica"],
       [3086.66, 19966, 0, "Sarcophilus harrisii"],
       [3090.03, 21975, 0, "Spermophilus citellus"],
@@ -56640,6 +56656,7 @@ export default {
       [10237.95, 44770, 6, "Taxus chinensis"],
       [10565.29, 25510, 3, "Phyllobates terribilis"],
       [10677.1, 66771, 6, "Triticum dicoccoides"],
+      [11594.44, 30935, 6, "Wollemia nobilis"],
       [11807.18, 37398, 6, "Vicia faba"],
       [13489.12, 63918, 6, "Iris pallida"],
       [14566.5, 103793, 6, "Triticum aestivum"],
@@ -56680,7 +56697,7 @@ export default {
       ["2024-01-05", 146197178, 2, 12],
       ["2025-06-05", 102817952, 2, 13],
       ["2024-08-13", 147028407, 2, 14],
-      ["2019-07-02", 12782853, 2, 15],
+      ["2024-06-12", 102188915, 2, 15],
       ["2026-09-09", 103143337, 2, 16],
       ["2021-11-04", 32529614, 2, 17],
       ["2022-08-09", 48622411, 2, 18],
@@ -56936,9 +56953,9 @@ export default {
       ["2025-06-05", 83341972, 2, 13],
       ["2024-01-08", 147478900, 2, 14],
       ["2024-01-08", 147028407, 2, 14],
-      ["2024-06-12", 102188915, 2, 15],
       ["2024-06-12", 85672497, 2, 15],
       ["2021-03-18", 15060308, 2, 14],
+      ["2019-07-02", 12782853, 2, 15],
       ["2026-09-09", 103142875, 2, 16],
       ["2026-08-07", 10401879, 2, 252],
       ["2026-08-07", 10401877, 2, 252],
