@@ -4174,7 +4174,7 @@ const renderSources = () => {
     `. Cite as: Human genome in numbers, snapshot of ${longDate(snapshot.generated.slice(0, 10))}. ${SITE}`);
   fill('#foot',
     h('p', {}, 'Not an official site of NIH, NCBI, EMBL-EBI, UCSC, ClinGen, FDA or any other source.'),
-    h('p', { class: 'made' }, 'Made by a person, with help from AI tools. Every line, chart and figure was reviewed before publishing. The numbers update on their own every Sunday.'));
+    h('p', { class: 'made' }, 'Made by a person, with help from AI tools. The numbers update on their own every Sunday.'));
 };
 
 const applySections = () => {

@@ -1046,11 +1046,11 @@ test('shared links get a title, description and preview image', async () => {
   await page.close();
 });
 
-test('the footer says AI helped and that a person reviewed the work', async () => {
+test('the footer says that a person made the site with help from AI tools', async () => {
   const { page } = await open();
   const note = await page.textContent('#foot .made');
   assert.match(note, /^Made by a person, with help from AI tools\./);
-  assert.match(note, /reviewed before publishing/);
+  assert.doesNotMatch(note, /reviewed/);
   assert.match(await page.textContent('#foot'), /Not an official site of NIH, NCBI, EMBL-EBI, UCSC, ClinGen, FDA or any other source/);
   await page.close();
 });
