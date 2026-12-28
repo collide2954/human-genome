@@ -6,6 +6,11 @@ import { pipeline } from 'node:stream/promises';
 import { StringDecoder } from 'node:string_decoder';
 import { createGunzip, createInflateRaw, inflateRawSync } from 'node:zlib';
 
+const through = (source, transform) => {
+  source.on('error', (error) => transform.destroy(error));
+  return source.pipe(transform);
+};
+
 const trimCr = (s) => (s.endsWith('\r') ? s.slice(0, -1) : s);
 
 export async function* lines(chunks) {
@@ -33,6 +38,7 @@ export function* bufferLines(buffer) {
 export const unzip = (buffer) => {
   let end = buffer.length - 22;
   while (end >= 0 && buffer.readUInt32LE(end) !== 0x06054b50) end -= 1;
+  if (end < 0) throw new Error('Not a zip file');
   const count = buffer.readUInt16LE(end + 10);
   let at = buffer.readUInt32LE(end + 16);
   const files = {};
@@ -85,10 +91,10 @@ export const zipLines = async (path, pattern) => {
     await handle.close();
   }
   const raw = createReadStream(path, { start: entry.start, end: entry.start + Math.max(entry.packed, 1) - 1 });
-  return lines(entry.method === 8 ? raw.pipe(createInflateRaw()) : raw);
+  return lines(entry.method === 8 ? through(raw, createInflateRaw()) : raw);
 };
 
-export const gzLines = (path) => lines(createReadStream(path).pipe(createGunzip()));
+export const gzLines = (path) => lines(through(createReadStream(path), createGunzip()));
 
 export const fileLines = (path) => lines(createReadStream(path));
 

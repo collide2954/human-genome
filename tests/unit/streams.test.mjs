@@ -111,6 +111,14 @@ test('anyLines reads gzipped and plain files alike, whatever their names say', a
   }
 });
 
+test('unzip refuses a buffer that is not a zip file', () => {
+  assert.throws(() => unzip(Buffer.from('<html>an error page with more than 22 bytes</html>')), /Not a zip file/);
+});
+
+test('gzLines reports a file that cannot be read', async () => {
+  await assert.rejects(collect(gzLines(join(tmpdir(), 'human-genome-no-such-file.gz'))), /ENOENT/);
+});
+
 test('cacheName turns a URL into a safe file name', () => {
   assert.equal(cacheName('https://ftp.ncbi.nlm.nih.gov/gene/DATA/gene2pubmed.gz'), 'ftp.ncbi.nlm.nih.gov_gene_DATA_gene2pubmed.gz');
   assert.equal(cacheName('https://rest.uniprot.org/uniprotkb/stream?query=a:b&format=tsv'), 'rest.uniprot.org_uniprotkb_stream_query_a_b_format_tsv');

@@ -122,6 +122,31 @@ test('orphaAges counts disorders by age of onset and type of inheritance', () =>
   assert.equal(a.noInheritance, 1);
 });
 
+const linked = (cls, name) => `<X id=":1" class="${cls}">\n  <Name lang="en">${name}</Name>\n</X>`;
+const linkedDisorder = (code, inner) => `<Disorder id=":${code}" class="Disorder">\n<Name lang="en">D${code}</Name>${linked('DisorderType', 'Disease')}${inner}<OrphaCode>${code}</OrphaCode>${linked('DisorderGroup', 'Disorder')}</Disorder>`;
+const njdbor = (...disorders) => `<?xml version="1.0"?>\n<NJDBOR date="2026-12-14 08:14:04" version="1.15"><DisorderList count="${disorders.length}">${disorders.join('\n')}</DisorderList></NJDBOR>`;
+const linkedGene = (symbol, type) => `<DisorderGeneAssociation id=":7" class="DisorderGeneAssociation">${linked('DisorderGeneAssociationType', type)}<Gene id=":1" class="Gene"><Name lang="en">a gene</Name><Smb>${symbol}</Smb></Gene></DisorderGeneAssociation>`;
+const linkedPrevalence = (type, cls, continent) => `<Prevalence id=":9" class="Prevalence">${linked('PrevalenceContinent', continent)}${linked('PrevalenceType', type)}<ExpertValidation>true</ExpertValidation>${cls ? linked('PrevalenceClass', cls) : ''}</Prevalence>`;
+
+test('the Orphanet readers also read the XML layout of December 2026', () => {
+  const genes = orphaGenes(njdbor(
+    linkedDisorder(1, linkedGene('KIF7', 'Disease-causing germline mutation(s) in') + linkedGene('ABC', 'Candidate gene tested in')),
+    linkedDisorder(2, linkedGene('KIF7', 'Disease-causing germline mutation(s) in')),
+  ));
+  assert.equal(genes.date, '2026-12-14');
+  assert.equal(genes.disorders, 2);
+  assert.equal(genes.genes, 2);
+  assert.deepEqual(genes.associations, { 'Disease-causing germline mutation(s) in': 2, 'Candidate gene tested in': 1 });
+  const prevalences = orphaPrevalence(njdbor(
+    linkedDisorder(1, linkedPrevalence('Point prevalence', '1-9 / 100 000', 'Europe') + linkedPrevalence('Point prevalence', '&lt;1 / 1 000 000', 'Worldwide')),
+    linkedDisorder(2, linkedPrevalence('Case(s)', null, 'Worldwide')),
+    linkedDisorder(3, linkedPrevalence('Annual incidence', '1-9 / 100 000', 'Worldwide')),
+  ));
+  assert.deepEqual(prevalences.classes, { '<1 / 1 000 000': 1, 'Case reports only': 1, 'No point prevalence': 1 });
+  const ages = orphaAges(njdbor(linkedDisorder(1, linked('AverageAgeOfOnset', 'All ages') + linked('TypeOfInheritance', 'Autosomal dominant'))));
+  assert.deepEqual([ages.onset, ages.inheritance], [{ 'All ages': 1 }, { 'Autosomal dominant': 1 }]);
+});
+
 const GTR_COLS = ['test_accession_ver', 'name_of_laboratory', 'facility_country', 'lab_id', 'test_development', 'method_categories', 'genes', 'now_current', 'test_currStat', 'test_pubStat', 'lab_currStat', 'lab_pubStat', 'test_create_date'];
 const gtr = (fields) => GTR_COLS.map((c) => fields[c] ?? {
   test_currStat: '1', test_pubStat: '3', lab_currStat: '1', lab_pubStat: '3',
@@ -159,7 +184,7 @@ test('gtrTests counts current GTR tests by lab, country, method, development and
   assert.deepEqual(g.created, { 2016: 1, 2020: 2 });
 });
 
-test('fdaProducts lists the products on FDA’s approved cellular and gene therapy page', () => {
+test("fdaProducts lists the products on FDA's approved cellular and gene therapy page", () => {
   const html = [
     '<header><a href="/home">Home</a></header><main>',
     '<a href="/vaccines-blood-biologics/cellular-gene-therapy-products">Cellular &amp; Gene Therapy Products</a>',

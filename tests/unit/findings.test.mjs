@@ -185,26 +185,26 @@ fixture.ontology = {
 
 test('findings state the network, pathway and ontology sections as numbers', () => {
   const f = findings(fixture);
-  assert.equal(f.interactions, 'STRING 12.5 links 16,000 human proteins by 250,000 interactions scored 0.7 or more; UBC has the most partners, 2,500');
-  assert.equal(f.pathways, 'Reactome 98 places 11,000 human proteins in 2,700 pathways; Signal Transduction, the largest of 3 top-level pathways, holds 2,700');
-  assert.equal(f.ontology, 'GO holds 1,000 annotations of 19,800 human proteins and 5,000 other gene products; 31.2% are electronic (IEA)');
+  assert.equal(f.interactions, 'STRING 12.5 links 16,000 human proteins by 250,000 interactions scored 0.7 or more. UBC has the most partners, 2,500');
+  assert.equal(f.pathways, 'Reactome 98 places 11,000 human proteins in 2,700 pathways. Signal Transduction is the largest of 3 top-level pathways, with 2,700 proteins');
+  assert.equal(f.ontology, 'GO holds 1,000 annotations of 19,800 human proteins and 5,000 other gene products. 31.2% of the annotations are electronic (IEA)');
 });
 
 test('findings state the protein sections as numbers', () => {
   const f = findings(fixture);
-  assert.equal(f.proteome, 'UniProt 2026_03 lists 20,431 reviewed human proteins; the median is 415 residues long and TTN, the longest, 34,350');
-  assert.equal(f.structures, '8,856 reviewed human proteins, 43.3%, have at least one PDB structure; B2M appears in 1,345');
-  assert.equal(f.membrane, '5,231 proteins cross a membrane: 2,391 once and 945 seven times; 3,616 carry a signal peptide');
-  assert.equal(f.domains, '95.2% of proteins carry a Pfam domain; 681 carry zf-C2H2 (PF00096), the most common');
-  assert.equal(f.modifications, '10% of residues sit in disordered regions; UniProt lists 33,295 phosphoserines, 6,065 phosphothreonines and 2,153 phosphotyrosines');
-  assert.equal(f.targets, 'Pharos counts 704 targets of approved drugs (Tclin) among 20,412 human proteins; 5,501 are Tdark');
+  assert.equal(f.proteome, 'UniProt 2026_03 lists 20,431 reviewed human proteins. The median length is 415 residues, and the longest, TTN, has 34,350');
+  assert.equal(f.structures, '8,856 reviewed human proteins (43.3%) have at least one PDB structure. B2M is in the most PDB entries, 1,345');
+  assert.equal(f.membrane, '5,231 proteins cross a membrane, 2,391 of them once and 945 seven times. 3,616 have a signal peptide');
+  assert.equal(f.domains, '95.2% of reviewed human proteins have a Pfam domain. The most common is zf-C2H2 (PF00096), in 681 proteins');
+  assert.equal(f.modifications, '10% of residues are in disordered regions. UniProt lists 33,295 phosphoserines, 6,065 phosphothreonines and 2,153 phosphotyrosines');
+  assert.equal(f.targets, 'Pharos counts 704 targets of approved drugs (Tclin) among 20,412 human proteins. 5,501 proteins are Tdark');
 });
 
 test('findings state the expression sections as numbers', () => {
   const f = findings(fixture);
-  assert.equal(f.specificity, 'HPA calls 3,132 genes tissue enriched; testis has 932 of them, brain 475');
-  assert.equal(f.gtex, 'In GTEx v10, 25,533 genes reach a median of 1 TPM in Testis; 11,947 do in Whole Blood');
-  assert.equal(f.plasma, 'Plasma levels in HPA run from 40 g/L for ALB to 1.2 ng/L for IL6, across 4,520 proteins');
+  assert.equal(f.specificity, 'HPA calls 3,132 genes tissue enriched. The tissues with the most are testis, with 932, and brain, with 475');
+  assert.equal(f.gtex, 'In GTEx v10, 25,533 genes reach a median of 1 TPM in Testis, the most of any tissue. Whole Blood has the fewest, 11,947');
+  assert.equal(f.plasma, 'The plasma levels of 4,520 proteins in HPA are between 1.2 ng/L for IL6 and 40 g/L for ALB');
 });
 
 fixture.regulation = {
@@ -283,14 +283,14 @@ fixture.expansions = { loci: [{ year: 1991 }, { year: 2019 }, { year: 2015 }, { 
 
 test('findings state the clinical variant sections as numbers', () => {
   const f = findings(fixture);
-  assert.equal(f.clinvar, 'ClinVar’s GRCh38 file lists 1,000 variants; 50% are of uncertain significance, 8% pathogenic or likely pathogenic');
-  assert.equal(f.review, 'Expert panels have reviewed 10 ClinVar variants; 66.7% of classified variants rest on one submitter');
-  assert.equal(f.growth, 'ClinVar grew from 100 variants in December 2017 to 1,000; those of uncertain significance rose 12.5-fold');
-  assert.equal(f.lollipops, '90% of BRCA1’s P/LP variants placed on the protein truncate it; in MYH7 75% are missense');
-  assert.equal(f.spectrum, 'P/LP SNVs in ClinVar carry 1.00 transitions per transversion; B/LB SNVs carry 3.00');
-  assert.equal(f.validity, 'ClinGen has curated 3,722 gene–disease pairs in 3,072 genes; 2,322 are definitive, 249 disputed or refuted');
-  assert.equal(f.cnvregions, 'Of 513 genomic regions ClinGen has curated, 42 are haploinsufficient and 20 triplosensitive');
-  assert.equal(f.expansions, 'STRchive lists 4 disease-linked tandem repeat loci, 2 with definitive evidence; 2 were found since 2015');
+  assert.equal(f.clinvar, "ClinVar's GRCh38 file lists 1,000 variants. 50% are of uncertain significance, and 8% are pathogenic or likely pathogenic");
+  assert.equal(f.review, 'Expert panels have reviewed 10 ClinVar variants. 66.7% of classified variants have one submitter');
+  assert.equal(f.growth, 'ClinVar grew from 100 variants in December 2017 to 1,000 in November 2026. It now has 12.5 times as many variants of uncertain significance');
+  assert.equal(f.lollipops, "90% of BRCA1's P/LP variants placed on the protein truncate it. In MYH7, 75% are missense");
+  assert.equal(f.spectrum, 'P/LP SNVs in ClinVar have 1.00 transitions per transversion, and B/LB SNVs have 3.00');
+  assert.equal(f.validity, 'ClinGen has curated 3,722 gene-disease pairs in 3,072 genes. 2,322 are definitive, and 249 are disputed or refuted');
+  assert.equal(f.cnvregions, 'ClinGen has curated 513 genomic regions. 42 are haploinsufficient and 20 are triplosensitive');
+  assert.equal(f.expansions, 'STRchive lists 4 disease-linked tandem repeat loci, 2 of them with definitive evidence. 2 were found in 2015 or later');
 });
 
 fixture.hpo = {
@@ -305,11 +305,11 @@ fixture.fda = [{ trade: 'LUXTURNA' }, { trade: 'ZOLGENSMA' }, { trade: 'KYMRIAH'
 
 test('findings state the rare disease and testing sections as numbers', () => {
   const f = findings(fixture);
-  assert.equal(f.hpo, 'HPO annotates 1,000 rare diseases, a median of 15 phenotype terms each; 66.2% involve the musculoskeletal system');
-  assert.equal(f.orphanet, '3,470 of 5,807 Orphanet disorders affect fewer than 1 in a million people; 2,754 can start in the newborn period');
-  assert.equal(f.gtr, 'The Genetic Testing Registry lists 63,430 current tests from 291 laboratories; 86.5% look at a single gene');
-  assert.equal(f.therapy, 'FDA lists 4 approved cell and gene therapy products; 3 deliver or modify genes, 2 of them with AAV vectors');
-  assert.equal(f.yield, 'Genome sequencing diagnosed 41% of children with a suspected genetic disease, exome 36% and microarray 10%');
+  assert.equal(f.hpo, 'HPO annotates 1,000 rare diseases, with a median of 15 phenotype terms. 66.2% of the diseases involve the musculoskeletal system');
+  assert.equal(f.orphanet, '3,470 of 5,807 Orphanet disorders affect fewer than 1 in a million people. 2,754 can start in the newborn period');
+  assert.equal(f.gtr, 'The Genetic Testing Registry lists 63,430 current tests from 291 laboratories. 86.5% of the tests cover one gene');
+  assert.equal(f.therapy, 'FDA lists 4 approved cell and gene therapy products. 3 of them deliver or modify genes, and 2 of these use AAV vectors');
+  assert.equal(f.yield, 'Genome sequencing diagnosed 41% of children with a suspected genetic disease. Exome sequencing diagnosed 36% and microarray 10%');
   assert.equal(f.prenatal, 'Cell-free DNA screening detects 99.7% of trisomy 21 pregnancies with a false-positive rate of 0.04%');
 });
 
@@ -320,10 +320,10 @@ fixture.assemblies = { total: 2594, byYear: { 2025: { Chromosome: 10 }, 2026: { 
 
 test('findings state the population and ancient genome sections as numbers', () => {
   const f = findings(fixture);
-  assert.equal(f.ancestry, '87% of GWAS discovery participants in the GWAS Catalog are listed as European; 3% as African American or Afro-Caribbean');
-  assert.equal(f.ancient, 'The AADR v66.p1 holds 17,629 ancient individuals; the oldest, Denisova25 from Russia, dates to 185,000 years before present');
-  assert.equal(f.panels, 'The 1000 Genomes 30x set holds 3,202 genomes from 26 populations; gnomAD v4 pools 807,162 people');
-  assert.equal(f.assemblies, 'NCBI lists 2,594 human genome assemblies, 655 released in 2026; the longest contig N50 is 173 Mb');
+  assert.equal(f.ancestry, '87% of GWAS discovery participants in the GWAS Catalog are listed as European, and 3% as African American or Afro-Caribbean');
+  assert.equal(f.ancient, 'The AADR v66.p1 holds 17,629 ancient individuals. The oldest, Denisova25 from Russia, is dated to 185,000 years before present');
+  assert.equal(f.panels, 'The 1000 Genomes 30x set holds 3,202 genomes from 26 populations. gnomAD v4 pools 807,162 people');
+  assert.equal(f.assemblies, 'NCBI lists 2,594 human genome assemblies, of which 655 were released in 2026. The longest contig N50 is 173 Mb');
 });
 
 fixture.intogen = {
@@ -370,15 +370,15 @@ fixture.clinpgx = { annotations: { annotations: 5186, levels: { '1A': 311, 3: 44
 
 test('findings state the cancer genomics and pharmacogenomics sections as numbers', () => {
   const f = findings(fixture);
-  assert.equal(f.drivers, 'IntOGen calls 633 genes cancer drivers across 86 cancer types; TP53 is a driver in 74 of them');
-  assert.equal(f.tcga, 'TP53 has a somatic mutation in 86% of TCGA Uterine Carcinosarcoma cases, the highest of 2 drivers across 2 projects');
-  assert.equal(f.burden, 'Exome cohorts in IntOGen average 1.5 mutations per tumour in Chronic Myelogenous Leukemia and 2,274 in Colon Adenocarcinoma');
-  assert.equal(f.somatic, 'The GDC holds 50,571 cases from 93 projects; ClinVar lists 2,405 somatic oncogenicity classifications');
-  assert.equal(f.cpic, 'CPIC rates 23 gene–drug pairs level A across 2 genes; CYP2C9 has the most, 12');
-  assert.equal(f.phenotypes, 'Predicted high-risk CYP2C19 phenotypes run from 37.2% of American to 96.5% of Oceanian people in CPIC’s tables');
-  assert.equal(f.cyp2d6, 'CPIC lists 208 CYP2D6 alleles; predicted poor metabolizers run from 0.3% of Oceanian to 6.5% of European people');
-  assert.equal(f.fdalabels, 'FDA’s biomarker table pairs 440 drugs with 177 biomarkers in 692 rows; 48.3% are in oncology');
-  assert.equal(f.clinpgx, 'ClinPGx holds 5,186 clinical annotations; 311 reach level 1A and 4,482 sit at level 3');
+  assert.equal(f.drivers, 'IntOGen calls 633 genes cancer drivers across 86 cancer types. TP53 is a driver in 74 of them');
+  assert.equal(f.tcga, 'TP53 has a somatic mutation in 86% of TCGA Uterine Carcinosarcoma cases, the highest share among 2 drivers and 2 projects');
+  assert.equal(f.burden, 'Exome cohorts in IntOGen average 1.5 mutations per tumor in Chronic Myelogenous Leukemia and 2,274 in Colon Adenocarcinoma');
+  assert.equal(f.somatic, 'The GDC holds 50,571 cases from 93 projects. ClinVar lists 2,405 somatic oncogenicity classifications');
+  assert.equal(f.cpic, 'CPIC rates 23 gene-drug pairs level A, across 2 genes. CYP2C9 has the most, 12');
+  assert.equal(f.phenotypes, "In CPIC's tables, 37.2% of the American group and 96.5% of the Oceanian group have a predicted high-risk CYP2C19 phenotype");
+  assert.equal(f.cyp2d6, 'CPIC lists 208 CYP2D6 alleles. The share of predicted poor metabolizers is between 0.3% in the Oceanian group and 6.5% in the European group');
+  assert.equal(f.fdalabels, "FDA's biomarker table pairs 440 drugs with 177 biomarkers in 692 rows. 48.3% of the rows are in oncology");
+  assert.equal(f.clinpgx, 'ClinPGx holds 5,186 clinical annotations. 311 have level 1A and 4,482 have level 3');
 });
 
 fixture.gwas = {
@@ -389,7 +389,7 @@ fixture.gwas = {
   topTraits: [{ trait: 'body height', n: 45250 }],
   topGenes: [{ gene: 'FADS2', n: 13652 }],
   effects: {
-    n: 24908, median: 1.15, counts: [[8735], [7348], [3316], [2114], [1478], [957], [544], [416]],
+    n: 24908, median: 1.15, orEdges: [1, 1.1, 1.25, 1.5, 2, 3, 5, 10], counts: [[8735], [7348], [3316], [2114], [1478], [957], [544], [416]],
   },
 };
 fixture.pgs = {
@@ -402,14 +402,14 @@ fixture.panukb = { eur: { passing: 452, median: 0.1175, top: [{ description: 'St
 
 test('findings state the complex trait sections as numbers', () => {
   const f = findings(fixture);
-  assert.equal(f.manhattan, 'The GWAS Catalog holds 1,205,644 associations from 76,646 studies; 85.2% reach p < 5×10⁻⁸');
+  assert.equal(f.manhattan, 'The GWAS Catalog holds 1,205,644 associations from 76,646 studies. 85.2% of the associations reach p < 5×10⁻⁸');
   assert.equal(f.gwasgrowth, 'Studies published in 2025 report 274,946 catalog associations, 20 times as many as those published in 2015');
-  assert.equal(f.gwastraits, 'Body height has the most catalog associations, 45,250; FADS2 is the gene mapped to the most, 13,652');
-  assert.equal(f.effects, 'Among 24,908 disease associations with odds ratios, the median OR is 1.15; 13.6% exceed 2');
-  assert.equal(f.pgs, 'The PGS Catalog holds 7,029 scores for 820 traits; the median score uses 127,770 variants');
-  assert.equal(f.pgsancestry, '90% of individuals in the GWAS behind polygenic scores are listed as European; 70% of those in evaluations');
-  assert.equal(f.pgsperformance, 'Polygenic scores report a median AUROC of 0.657 across 5,876 evaluations; the median R² is 0.07');
-  assert.equal(f.heritability, 'Median SNP heritability of 452 UK Biobank traits in European-ancestry people is 0.12; standing height reaches 0.59');
+  assert.equal(f.gwastraits, 'Body height is the trait with the most catalog associations, 45,250. FADS2 is the gene with the most, 13,652');
+  assert.equal(f.effects, 'Among 24,908 disease associations with odds ratios, the median OR is 1.15. 13.6% have an OR of 2 or more');
+  assert.equal(f.pgs, 'The PGS Catalog holds 7,029 scores for 820 traits. The median score uses 127,770 variants');
+  assert.equal(f.pgsancestry, '90% of individuals in the source GWAS of polygenic scores are listed as European. In evaluations, the share is 70%');
+  assert.equal(f.pgsperformance, 'The median reported AUROC of polygenic scores is 0.657, across 5,876 evaluations. The median R² is 0.07');
+  assert.equal(f.heritability, 'The median SNP heritability of 452 UK Biobank traits in European-ancestry people is 0.12. The highest is 0.59, for standing height');
 });
 
 fixture.orthologs = {
@@ -427,7 +427,7 @@ fixture.orthologs = {
 };
 fixture.compara = { species: [{ species: 'pan_troglodytes', name: 'Pan troglodytes', median: 99.3 }, { species: 'mus_musculus', name: 'Mus musculus', median: 86.9 }, { species: 'danio_rerio', name: 'Danio rerio', median: 58.3 }] };
 fixture.eukaryotes = { total: 4, points: [[12.16, 6000, 7, 'Saccharomyces cerevisiae S288C'], [2728.22, 22000, 0, 'Mus musculus'], [3099.44, 20076, 0, 'Homo sapiens'], [9463.68, 1581980, 6, 'Tanacetum coccineum']] };
-fixture.primates = { total: 481, species: 249, apes: [{ name: 'Gorilla gorilla', n50: 151425642 }, { name: 'Pan paniscus', n50: 147478900 }] };
+fixture.primates = { total: 481, species: 249, names: ['Gorilla gorilla', 'Macaca mulatta'], points: [['2023-01-01', 151425642, 3, 0], ['2025-07-24', 162285572, 3, 1]], apes: [{ name: 'Gorilla gorilla', n50: 151425642 }, { name: 'Pan paniscus', n50: 147478900 }] };
 fixture.conservation = {
   bases: 194185798,
   byChrom: { 1: { length: 2000000000, conserved: 150000000 }, 2: { length: 937659104, conserved: 44185798 } },
@@ -436,40 +436,40 @@ fixture.conservation = {
 
 test('findings state the evolution sections as numbers', () => {
   const f = findings(fixture);
-  assert.equal(f.orthologs, 'NCBI lists orthologs of human protein-coding genes in 3 species; Pan troglodytes has 92.2%, Danio rerio 56%');
-  assert.equal(f.depth, '4,560 human protein-coding genes have orthologs as distant as Opisthokonta; 121 have none in any species checked');
-  assert.equal(f.models, 'Drosophila melanogaster has orthologs for 55.5% of human protein-coding genes and 73% of ClinGen disease genes');
-  assert.equal(f.identity, 'Across 3 Ensembl species, one-to-one orthologs are a median 99.3% identical in Pan troglodytes and 86.9% in Mus musculus');
-  assert.equal(f.eukaryotes, 'Of 4 annotated eukaryote reference genomes, 2 list more protein-coding genes than human’s 20,076');
-  assert.equal(f.primates, 'NCBI holds 481 assemblies of 249 non-human primate species; Gorilla gorilla has the longest contig N50, 151.4 Mb');
-  assert.equal(f.conservation, 'phastCons marks 6.6% of GRCh38 as conserved across 470 mammals, including 63.5% of coding bases and 4% of intergenic ones');
-  assert.equal(f.zoonomia, 'At least 10.7% of the human genome is constrained across 240 mammals; 80% of significantly constrained bases are outside coding exons');
-  assert.equal(f.mutation, 'De novo mutations from fathers rise by 1.51 per year of age and from mothers by 0.37, in 1,548 Icelandic trios');
-  assert.equal(f.archaic, 'The Altai Neandertal genome reached 52-fold coverage; non-Africans outside Oceania carry 1.8–2.6% Neandertal DNA');
-  assert.equal(f.apes, 'Complete ape genomes leave 12.5–27.3% of each genome outside a one-to-one alignment with human; 215 chromosomes are gapless');
+  assert.equal(f.orthologs, 'NCBI lists orthologs of human protein-coding genes in 3 species. Pan troglodytes has orthologs of 92.2% of the genes, and Danio rerio has orthologs of 56%');
+  assert.equal(f.depth, '4,560 human protein-coding genes have orthologs as distant as Opisthokonta. 121 have none in any species of the two sources');
+  assert.equal(f.models, 'Drosophila melanogaster has orthologs of 55.5% of human protein-coding genes and of 73% of ClinGen disease genes');
+  assert.equal(f.identity, 'The median identity of one-to-one orthologs is 99.3% in Pan troglodytes and 86.9% in Mus musculus, two of 3 Ensembl species');
+  assert.equal(f.eukaryotes, 'Of 4 annotated eukaryote reference genomes, 2 list more protein-coding genes than the human genome, which has 20,076');
+  assert.equal(f.primates, 'NCBI holds 481 assemblies of 249 non-human primate species. Macaca mulatta has the longest contig N50, 162.3 Mb');
+  assert.equal(f.conservation, 'phastCons marks 6.6% of GRCh38 as conserved across 470 mammals. The share is 63.5% of coding bases and 4% of intergenic bases');
+  assert.equal(f.zoonomia, 'At least 10.7% of the human genome is constrained across 240 mammals. 80% of the significantly constrained bases are outside coding exons');
+  assert.equal(f.mutation, 'Children in 1,548 Icelandic trios have 1.51 more de novo mutations for each year of the father\'s age. For each year of the mother\'s age, they have 0.37 more');
+  assert.equal(f.archaic, 'The Altai Neandertal genome has 52-fold coverage. Non-Africans outside Oceania have 1.8% to 2.6% Neandertal DNA');
+  assert.equal(f.apes, 'Complete ape genomes leave 12.5% to 27.3% of each genome outside a one-to-one alignment with human. 215 of their chromosomes are gapless');
 });
 
 test('findings state the variation and constraint sections as numbers', () => {
   const f = findings(fixture);
-  assert.equal(f.dbsnp, 'dbSNP build 157 holds 1,206,053,617 reference SNP records from 4,849,775,973 submitted variants; 1,172,689,405 are live');
-  assert.equal(f.sv, 'dbVar’s non-redundant sets hold 2,178,603 deletions, 1,651,014 insertions and 634,313 duplications on GRCh38');
-  assert.equal(f.constraint, '3,784 of 17,331 genes in gnomAD v4.1 have a LOEUF below 0.6; ClinGen haploinsufficient genes have a median of 0.28');
+  assert.equal(f.dbsnp, 'dbSNP build 157 holds 1,206,053,617 reference SNP records from 4,849,775,973 submitted variants. 1,172,689,405 of the records are live');
+  assert.equal(f.sv, "dbVar's non-redundant sets hold 2,178,603 deletions, 1,651,014 insertions and 634,313 duplications on GRCh38");
+  assert.equal(f.constraint, '3,784 of 17,331 genes in gnomAD v4.1 have a LOEUF below 0.6. The median LOEUF of ClinGen haploinsufficient genes is 0.28');
   assert.equal(f.dosage, 'ClinGen finds sufficient evidence of haploinsufficiency for 422 genes and of triplosensitivity for 3');
 });
 
 test('findings state the chromosome structure sections as numbers', () => {
   const f = findings(fixture);
-  assert.equal(f.mito, 'The mitochondrial genome’s 100 bp hold 37 genes, 13 for proteins, 22 tRNAs and 2 rRNAs; gnomAD finds variants at 8,793 positions');
-  assert.equal(f.censat, 'T2T-CHM13 maps 240.5 Mb of satellite arrays; active α-satellite HORs make up 70.3 Mb, the most on chromosome 18 (5.5 Mb)');
-  assert.equal(f.sexchrom, 'Chromosome X carries 867 protein-coding genes and Y 61; in T2T-CHM13 satellite arrays make up 57.5% of Y');
+  assert.equal(f.mito, "The mitochondrial genome's 100 bp hold 37 genes, 13 for proteins, 22 for tRNAs and 2 for rRNAs. gnomAD finds variants at 8,793 positions");
+  assert.equal(f.censat, 'T2T-CHM13 has 240.5 Mb of satellite arrays. 70.3 Mb are active α-satellite HORs, and chromosome 18 has the most, 5.5 Mb');
+  assert.equal(f.sexchrom, 'Chromosome X has 867 protein-coding genes and Y has 61. Satellite arrays make up 57.5% of the T2T-CHM13 Y chromosome');
 });
 
 test('findings state the regulation sections as numbers', () => {
   const f = findings(fixture);
-  assert.equal(f.ccres, 'ENCODE’s registry lists 1,000 candidate cis-regulatory elements covering 10% of GRCh38; 600 are distal enhancer-like');
-  assert.equal(f.cpgislands, '30 CpG islands cover 1% of GRCh38; 60% of MANE Select transcripts start inside one');
-  assert.equal(f.trna, 'GtRNAdb lists 432 high-confidence tRNA genes; 58 of the 61 sense codons have none with an exactly pairing anticodon');
-  assert.equal(f.encode, 'ENCODE has released 20,450 human experiments; TF ChIP-seq is the most common assay, with 3,502');
+  assert.equal(f.ccres, "ENCODE's registry lists 1,000 candidate cis-regulatory elements, which cover 10% of GRCh38. 600 of them are distal enhancer-like");
+  assert.equal(f.cpgislands, '30 CpG islands cover 1% of GRCh38. 60% of MANE Select transcripts start inside an island');
+  assert.equal(f.trna, 'GtRNAdb lists 432 high-confidence tRNA genes. 58 of the 61 sense codons have no gene with an exactly pairing anticodon');
+  assert.equal(f.encode, 'ENCODE has released 20,450 human experiments. The most common assay is TF ChIP-seq, with 3,502');
 });
 
 test('trnaPairs sets each sense codon against the tRNA genes whose anticodon pairs with it', () => {
@@ -489,30 +489,30 @@ test('trnaPairs sets each sense codon against the tRNA genes whose anticodon pai
 
 test('findings state the splicing, translation and codon sections as numbers', () => {
   const f = findings(fixture);
-  assert.equal(f.splicing, '90% of MANE Select introns start GT and end AG; 8 start GC and 1 runs from AT to AC');
-  assert.equal(f.translation, 'A purine sits three bases before the start codon in 80% of MANE coding sequences; 50% end in TGA');
-  assert.equal(f.codons, 'GAG is the most used codon, 403.2 per thousand; CGC the least used sense codon, 2.0');
+  assert.equal(f.splicing, '90% of MANE Select introns start with GT and end with AG. 8 start with GC and end with AG, and 1 starts with AT and ends with AC');
+  assert.equal(f.translation, '80% of MANE coding sequences have a purine three bases before the start codon. 50% end with TGA');
+  assert.equal(f.codons, 'GAG is the most used codon, with 403.2 per thousand. CGC is the least used sense codon, with 2.0');
 });
 
 test('findings state the gene sections as numbers', () => {
   const f = findings(fixture);
-  assert.equal(f.genecount, 'Protein-coding gene counts run from 40 (GENCODE) to 20,600 (NCBI Gene)');
-  assert.equal(f.density, 'Chromosome 1 carries 30,000 protein-coding genes per sequenced megabase; chromosome 19, 10,000');
-  assert.equal(f.genesize, 'The median protein-coding gene spans 29,403 bp; RBFOX1, the longest, 2,473,539');
-  assert.equal(f.exons, 'A MANE Select transcript has a median of 8 exons; TTN has 363; 3 have one');
-  assert.equal(f.territory, 'Coding sequence covers 1% of GRCh38, exons of all genes 6% and introns 50%');
-  assert.equal(f.isoforms, 'Protein-coding genes have a median of 15 GENCODE transcripts; ZBTB20 has 361');
-  assert.equal(f.names, 'HGNC has approved 45,289 gene symbols; 26 were changed so spreadsheets would stop reading them as dates');
-  assert.equal(f.pseudogenes, '14,671 named pseudogenes; RN7SK has 293 copies, RPL21 137');
-  assert.equal(f.immune, '61 IGHV, 37 IGHD and 6 IGHJ segments make 13,542 heavy-chain V-D-J combinations before junctional diversity');
+  assert.equal(f.genecount, 'The catalogs count from 40 protein-coding genes (GENCODE) to 20,600 (NCBI Gene)');
+  assert.equal(f.density, 'Chromosome 1 has 30,000 protein-coding genes per sequenced megabase, and chromosome 19 has 10,000');
+  assert.equal(f.genesize, 'The median protein-coding gene spans 29,403 bp. The longest, RBFOX1, spans 2,473,539 bp');
+  assert.equal(f.exons, 'A MANE Select transcript has a median of 8 exons. TTN has the most, 363, and 3 transcripts have one');
+  assert.equal(f.territory, 'Coding sequence covers 1% of GRCh38. Exons of all genes cover 6%, and introns cover 50%');
+  assert.equal(f.isoforms, 'Protein-coding genes have a median of 15 GENCODE transcripts. ZBTB20 has the most, 361');
+  assert.equal(f.names, 'HGNC has approved 45,289 gene symbols. It changed 26 symbols that spreadsheets read as dates');
+  assert.equal(f.pseudogenes, 'HGNC names 14,671 pseudogenes. RN7SK has the most, 293, and RPL21 has 137');
+  assert.equal(f.immune, '61 IGHV, 37 IGHD and 6 IGHJ segments can form 13,542 heavy-chain V-D-J combinations before junctional diversity');
 });
 
 test('findings state the repeat sections as numbers', () => {
   const f = findings(fixture);
-  assert.equal(f.transposons, 'RepeatMasker marks 50% of GRCh38’s sequenced bases as repeats; L1 elements alone cover 20%');
-  assert.equal(f.alu, '30 Alu copies, 5 in the youngest subfamily, AluY; 8 L1HS copies, 3 of them at least 6 kb long');
-  assert.equal(f.segdups, 'Segmental duplications cover 100 bases, 5% of GRCh38; 3 of 4 pairs join different chromosomes');
-  assert.equal(f.tandem, 'Tandem Repeats Finder calls 12 tandem repeats; the most frequent units are A, then AC');
+  assert.equal(f.transposons, "RepeatMasker marks 50% of GRCh38's sequenced bases as repeats. L1 elements cover 20%");
+  assert.equal(f.alu, 'GRCh38 has 30 Alu copies, of which 5 are in AluY, the youngest subfamily. It has 8 L1HS copies, of which 3 are at least 6 kb long');
+  assert.equal(f.segdups, 'Segmental duplications cover 100 bases, or 5% of GRCh38. 3 of 4 pairs are on different chromosomes');
+  assert.equal(f.tandem, 'Tandem Repeats Finder calls 12 tandem repeats. The most frequent units are A and AC');
 });
 
 test('sequenceNumbers totals the nuclear chromosomes and the CpG ratio', () => {
@@ -527,9 +527,9 @@ test('sequenceNumbers totals the nuclear chromosomes and the CpG ratio', () => {
 
 test('findings state the composition and motif sections as numbers', () => {
   const f = findings(fixture);
-  assert.equal(f.composition, 'GRCh38 is 45% G and C; chromosome 19 is the richest at 50%, chromosome 1 the poorest at 40%');
-  assert.equal(f.cpg, 'CpG turns up at 29.6% of the rate the C and G content predicts');
-  assert.equal(f.motifs, '17 G-quadruplex motifs; the longest run of one letter is 90 Ts on chromosome 12');
+  assert.equal(f.composition, 'The GC content of GRCh38 is 45%. It is highest on chromosome 19, with 50%, and lowest on chromosome 1, with 40%');
+  assert.equal(f.cpg, 'CpG occurs at 29.6% of the rate that the C and G content predicts');
+  assert.equal(f.motifs, 'GRCh38 has 17 G-quadruplex motifs. The longest run of one base is 90 T on chromosome 12');
 });
 
 test('assemblyNumbers totals the nuclear chromosomes of both assemblies', () => {
@@ -545,10 +545,10 @@ test('assemblyNumbers totals the nuclear chromosomes of both assemblies', () => 
 
 test('findings state each assembly section as a number', () => {
   const f = findings(fixture);
-  assert.equal(f.chromosomes, 'Chromosome 1 spans 248,956,422 bp in GRCh38; chromosome 21, the shortest, 46,709,983');
-  assert.equal(f.gaps, 'GRCh38 leaves 55,909,028 bases of its chromosomes as N, 15.8% of their length');
-  assert.equal(f.scaffolds, 'Besides its chromosomes, GRCh38.p14 holds 261 alternate loci in 35 regions and 254 patches');
-  assert.equal(f.t2t, 'T2T-CHM13 sequences 58,953,247 more bases than GRCh38 does; 36,044,981 of them are on chromosome Y');
+  assert.equal(f.chromosomes, 'Chromosome 1 spans 248,956,422 bp in GRCh38. Chromosome 21 is the shortest, with 46,709,983 bp');
+  assert.equal(f.gaps, 'GRCh38 leaves 55,909,028 bases of its chromosomes as N, which is 15.8% of their length');
+  assert.equal(f.scaffolds, 'GRCh38.p14 also has 261 alternate loci in 35 regions and 254 patches');
+  assert.equal(f.t2t, 'T2T-CHM13 sequences 58,953,247 more bases than GRCh38. Chromosome Y accounts for 36,044,981 of them');
 });
 
 test('the real snapshot gives every finding as plain text without filler words', () => {
@@ -556,7 +556,9 @@ test('the real snapshot gives every finding as plain text without filler words',
   assert.ok(Object.keys(f).length >= 4);
   for (const [key, text] of Object.entries(f)) {
     assert.equal(typeof text, 'string', key);
-    assert.ok(text.length > 10 && text.length < 140, `${key}: ${text}`);
+    assert.ok(text.length > 10 && text.length < 160, `${key}: ${text}`);
+    for (const sentence of text.split('. ')) assert.ok(sentence.length < 140, `${key}: ${sentence}`);
+    assert.doesNotMatch(text, /;|\.$|–/, `${key}: ${text}`);
     assert.doesNotMatch(text, /NaN|undefined|null|Infinity/, `${key}: ${text}`);
     assert.doesNotMatch(text, /\b(only|just|mere|merely|soar\w*|plung\w*|stagger\w*|shock\w*|remarkabl\w*|astonish\w*)\b/i, `${key}: ${text}`);
   }

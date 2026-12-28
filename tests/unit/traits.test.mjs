@@ -84,7 +84,7 @@ test('gwasAssociations bins the strongest hit per megabase and counts years, cat
 const ANCESTRY_HEAD = ['STUDY ACCESSION', 'PUBMEDID', 'FIRST AUTHOR', 'DATE', 'INITIAL SAMPLE DESCRIPTION', 'REPLICATION SAMPLE DESCRIPTION', 'STAGE', 'NUMBER OF INDIVDUALS', 'BROAD ANCESTRAL CATEGORY', 'COUNTRY OF ORIGIN', 'COUNTRY OF RECRUITMENT', 'ADDITONAL ANCESTRY DESCRIPTION'];
 const ancestryRow = (study, stage, n) => [study, '1', 'A', '2015-01-01', 'x', 'x', stage, n, 'European', 'NR', 'NR', ''].join('\t');
 
-test('studySizes crosses each study’s discovery sample with its number of associations', () => {
+test("studySizes crosses each study's discovery sample with its number of associations", () => {
   const s = studySizes(new Map([['GCST1', 2], ['GCST2', 2], ['GCST3', 2]]), [
     ANCESTRY_HEAD.join('\t'),
     ancestryRow('GCST1', 'initial', '5000'),

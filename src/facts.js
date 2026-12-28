@@ -1,6 +1,6 @@
 export const SOURCE_GROUPS = [
   'Assemblies and sequence', 'Genes and proteins', 'Expression and regulation', 'Variation and populations', 'Clinical genetics',
-  'Cancer genomics', 'Pharmacogenomics', 'Complex traits', 'Evolution', 'Research and funding', 'Methods', 'Landmark papers', 'History',
+  'Cancer genomics', 'Pharmacogenomics', 'Complex traits', 'Evolution',
 ];
 
 export const SOURCES = {
@@ -254,12 +254,12 @@ export const SOURCE_TITLES = {
   hiatt2025: ['Clinical genetics', 'Hiatt et al. 2025, STRchive: a dynamic resource detailing population-level and locus-specific insights at tandem repeat disease loci, Genome Medicine 17:29'],
   hpo: ['Clinical genetics', 'Human Phenotype Ontology, ontology and disease annotation releases'],
   gargano2024: ['Clinical genetics', 'Gargano et al. 2024, The Human Phenotype Ontology in 2024: phenotypes around the world, Nucleic Acids Research 52:D1333'],
-  orphanet: ['Clinical genetics', 'Orphadata, Orphanet’s gene, prevalence, onset and inheritance products'],
+  orphanet: ['Clinical genetics', "Orphadata, Orphanet's gene, prevalence, onset and inheritance products"],
   nguengang2020: ['Clinical genetics', 'Nguengang Wakap et al. 2020, Estimating cumulative point prevalence of rare diseases: analysis of the Orphanet database, European Journal of Human Genetics 28:165'],
   gtr: ['Clinical genetics', 'NIH Genetic Testing Registry (GTR)'],
   rubinstein2013: ['Clinical genetics', 'Rubinstein et al. 2013, The NIH genetic testing registry, Nucleic Acids Research 41:D925'],
   clinicaltrials: ['Clinical genetics', 'ClinicalTrials.gov, API version 2'],
-  fdaCgt: ['Clinical genetics', 'FDA, Approved Cellular and Gene Therapy Products, with each product’s page and package insert'],
+  fdaCgt: ['Clinical genetics', "FDA, Approved Cellular and Gene Therapy Products, with each product's page and package insert"],
   miller2010: ['Clinical genetics', 'Miller et al. 2010, Chromosomal microarray is a first-tier clinical diagnostic test for individuals with developmental disabilities or congenital anomalies, American Journal of Human Genetics 86:749'],
   clark2018: ['Clinical genetics', 'Clark et al. 2018, Meta-analysis of the diagnostic and clinical utility of genome and exome sequencing and chromosomal microarray in children with suspected genetic diseases, npj Genomic Medicine 3:16'],
   srivastava2019: ['Clinical genetics', 'Srivastava et al. 2019, Exome sequencing is a first-tier clinical diagnostic test for individuals with neurodevelopmental disorders, Genetics in Medicine 21:2413'],
@@ -275,7 +275,7 @@ export const SOURCE_TITLES = {
   thousandGenomes2015: ['Variation and populations', '1000 Genomes Project Consortium 2015, A global reference for human genetic variation, Nature 526:68'],
   byrskaBishop2022: ['Variation and populations', 'Byrska-Bishop et al. 2022, High-coverage whole-genome sequencing of the expanded 1000 Genomes Project cohort including 602 trios, Cell 185:3426'],
   ncbiDatasets: ['Variation and populations', 'NCBI Datasets, genome reports for Homo sapiens'],
-  oleary2024: ['Variation and populations', 'O’Leary et al. 2024, Exploring and retrieving sequence and metadata for species across the tree of life with NCBI Datasets, Scientific Data 11:732'],
+  oleary2024: ['Variation and populations', "O'Leary et al. 2024, Exploring and retrieving sequence and metadata for species across the tree of life with NCBI Datasets, Scientific Data 11:732"],
   liao2023: ['Variation and populations', 'Liao et al. 2023, A draft human pangenome reference, Nature 617:312'],
   gnomadV4: ['Variation and populations', 'gnomAD v4.0 release post, November 2023'],
   bycroft2018: ['Variation and populations', 'Bycroft et al. 2018, The UK Biobank resource with deep phenotyping and genomic data, Nature 562:203'],
@@ -353,7 +353,7 @@ export const BIOBANKS = [
   biobank('China Kadoorie Biobank', 512891, null, 'adults recruited', 'chen2011'),
   biobank('UK Biobank', 500000, 'about', 'participants', 'bycroft2018'),
   biobank('All of Us', 245388, null, 'genome sequences', 'allOfUs2024'),
-  biobank('FinnGen', 224737, null, 'participants analysed', 'kurki2023'),
+  biobank('FinnGen', 224737, null, 'participants analyzed', 'kurki2023'),
   biobank('BioBank Japan', 200000, null, 'participants registered', 'nagai2017'),
   biobank('Mexico City Prospective Study', 150000, 'more than', 'adults recruited', 'ziyatdinov2023'),
   biobank('Taiwan Biobank', 150000, 'more than', 'participants', 'feng2022'),

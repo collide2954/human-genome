@@ -19,14 +19,14 @@ const TYPES = {
 export const start = (port = 0) =>
   new Promise((resolve) => {
     const server = createServer(async (req, res) => {
-      const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^(\.\.[/\\])+/, '');
-      const file = join(ROOT, path.endsWith('/') ? `${path}index.html` : path);
-      if (path === '/snapshot.json') {
-        res.writeHead(200, { 'content-type': TYPES['.json'] });
-        res.end(await snapshotJson());
-        return;
-      }
       try {
+        const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^(\.\.[/\\])+/, '');
+        const file = join(ROOT, path.endsWith('/') ? `${path}index.html` : path);
+        if (path === '/snapshot.json') {
+          res.writeHead(200, { 'content-type': TYPES['.json'] });
+          res.end(await snapshotJson());
+          return;
+        }
         const body = await readFile(file);
         res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' });
         res.end(body);

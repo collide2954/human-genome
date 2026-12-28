@@ -22,7 +22,7 @@ test('Ensembl stable IDs decode by feature type and keep their version', () => {
 test('RefSeq accessions decode by prefix', () => {
   const nm = identify('NM_000546.6');
   assert.equal(nm.type, 'RefSeq mRNA');
-  assert.equal(part(nm, 'Prefix'), 'NM_: curated mRNA');
+  assert.equal(part(nm, 'Prefix'), 'NM_ (curated mRNA)');
   assert.equal(part(nm, 'Version'), '6');
   assert.equal(nm.url, 'https://www.ncbi.nlm.nih.gov/nuccore/NM_000546.6');
   const np = identify('NP_000537.3');
@@ -72,7 +72,7 @@ test('gene, disease and phenotype IDs resolve with links', () => {
   assert.equal(part(mim, 'Number'), 'Autosomal, entered before May 1994');
   assert.equal(part(identify('MIM:602421'), 'Number'), 'Autosomal, entered since May 1994');
   const cf = identify('#219700');
-  assert.equal(part(cf, 'Prefix'), '#: phenotype, molecular basis known');
+  assert.equal(part(cf, 'Prefix'), '# (phenotype, molecular basis known)');
   assert.equal(part(cf, 'Number'), 'Autosomal, entered before May 1994');
   assert.equal(part(identify('OMIM:300377'), 'Number'), 'X-linked');
   assert.equal(identify('ORPHA:558').url, 'https://www.orpha.net/en/disease/detail/558');
@@ -125,7 +125,7 @@ test('star alleles and HLA alleles split into their fields', () => {
   assert.equal(part(hla, 'Gene'), 'HLA-B');
   assert.equal(part(hla, 'Allele group'), '57');
   assert.equal(part(hla, 'Protein'), '01');
-  assert.equal(part(identify('HLA-A*24:09N'), 'Expression'), 'N: null, not expressed');
+  assert.equal(part(identify('HLA-A*24:09N'), 'Expression'), 'N (null, not expressed)');
   assert.equal(part(identify('HLA-DRB1*15:01:01:02'), 'Noncoding'), '02');
 });
 
@@ -140,6 +140,8 @@ test('HGVS names decode reference, coordinate system and change', () => {
   assert.equal(part(identify('NM_000492.4:c.1521_1523del'), 'Change'), 'deletion');
   assert.equal(part(identify('NP_000537.3:p.(Pro72Arg)'), 'Coordinates'), 'p. protein, predicted');
   assert.equal(part(identify('NC_000017.11:g.7676154G>C'), 'Reference'), 'NC_000017.11, chromosome 17, GRCh38');
+  assert.equal(part(identify('NC_000023.11:g.154030912G>A'), 'Reference'), 'NC_000023.11, chromosome X, GRCh38');
+  assert.equal(part(identify('NC_012920.1:m.3243A>G'), 'Reference'), 'NC_012920.1, mitochondrion (rCRS), GRCh38');
 });
 
 test('hgvsChange names the kind of change and where it falls', () => {
@@ -156,6 +158,9 @@ test('hgvsChange names the kind of change and where it falls', () => {
   assert.equal(hgvsChange('p', 'W53*').kind, 'nonsense');
   assert.equal(hgvsChange('p', 'Leu54=').kind, 'synonymous');
   assert.equal(hgvsChange('p', 'Arg72Pro').kind, 'missense');
+  assert.equal(hgvsChange('p', '(Met1?)').kind, 'effect not known');
+  assert.equal(hgvsChange('p', '?').kind, 'effect not known');
+  assert.equal(hgvsChange('p', '0').kind, 'no protein');
 });
 
 test('coordinates, bands and gnomAD and SPDI variant IDs decode', () => {

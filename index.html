@@ -3,39 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Human Genome in Numbers</title>
-<meta name="description" content="The human genome counted: the GRCh38 and T2T-CHM13 assemblies, genes, proteins, variants, clinical genetics and research, from NCBI, UCSC, GENCODE, EBI, ClinGen, HPO, Orphanet and other public files. Rebuilt weekly.">
+<title>Human genome in numbers</title>
+<meta name="description" content="Counts of the assemblies, genes, proteins, variants and clinical genetics of the human genome, from NCBI, UCSC, GENCODE, EBI, ClinGen and other public files, updated every Sunday.">
 <meta name="color-scheme" content="light dark">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Human Genome in Numbers">
-<meta property="og:description" content="The human genome counted: the GRCh38 and T2T-CHM13 assemblies, genes, proteins, variants, clinical genetics and research, from NCBI, UCSC, GENCODE, EBI, ClinGen, HPO, Orphanet and other public files. Rebuilt weekly.">
+<meta property="og:title" content="Human genome in numbers">
+<meta property="og:description" content="Counts of the assemblies, genes, proteins, variants and clinical genetics of the human genome, from NCBI, UCSC, GENCODE, EBI, ClinGen and other public files, updated every Sunday.">
 <meta property="og:url" content="https://collide2954.github.io/human-genome/">
 <meta property="og:image" content="https://collide2954.github.io/human-genome/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Human Genome in Numbers: assemblies, genes, variants and clinical genetics, counted">
+<meta property="og:image:alt" content="The page Human genome in numbers, with its first counts and the ideogram of the chromosomes">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f4f1ea'/%3E%3Crect x='5' y='12' width='22' height='8' rx='4' fill='%231a1a1a'/%3E%3Crect x='13' y='12' width='3' height='8' fill='%23d93a1f'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&amp;family=Schibsted+Grotesk:wght@400;500;700&amp;display=swap">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23ffffff'/%3E%3Crect x='5' y='12' width='22' height='8' rx='4' fill='%231a1a1a'/%3E%3Crect x='13' y='12' width='3' height='8' fill='%23c8321c'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="src/styles.css">
-<script type="module" src="src/app.js"></script>
+<link rel="modulepreload" href="src/app.js">
+<link rel="modulepreload" href="src/snapshot.js">
+<script type="module" src="src/boot.js"></script>
 </head>
 <body>
 <header class="masthead">
   <div class="wrap mast">
-    <a class="wordmark" href="./">HUMAN<i>/</i>GENOME <em>in numbers</em></a>
+    <h1 class="wordmark"><a href="./">Human genome in numbers</a></h1>
     <p class="dateline" id="stamp"></p>
     <div class="controls">
-      <label class="filter"><span class="sr">Filter lists on this page</span><input id="q" type="search" placeholder="Filter: BRCA1, 17q21, Alu" autocomplete="off"></label>
-      <button id="theme" type="button" class="textbtn" aria-label="Toggle dark mode">Dark</button>
+      <label class="filter"><span class="sr">Filter the tables on this page</span><input id="q" type="search" placeholder="Filter by gene, band or word" autocomplete="off"></label>
     </div>
   </div>
   <div class="wrap lensbar">
-    <span class="readas">Read as</span>
-    <div class="lenses" id="lenses" role="group" aria-label="Lens"></div>
-    <p class="lens-hint" id="lens-hint"></p>
+    <div class="lenses" id="lenses" role="group" aria-label="Show sections for"></div>
   </div>
 </header>
 
@@ -43,56 +39,61 @@
   <div class="wrap" id="jump"></div>
 </nav>
 
-<main>
-  <section class="lede wrap" id="lede" aria-label="Headline numbers">
-    <p class="kicker">The human genome, counted</p>
-    <h1><span class="hero" data-hero="bases">0</span> <span class="hero-unit">base pairs in one complete human genome</span></h1>
-    <p class="standfirst" id="lede-text"></p>
-    <dl class="ticker" id="ticker"></dl>
+<main aria-busy="true">
+  <section class="lede wrap" id="lede" aria-label="Totals">
+    <p class="standfirst">Counts from public genome and clinical files, updated every Sunday. T2T-CHM13v2.0 is the first gapless human assembly. GRCh38.p14 is the reference that the databases annotate.</p>
+    <dl class="ticker" id="ticker">
+      <div><dt>Bases in T2T-CHM13v2.0</dt><dd data-stat="t2t"></dd></div>
+      <div><dt>Bases in GRCh38</dt><dd data-stat="grch38"></dd></div>
+      <div><dt>Bases marked N in GRCh38</dt><dd data-stat="n"></dd></div>
+      <div><dt>GRCh38 contig N50</dt><dd data-stat="contig"></dd></div>
+      <div><dt>GRCh38 scaffold N50</dt><dd data-stat="scaffold"></dd></div>
+      <div><dt>Giemsa bands</dt><dd data-stat="bands"></dd></div>
+      <div><dt>Alternate loci in GRCh38.p14</dt><dd data-stat="alt"></dd></div>
+      <div><dt>Patches in GRCh38.p14</dt><dd data-stat="patches"></dd></div>
+      <div><dt>Gap bases in T2T-CHM13v2.0</dt><dd data-stat="t2tgaps"></dd></div>
+    </dl>
   </section>
 
-  <aside class="readme wrap" id="readme" aria-labelledby="readme-title">
-    <h2 class="readme-title" id="readme-title">How to read these numbers</h2>
-    <ul>
-      <li><b>Rebuilt weekly.</b> Counts come from the files and APIs of NCBI, UCSC, GENCODE, EBI and its GWAS Catalog, ClinGen, HPO, Orphanet, IGSR, the Allen Ancient DNA Resource, IntOGen, the NCI Genomic Data Commons, CPIC, ClinPGx, the PGS Catalog, Pan-UKB, Ensembl, the Alliance of Genome Resources, FDA, ClinicalTrials.gov and STRchive, pulled every Sunday. A source that fails keeps last week’s numbers and its own date. Tap a mark for its numbers.</li>
-      <li><b>Fixed values.</b> A few figures come from cited papers rather than files, such as biobank sizes, diagnostic yields, screening rates and mutation rates; their captions say so, and they change only when the page is edited.</li>
-      <li><b>GRCh38 coordinates.</b> Positions are on GRCh38.p14, counted from 1 with both ends included, as genome browsers show them. The UCSC tables count from 0; they are converted.</li>
-      <li><b>Two assemblies.</b> GRCh38 is the reference the databases annotate. T2T-CHM13v2.0 is the first gapless assembly, from one cell line, with chromosome Y from a second person.</li>
-      <li><b>Chromosomes only.</b> Counts cover chromosomes 1 to 22, X, Y and the mitochondrial genome where it says so. Alternate loci, patches and unplaced scaffolds are counted apart.</li>
-      <li><b>Log scales.</b> Charts that span several orders of magnitude say log scale in their caption.</li>
-      <li><b>Every figure’s numbers.</b> Each caption ends with a table and a CSV of exactly what is drawn.</li>
-    </ul>
-  </aside>
+  <div class="skeleton wrap" id="skeleton" role="status">
+    <span class="sr">Loading</span>
+    <i class="sk-chapter"></i>
+    <i class="sk-title"></i>
+    <i class="sk-line"></i>
+    <i class="sk-line"></i>
+    <i class="sk-chart"></i>
+  </div>
+
+  <p class="wrap failed" id="none" role="status" hidden>No matches</p>
 
   <div class="chapter wrap" id="ch-assembly" data-chapter="assembly">
-    <p class="chapter-no">Part 1</p>
-    <h2 class="chapter-title">The assembly</h2>
-    <p class="chapter-dek">Chromosomes and their bands, the gaps and alternate sequence in GRCh38, and what the telomere-to-telomere assembly filled in.</p>
+    <h2 class="chapter-title">Assembly</h2>
   </div>
 
   <section class="story wrap" id="chromosomes" data-lens="sequence" data-nav="Chromosomes">
-    <header class="head"><p class="label">Chromosomes</p><h2 data-finding="chromosomes">Chromosomes</h2><p class="dek" id="chromosomes-dek"></p></header>
+    <header class="head"><h2>Chromosomes</h2><p class="dek"><span data-finding="chromosomes"></span> <span id="chromosomes-dek"></span></p></header>
     <figure class="fig">
       <div class="chart" id="ideogram-chart"></div>
-      <figcaption>GRCh38 chromosomes to scale with their Giemsa bands. Darker bands stain more strongly; red marks the centromere, hatching the variable heterochromatin, and the narrow stalks the acrocentric short arms. Source: UCSC hg38 cytoBandIdeo.</figcaption>
+      <figcaption>GRCh38 chromosomes to scale with their Giemsa bands. Bands that stain more strongly contrast more with the page. Red marks the centromere, hatching marks the variable heterochromatin, and narrow stalks mark the acrocentric short arms. Source: UCSC hg38 cytoBandIdeo.</figcaption>
     </figure>
   </section>
 
   <section class="story wrap" id="gaps" data-lens="sequence" data-nav="Gaps">
-    <header class="head"><p class="label">Gaps</p><h2 data-finding="gaps">Gaps</h2><p class="dek" id="gaps-dek"></p></header>
+    <header class="head"><h2>Gaps</h2><p class="dek"><span data-finding="gaps"></span> <span id="gaps-dek"></span></p></header>
     <figure class="fig">
       <div class="chart" id="gaps-chart"></div>
-      <figcaption>Bases left as N in each GRCh38 chromosome, by the kind of gap UCSC records. Sources: UCSC hg38 gap table; NCBI GRCh38.p14 assembly statistics.</figcaption>
+      <figcaption>Bases left as N in each GRCh38 chromosome, by the kind of gap UCSC records. Sources: UCSC hg38 gap table and NCBI GRCh38.p14 assembly statistics.</figcaption>
     </figure>
-    <h3 class="subhead" data-finding="scaffolds">Alternate sequence</h3>
+    <h3 class="subhead">Alternate loci and patches</h3>
+    <p class="dek"><span data-finding="scaffolds"></span></p>
     <figure class="fig narrow">
       <div class="chart" id="roles-chart"></div>
-      <figcaption>Sequences in GRCh38.p14 by role, total length on a log scale. Alternate loci carry a second version of a variable region; fix patches correct the chromosomes and novel patches add sequence, both without changing coordinates. Source: NCBI GRCh38.p14 assembly report.</figcaption>
+      <figcaption>Total length of the sequences in GRCh38.p14 by role, log scale. Alternate loci carry a second version of a variable region. Fix patches correct the chromosomes and novel patches add sequence, both without changing coordinates. Source: NCBI GRCh38.p14 assembly report.</figcaption>
     </figure>
   </section>
 
   <section class="story wrap" id="t2t" data-lens="sequence" data-nav="T2T-CHM13">
-    <header class="head"><p class="label">Telomere to telomere</p><h2 data-finding="t2t">Telomere to telomere</h2><p class="dek" id="t2t-dek"></p></header>
+    <header class="head"><h2>T2T-CHM13 and GRCh38</h2><p class="dek"><span data-finding="t2t"></span> <span id="t2t-dek"></span></p></header>
     <figure class="fig">
       <div class="chart" id="t2t-chart"></div>
       <figcaption>Length of each T2T-CHM13v2.0 chromosome less the sequenced (non-N) bases of the same GRCh38 chromosome. Chromosome Y in T2T-CHM13v2.0 comes from HG002. Sources: NCBI assembly reports and statistics for GCF_009914755.1 and GCF_000001405.40.</figcaption>
@@ -100,48 +101,48 @@
   </section>
 
   <section class="story wrap" id="composition" data-lens="sequence" data-nav="Composition">
-    <header class="head"><p class="label">Base composition</p><h2 data-finding="composition">Base composition</h2><p class="dek" id="composition-dek"></p></header>
+    <header class="head"><h2>Base composition</h2><p class="dek"><span data-finding="composition"></span> <span id="composition-dek"></span></p></header>
     <figure class="fig">
       <div class="chart" id="gc-chart"></div>
-      <figcaption>GC content of each megabase of GRCh38, darker for richer, with each chromosome’s overall share at the right. Megabases that are mostly N are left blank. Computed from the UCSC hg38 2bit sequence.</figcaption>
+      <figcaption>GC content of each megabase of GRCh38, shaded as in the legend. The number at the right is the share for the complete chromosome. Megabases that are mostly N are blank. Computed from the UCSC hg38 2bit sequence.</figcaption>
     </figure>
-    <h3 class="subhead" data-finding="cpg">CpG depletion</h3>
+    <h3 class="subhead">CpG depletion</h3>
+    <p class="dek"><span data-finding="cpg"></span></p>
     <div class="pair">
       <figure class="fig">
         <div class="chart" id="dinuc-chart"></div>
-        <figcaption>Each dinucleotide’s count over the count its two bases’ frequencies predict, first base down the side, second across the top; below 1 in blue, above 1 in red. Chromosomes 1 to 22, X and Y, skipping pairs that touch N. Computed from the hg38 2bit sequence.</figcaption>
+        <figcaption>Count of each dinucleotide divided by the count that the frequencies of its two bases predict. Rows are the first base and columns are the second. Blue is below 1 and red is above 1. Chromosomes 1 to 22, X and Y, without pairs that touch N. Computed from the hg38 2bit sequence.</figcaption>
       </figure>
       <figure class="fig">
         <div class="chart" id="cpg-chart"></div>
         <figcaption>CpG observed over expected for each chromosome and the mitochondrial genome. Computed from the hg38 2bit sequence.</figcaption>
       </figure>
     </div>
-    <h3 class="subhead" data-finding="motifs">Motifs</h3>
+    <h3 class="subhead">Motifs</h3>
+    <p class="dek"><span data-finding="motifs"></span></p>
     <figure class="fig">
       <div class="chart" id="g4-chart"></div>
-      <figcaption>Motifs of four runs of three or more G separated by loops of 1 to 7 bases, the G3+N1–7 definition of Huppert and Balasubramanian (2005), on the strand that reads G-rich and on the C-rich strand opposite. Overlapping matches count once; loops may not cross N. Computed from the hg38 2bit sequence.</figcaption>
+      <figcaption>A motif is four runs of three or more G, separated by loops of 1 to 7 bases. This is the G3+N1–7 definition of Huppert and Balasubramanian (2005). The bars count motifs on the G-rich strand and on the opposite C-rich strand. Overlapping matches count once, and loops may not cross N. Computed from the hg38 2bit sequence.</figcaption>
     </figure>
   </section>
 
   <div class="chapter wrap" id="ch-repeats" data-chapter="repeats">
-    <p class="chapter-no">Part 2</p>
     <h2 class="chapter-title">Repeats</h2>
-    <p class="chapter-dek">Transposon families and how long ago they spread, duplicated blocks, and tandem repeats, as annotated on GRCh38.</p>
   </div>
 
   <section class="story wrap" id="transposons" data-lens="sequence" data-nav="Transposons">
-    <header class="head"><p class="label">Repeat families</p><h2 data-finding="transposons">Repeat families</h2><p class="dek" id="transposons-dek"></p></header>
+    <header class="head"><h2>Repeat families</h2><p class="dek"><span data-finding="transposons"></span> <span id="transposons-dek"></span></p></header>
     <figure class="fig">
       <div class="chart" id="repeat-chart"></div>
-      <figcaption>Bases RepeatMasker assigns to each repeat family on chromosomes 1 to 22, X and Y, colored by class: LINE red, SINE blue, LTR ochre, DNA transposons green, satellites purple. The smallest families are grouped as other. Source: UCSC hg38 rmsk table.</figcaption>
+      <figcaption>Bases RepeatMasker assigns to each repeat family on chromosomes 1 to 22, X and Y, colored by class. LINE is red, SINE is blue, LTR is ochre, DNA transposons are green and satellites are purple. The smallest families are grouped as Other. Source: UCSC hg38 rmsk table.</figcaption>
     </figure>
   </section>
 
   <section class="story wrap" id="landscape" data-lens="sequence" data-nav="Landscape">
-    <header class="head"><p class="label">Repeat landscape</p><h2 data-finding="alu">Repeat landscape</h2><p class="dek" id="landscape-dek"></p></header>
+    <header class="head"><h2>Repeat landscape</h2><p class="dek"><span data-finding="alu"></span> <span id="landscape-dek"></span></p></header>
     <figure class="fig">
       <div class="chart" id="landscape-chart"></div>
-      <figcaption>Bases in each transposon class by each copy’s percent divergence from its family consensus, in one-point bins; copies that inserted longer ago have had longer to diverge. Divergence is RepeatMasker’s mismatch rate, not corrected for CpG decay or multiple hits. Source: UCSC hg38 rmsk table.</figcaption>
+      <figcaption>Bases in each transposon class by each copy's percent divergence from its family consensus, in one-point bins. Older copies have had more time to diverge. Divergence is RepeatMasker's mismatch rate, without a correction for CpG decay or multiple hits. Source: UCSC hg38 rmsk table.</figcaption>
     </figure>
     <figure class="fig narrow">
       <div class="chart" id="alu-chart"></div>
@@ -150,11 +151,11 @@
   </section>
 
   <section class="story wrap" id="segdups" data-lens="sequence" data-nav="Duplications">
-    <header class="head"><p class="label">Segmental duplications</p><h2 data-finding="segdups">Segmental duplications</h2><p class="dek" id="segdups-dek"></p></header>
+    <header class="head"><h2>Segmental duplications</h2><p class="dek"><span data-finding="segdups"></span> <span id="segdups-dek"></span></p></header>
     <div class="pair">
       <figure class="fig">
         <div class="chart" id="segdup-chart"></div>
-        <figcaption>Pairs of duplicated blocks, at least 1 kb long and 90% identical, by identity in half-point bins. Source: UCSC hg38 genomicSuperDups table.</figcaption>
+        <figcaption>Pairs of duplicated blocks by identity, in half-point bins. Each block is at least 1 kb long and 90% identical to its pair. Source: UCSC hg38 genomicSuperDups table.</figcaption>
       </figure>
       <figure class="fig">
         <div class="chart" id="segdup-chrom-chart"></div>
@@ -164,7 +165,7 @@
   </section>
 
   <section class="story wrap" id="tandem" data-lens="sequence" data-nav="Tandem repeats">
-    <header class="head"><p class="label">Tandem repeats</p><h2 data-finding="tandem">Tandem repeats</h2><p class="dek" id="tandem-dek"></p></header>
+    <header class="head"><h2>Tandem repeats</h2><p class="dek"><span data-finding="tandem"></span> <span id="tandem-dek"></span></p></header>
     <div class="pair">
       <figure class="fig">
         <div class="chart" id="tandem-chart"></div>
@@ -178,42 +179,40 @@
   </section>
 
   <div class="chapter wrap" id="ch-genes" data-chapter="genes">
-    <p class="chapter-no">Part 3</p>
     <h2 class="chapter-title">Genes</h2>
-    <p class="chapter-dek">How many genes there are and by whose count, where they sit, how long they run, how they are built and named, their pseudogene copies, and the immune receptor loci.</p>
   </div>
 
   <section class="story wrap" id="genecount" data-lens="genes" data-nav="Gene counts">
-    <header class="head"><p class="label">How many genes</p><h2 data-finding="genecount">How many genes</h2><p class="dek" id="genecount-dek"></p></header>
+    <header class="head"><h2>Gene counts</h2><p class="dek"><span data-finding="genecount"></span> <span id="genecount-dek"></span></p></header>
     <div class="pair">
       <figure class="fig">
         <div class="chart" id="source-count-chart"></div>
-        <figcaption>Protein-coding genes as each catalog counts them: GENCODE genes of the protein_coding type, NCBI Gene records of type protein-coding, HGNC approved symbols in the protein-coding locus group, and MANE Select transcripts, one per gene. Sources: GENCODE, NCBI gene_info, HGNC complete set, MANE summary.</figcaption>
+        <figcaption>Protein-coding genes in each catalog. The counts are GENCODE genes of the protein_coding type, NCBI Gene records of type protein-coding, HGNC approved symbols in the protein-coding locus group, and MANE Select transcripts, one per gene. Sources: GENCODE, NCBI gene_info, HGNC complete set and MANE summary.</figcaption>
       </figure>
       <figure class="fig">
         <div class="chart" id="biotype-chart"></div>
-        <figcaption>GENCODE genes by biotype, log scale; the rarest types are left out. Source: GENCODE comprehensive annotation, chromosomes and mitochondrial genome.</figcaption>
+        <figcaption>GENCODE genes by biotype, log scale, without the rarest types. Source: GENCODE comprehensive annotation, chromosomes and mitochondrial genome.</figcaption>
       </figure>
     </div>
   </section>
 
   <section class="story wrap" id="density" data-lens="genes" data-nav="Density">
-    <header class="head"><p class="label">Gene density</p><h2 data-finding="density">Gene density</h2><p class="dek" id="density-dek"></p></header>
+    <header class="head"><h2>Gene density</h2><p class="dek"><span data-finding="density"></span> <span id="density-dek"></span></p></header>
     <figure class="fig">
       <div class="chart" id="density-chart"></div>
-      <figcaption>Protein-coding genes starting in each megabase, darker for more, with each chromosome’s genes per sequenced megabase at the right. Source: GENCODE comprehensive annotation.</figcaption>
+      <figcaption>Protein-coding genes that start in each megabase, shaded as in the legend. The number at the right is genes per sequenced megabase of the chromosome. Source: GENCODE comprehensive annotation.</figcaption>
     </figure>
     <figure class="fig narrow">
       <div class="chart" id="density-gc-chart"></div>
-      <figcaption>Each megabase’s protein-coding gene count against its GC content, with the least-squares line. Sources: GENCODE; GC computed from the hg38 2bit sequence.</figcaption>
+      <figcaption>Each megabase's protein-coding gene count against its GC content, with the least-squares line. Sources: GENCODE, and GC computed from the hg38 2bit sequence.</figcaption>
     </figure>
   </section>
 
   <section class="story wrap" id="genesize" data-lens="genes" data-nav="Gene size">
-    <header class="head"><p class="label">Gene size</p><h2 data-finding="genesize">Gene size</h2><p class="dek" id="genesize-dek"></p></header>
+    <header class="head"><h2>Gene size</h2><p class="dek"><span data-finding="genesize"></span> <span id="genesize-dek"></span></p></header>
     <figure class="fig">
       <div class="chart" id="span-chart"></div>
-      <figcaption>Genomic span in bases of protein-coding and lncRNA genes, from first to last base of any transcript, as a share of each type, in bins of a tenth of a decade on a log scale. Source: GENCODE comprehensive annotation.</figcaption>
+      <figcaption>Genomic span in bases of protein-coding and lncRNA genes, from the first to the last base of any transcript, as a share of each type. The scale is logarithmic, with ten bins per factor of ten. Source: GENCODE comprehensive annotation.</figcaption>
     </figure>
     <figure class="fig narrow">
       <div class="chart" id="longest-chart"></div>
@@ -222,28 +221,29 @@
   </section>
 
   <section class="story wrap" id="structure" data-lens="genes" data-nav="Exons and introns">
-    <header class="head"><p class="label">Exons and introns</p><h2 data-finding="exons">Exons and introns</h2><p class="dek" id="structure-dek"></p></header>
+    <header class="head"><h2>Exons and introns</h2><p class="dek"><span data-finding="exons"></span> <span id="structure-dek"></span></p></header>
     <figure class="fig">
       <div class="chart" id="exon-count-chart"></div>
-      <figcaption>MANE Select transcripts by number of exons; the last bar holds 100 or more. Source: GENCODE transcripts tagged MANE_Select.</figcaption>
+      <figcaption>MANE Select transcripts by number of exons. The last bar holds 100 or more. Source: GENCODE transcripts tagged MANE_Select.</figcaption>
     </figure>
     <figure class="fig">
       <div class="chart" id="intron-chart"></div>
-      <figcaption>Lengths in bases of the exons and introns of MANE Select transcripts, as a share of each, in bins of a tenth of a decade on a log scale. Source: GENCODE transcripts tagged MANE_Select.</figcaption>
+      <figcaption>Lengths in bases of the exons and introns of MANE Select transcripts, as a share of each. The scale is logarithmic, with ten bins per factor of ten. Source: GENCODE transcripts tagged MANE_Select.</figcaption>
     </figure>
-    <h3 class="subhead" data-finding="territory">Territory</h3>
+    <h3 class="subhead">Coding, noncoding and intergenic bases</h3>
+    <p class="dek"><span data-finding="territory"></span></p>
     <figure class="fig narrow">
       <div class="chart" id="territory-chart"></div>
-      <figcaption>Sequenced bases of GRCh38 chromosomes, each counted once, in this order of precedence: coding sequence of any transcript, other exons of protein-coding genes, exons of other genes, introns of any gene, and the rest. Each square is 1%. Sources: GENCODE comprehensive annotation; the hg38 2bit sequence.</figcaption>
+      <figcaption>Sequenced bases of GRCh38 chromosomes. Each base counts once, in the first class that it fits. The order is coding sequence of any transcript, other exons of protein-coding genes, exons of other genes, introns of any gene, and the rest. Each square is 1%. Sources: GENCODE comprehensive annotation and the hg38 2bit sequence.</figcaption>
     </figure>
   </section>
 
   <section class="story wrap" id="isoforms" data-lens="genes" data-nav="Isoforms">
-    <header class="head"><p class="label">Isoforms</p><h2 data-finding="isoforms">Isoforms</h2><p class="dek" id="isoforms-dek"></p></header>
+    <header class="head"><h2>Isoforms</h2><p class="dek"><span data-finding="isoforms"></span> <span id="isoforms-dek"></span></p></header>
     <div class="pair">
       <figure class="fig">
         <div class="chart" id="isoform-chart"></div>
-        <figcaption>Protein-coding genes by number of GENCODE transcripts; the last bar holds 50 or more. Source: GENCODE comprehensive annotation.</figcaption>
+        <figcaption>Protein-coding genes by number of GENCODE transcripts. The last bar holds 50 or more. Source: GENCODE comprehensive annotation.</figcaption>
       </figure>
       <figure class="fig">
         <div class="chart" id="tx-biotype-chart"></div>
@@ -253,7 +253,7 @@
   </section>
 
   <section class="story wrap" id="names" data-lens="genes" data-nav="Names">
-    <header class="head"><p class="label">Gene names</p><h2 data-finding="names">Gene names</h2><p class="dek" id="names-dek"></p></header>
+    <header class="head"><h2>Gene names</h2><p class="dek"><span data-finding="names"></span> <span id="names-dek"></span></p></header>
     <div class="pair">
       <figure class="fig">
         <div class="chart" id="approvals-chart"></div>
@@ -266,48 +266,46 @@
     </div>
     <figure class="fig narrow">
       <div class="chart" id="groups-chart"></div>
-      <figcaption>The 15 largest HGNC gene groups. A gene can belong to several. Source: HGNC complete set.</figcaption>
+      <figcaption>The 15 largest HGNC gene groups. A gene can belong to more than one. Source: HGNC complete set.</figcaption>
     </figure>
   </section>
 
   <section class="story wrap" id="pseudogenes" data-lens="genes" data-nav="Pseudogenes">
-    <header class="head"><p class="label">Pseudogenes</p><h2 data-finding="pseudogenes">Pseudogenes</h2><p class="dek" id="pseudogenes-dek"></p></header>
+    <header class="head"><h2>Pseudogenes</h2><p class="dek"><span data-finding="pseudogenes"></span> <span id="pseudogenes-dek"></span></p></header>
     <div class="pair">
       <figure class="fig">
         <div class="chart" id="pseudotype-chart"></div>
-        <figcaption>GENCODE pseudogenes by type, log scale. Processed pseudogenes are retrotransposed copies of mRNA; unprocessed ones are duplicated with their introns; unitary ones are genes broken in humans and intact in relatives. Source: GENCODE comprehensive annotation.</figcaption>
+        <figcaption>GENCODE pseudogenes by type, log scale. Processed pseudogenes are retrotransposed copies of mRNA. Unprocessed ones are duplicated with their introns. Unitary ones are genes that are broken in humans and intact in relatives. Source: GENCODE comprehensive annotation.</figcaption>
       </figure>
       <figure class="fig">
         <div class="chart" id="parents-chart"></div>
-        <figcaption>Approved genes with the most pseudogenes named after them, counting HGNC pseudogene symbols of the form parent, P, number. Source: HGNC complete set.</figcaption>
+        <figcaption>Approved genes with the most pseudogenes named after them. Counts are HGNC pseudogene symbols made of the parent symbol, the letter P and a number. Source: HGNC complete set.</figcaption>
       </figure>
     </div>
   </section>
 
   <section class="story wrap" id="immune" data-lens="genes clinic" data-nav="Immune loci">
-    <header class="head"><p class="label">Immune receptor loci</p><h2 data-finding="immune">Immune receptor loci</h2><p class="dek" id="immune-dek"></p></header>
+    <header class="head"><h2>Immune receptor loci</h2><p class="dek"><span data-finding="immune"></span> <span id="immune-dek"></span></p></header>
     <figure class="fig">
       <div class="chart" id="immune-chart"></div>
-      <figcaption>Gene segments in the three immunoglobulin and four T-cell receptor loci, as GENCODE types them: variable (V), diversity (D), joining (J) and constant (C) genes, and pseudogenes. Source: GENCODE comprehensive annotation.</figcaption>
+      <figcaption>Gene segments in the three immunoglobulin and four T-cell receptor loci, with GENCODE's types. V is variable, D is diversity, J is joining and C is constant. Source: GENCODE comprehensive annotation.</figcaption>
     </figure>
   </section>
 
   <div class="chapter wrap" id="ch-transcripts" data-chapter="transcripts">
-    <p class="chapter-no">Part 4</p>
     <h2 class="chapter-title">Transcripts</h2>
-    <p class="chapter-dek">What the sequence says at splice sites, start and stop codons, and which codons the coding sequences use, read from every MANE Select transcript.</p>
   </div>
 
   <section class="story wrap" id="splicing" data-lens="genes" data-nav="Splice sites">
-    <header class="head"><p class="label">Splice sites</p><h2 data-finding="splicing">Splice sites</h2><p class="dek" id="splicing-dek"></p></header>
+    <header class="head"><h2>Splice sites</h2><p class="dek"><span data-finding="splicing"></span> <span id="splicing-dek"></span></p></header>
     <div class="pair">
       <figure class="fig">
         <div class="chart" id="donor-chart"></div>
-        <figcaption>Sequence logo of the 5′ splice site: the last three exonic bases and the first six intronic bases of every MANE Select intron, letter height in bits of information. The dashed line is the exon-intron boundary. Read from the hg38 2bit sequence at MANE GTF coordinates.</figcaption>
+        <figcaption>Sequence logo of the 5′ splice site, with the last three exonic bases and the first six intronic bases of every MANE Select intron. Letter height is information in bits. The dashed line is the exon-intron boundary. Read from the hg38 2bit sequence at MANE GTF coordinates.</figcaption>
       </figure>
       <figure class="fig">
         <div class="chart" id="acceptor-chart"></div>
-        <figcaption>Sequence logo of the 3′ splice site: the last 20 intronic bases, with the polypyrimidine tract, and the first three exonic bases. Read from the hg38 2bit sequence at MANE GTF coordinates.</figcaption>
+        <figcaption>Sequence logo of the 3′ splice site, with the last 20 intronic bases, which hold the polypyrimidine tract, and the first three exonic bases. Read from the hg38 2bit sequence at MANE GTF coordinates.</figcaption>
       </figure>
     </div>
     <figure class="fig narrow">
@@ -316,8 +314,8 @@
     </figure>
   </section>
 
-  <section class="story wrap" id="translation" data-lens="genes" data-nav="Start and stop">
-    <header class="head"><p class="label">Start and stop</p><h2 data-finding="translation">Start and stop</h2><p class="dek" id="translation-dek"></p></header>
+  <section class="story wrap" id="translation" data-lens="genes" data-nav="Start and stop codons">
+    <header class="head"><h2>Start and stop codons</h2><p class="dek"><span data-finding="translation"></span> <span id="translation-dek"></span></p></header>
     <div class="pair">
       <figure class="fig">
         <div class="chart" id="kozak-chart"></div>
@@ -331,29 +329,27 @@
   </section>
 
   <section class="story wrap" id="codons" data-lens="genes" data-nav="Codons">
-    <header class="head"><p class="label">Codon usage</p><h2 data-finding="codons">Codon usage</h2><p class="dek" id="codons-dek"></p></header>
+    <header class="head"><h2>Codon usage</h2><p class="dek"><span data-finding="codons"></span> <span id="codons-dek"></span></p></header>
     <figure class="fig">
       <div class="chart" id="codon-chart"></div>
-      <figcaption>Codons per thousand across all MANE Select coding sequences, set out as the standard genetic code: first base down the side, second across the top, third within each block. Darker blue is more used; stop codons in red. Source: hg38 2bit sequence at MANE GTF coordinates.</figcaption>
+      <figcaption>Codons per thousand across all MANE Select coding sequences, in the layout of the standard genetic code. The first base is down the side, the second is across the top and the third is in each block. A stronger blue means that the codon is used more, and stop codons are red. Source: hg38 2bit sequence at MANE GTF coordinates.</figcaption>
     </figure>
     <figure class="fig narrow">
       <div class="chart" id="amino-chart"></div>
-      <figcaption>Amino acids encoded by MANE Select coding sequences, percent of all residues. Source: as above.</figcaption>
+      <figcaption>Amino acids encoded by MANE Select coding sequences, as a percentage of all residues. Source: hg38 2bit sequence at MANE GTF coordinates.</figcaption>
     </figure>
   </section>
 
   <div class="chapter wrap" id="ch-proteins" data-chapter="proteins">
-    <p class="chapter-no">Part 5</p>
     <h2 class="chapter-title">Proteins</h2>
-    <p class="chapter-dek">The reviewed human proteome in UniProt: how long the proteins are and how firmly their existence is shown, which have structures, which cross membranes, the domains they are built from, the disorder and modifications annotated on them, and how many drugs reach.</p>
   </div>
 
   <section class="story wrap" id="proteome" data-lens="genes" data-nav="Proteome">
-    <header class="head"><p class="label">The proteome</p><h2 data-finding="proteome">The proteome</h2><p class="dek" id="proteome-dek"></p></header>
+    <header class="head"><h2>Reviewed proteins</h2><p class="dek"><span data-finding="proteome"></span> <span id="proteome-dek"></span></p></header>
     <div class="pair">
       <figure class="fig">
         <div class="chart" id="protein-length-chart"></div>
-        <figcaption>Reviewed human proteins by length in amino acids, ten bins per tenfold step; the first bin also holds anything shorter. Source: UniProtKB/Swiss-Prot.</figcaption>
+        <figcaption>Reviewed human proteins by length in amino acids. The scale is logarithmic, with ten bins per factor of ten, and the first bin also holds shorter proteins. Source: UniProtKB/Swiss-Prot.</figcaption>
       </figure>
       <figure class="fig">
         <div class="chart" id="existence-chart"></div>
@@ -367,55 +363,55 @@
   </section>
 
   <section class="story wrap" id="structures" data-lens="genes" data-nav="Structures">
-    <header class="head"><p class="label">Structures</p><h2 data-finding="structures">Structures</h2><p class="dek" id="structures-dek"></p></header>
+    <header class="head"><h2>Protein structures</h2><p class="dek"><span data-finding="structures"></span> <span id="structures-dek"></span></p></header>
     <div class="pair">
       <figure class="fig">
         <div class="chart" id="pdb-count-chart"></div>
-        <figcaption>Proteins with at least one structure, by the number of PDB entries their UniProt record lists, 1 to 49 and 50 or more. One PDB entry can hold several proteins. Source: UniProtKB/Swiss-Prot cross-references to the PDB.</figcaption>
+        <figcaption>Proteins with at least one structure, by the number of PDB entries their UniProt record lists, 1 to 49 and 50 or more. One PDB entry can hold more than one protein. Source: UniProtKB/Swiss-Prot cross-references to the PDB.</figcaption>
       </figure>
       <figure class="fig">
         <div class="chart" id="pdb-top-chart"></div>
-        <figcaption>The 15 proteins in the most PDB entries. Source: as above.</figcaption>
+        <figcaption>The 15 proteins in the most PDB entries. Source: UniProtKB/Swiss-Prot cross-references to the PDB.</figcaption>
       </figure>
     </div>
   </section>
 
   <section class="story wrap" id="membrane" data-lens="genes" data-nav="Membranes">
-    <header class="head"><p class="label">Membranes and location</p><h2 data-finding="membrane">Membranes and location</h2><p class="dek" id="membrane-dek"></p></header>
+    <header class="head"><h2>Membrane proteins and locations</h2><p class="dek"><span data-finding="membrane"></span> <span id="membrane-dek"></span></p></header>
     <figure class="fig narrow">
       <div class="chart" id="tm-chart"></div>
-      <figcaption>Proteins by the number of transmembrane segments UniProt annotates, 1 to 24 and 25 or more; proteins with none are left out. Seven segments is the G protein-coupled receptor fold. Source: UniProtKB/Swiss-Prot.</figcaption>
+      <figcaption>Proteins by the number of transmembrane segments that UniProt annotates, 1 to 24 and 25 or more, without proteins that have none. The G protein-coupled receptor fold has seven segments. Source: UniProtKB/Swiss-Prot.</figcaption>
     </figure>
     <div class="pair">
       <figure class="fig">
         <div class="chart" id="location-chart"></div>
-        <figcaption>The 20 subcellular locations UniProt’s curators give most often, main compartment only; a protein can have several. Source: UniProtKB/Swiss-Prot.</figcaption>
+        <figcaption>The 20 subcellular locations that UniProt's curators assign most often, main compartment only. A protein can have more than one. Source: UniProtKB/Swiss-Prot.</figcaption>
       </figure>
       <figure class="fig">
         <div class="chart" id="hpa-location-chart"></div>
-        <figcaption>Main locations seen by antibody immunofluorescence in cultured cells, from the Human Protein Atlas subcellular section; a protein can have several. Source: Human Protein Atlas.</figcaption>
+        <figcaption>Main locations seen by antibody immunofluorescence in cultured cells. A protein can have more than one. Source: Human Protein Atlas subcellular section.</figcaption>
       </figure>
     </div>
   </section>
 
   <section class="story wrap" id="domains" data-lens="genes" data-nav="Domains">
-    <header class="head"><p class="label">Protein domains</p><h2 data-finding="domains">Protein domains</h2><p class="dek" id="domains-dek"></p></header>
+    <header class="head"><h2>Protein domains</h2><p class="dek"><span data-finding="domains"></span> <span id="domains-dek"></span></p></header>
     <figure class="fig">
       <div class="chart" id="pfam-chart"></div>
-      <figcaption>The 25 Pfam families found in the most reviewed human proteins, each protein counted once per family; names from InterPro. Source: UniProtKB/Swiss-Prot cross-references to Pfam; InterPro.</figcaption>
+      <figcaption>The 25 Pfam families found in the most reviewed human proteins. A protein counts once per family. Sources: UniProtKB/Swiss-Prot cross-references to Pfam, and InterPro for the names.</figcaption>
     </figure>
     <figure class="fig narrow">
       <div class="chart" id="pfam-per-protein-chart"></div>
-      <figcaption>Proteins by the number of distinct Pfam families they carry, 0 to 14 and 15 or more. Source: as above.</figcaption>
+      <figcaption>Proteins by the number of distinct Pfam families they carry, 0 to 14 and 15 or more. Source: UniProtKB/Swiss-Prot cross-references to Pfam.</figcaption>
     </figure>
   </section>
 
   <section class="story wrap" id="modifications" data-lens="genes" data-nav="Disorder and PTMs">
-    <header class="head"><p class="label">Disorder and modifications</p><h2 data-finding="modifications">Disorder and modifications</h2><p class="dek" id="modifications-dek"></p></header>
+    <header class="head"><h2>Disorder and modifications</h2><p class="dek"><span data-finding="modifications"></span> <span id="modifications-dek"></span></p></header>
     <div class="pair">
       <figure class="fig">
         <div class="chart" id="disorder-chart"></div>
-        <figcaption>Proteins by the share of their residues inside regions UniProt annotates as disordered, in tenths; overlapping regions count once. Most of these annotations come from sequence-based prediction. Source: UniProtKB/Swiss-Prot region features.</figcaption>
+        <figcaption>Proteins by the share of their residues in regions that UniProt annotates as disordered, in tenths. Overlapping regions count once. Most of these annotations come from sequence-based prediction. Source: UniProtKB/Swiss-Prot region features.</figcaption>
       </figure>
       <figure class="fig">
         <div class="chart" id="ptm-chart"></div>
@@ -425,45 +421,43 @@
   </section>
 
   <section class="story wrap" id="targets" data-lens="genes clinic" data-nav="Drug targets">
-    <header class="head"><p class="label">The druggable genome</p><h2 data-finding="targets">The druggable genome</h2><p class="dek" id="targets-dek"></p></header>
+    <header class="head"><h2>Drug targets</h2><p class="dek"><span data-finding="targets"></span> <span id="targets-dek"></span></p></header>
     <div class="pair">
       <figure class="fig">
         <div class="chart" id="tdl-chart"></div>
-        <figcaption>Human proteins by target development level. Tclin: target of an approved drug. Tchem: potent small-molecule ligands but no approved drug. Tbio: no qualifying ligand, but experimental Gene Ontology terms, an OMIM phenotype or enough literature. Tdark: none of these. Each square is 1%. Source: Pharos.</figcaption>
+        <figcaption>Human proteins by target development level. Tclin proteins are targets of an approved drug. Tchem proteins have potent small-molecule ligands but no approved drug. Tbio proteins have no qualifying ligand, but they have experimental Gene Ontology terms, an OMIM phenotype or enough literature. Tdark proteins have none of these. Each square is 1%. Source: Pharos.</figcaption>
       </figure>
       <figure class="fig">
         <div class="chart" id="family-chart"></div>
-        <figcaption>Each IDG protein family split by target development level; oGPCR are the olfactory G protein-coupled receptors. Source: Pharos.</figcaption>
+        <figcaption>Each IDG protein family by target development level. The oGPCR family is the olfactory G protein-coupled receptors. Source: Pharos.</figcaption>
       </figure>
     </div>
     <div class="pair">
       <figure class="fig">
         <div class="chart" id="pubmed-score-chart"></div>
-        <figcaption>Targets by log PubMed score, a text-mining count of the abstracts that mention each protein, in half-unit bins. Source: Pharos, from Jensen lab text mining.</figcaption>
+        <figcaption>Targets by log PubMed score, in half-unit bins. The score is a text-mining count of the abstracts that mention each protein. Source: Pharos, from Jensen lab text mining.</figcaption>
       </figure>
       <figure class="fig">
         <div class="chart" id="novelty-chart"></div>
-        <figcaption>Targets by log novelty, the TIN-X score that rises as fewer publications mention a protein, in half-unit bins. Source: Pharos.</figcaption>
+        <figcaption>Targets by log novelty, in half-unit bins. Novelty is the TIN-X score, which rises as fewer publications mention a protein. Source: Pharos.</figcaption>
       </figure>
     </div>
   </section>
 
   <div class="chapter wrap" id="ch-expression" data-chapter="expression">
-    <p class="chapter-no">Part 6</p>
     <h2 class="chapter-title">Expression</h2>
-    <p class="chapter-dek">Where genes are switched on: specificity calls from six Human Protein Atlas sections, median expression and tissue similarity across GTEx, and the proteins measured in plasma.</p>
   </div>
 
   <section class="story wrap" id="specificity" data-lens="genes" data-nav="Specificity">
-    <header class="head"><p class="label">Tissue specificity</p><h2 data-finding="specificity">Tissue specificity</h2><p class="dek" id="specificity-dek"></p></header>
+    <header class="head"><h2>Tissue specificity</h2><p class="dek"><span data-finding="specificity"></span> <span id="specificity-dek"></span></p></header>
     <figure class="fig">
       <div class="chart" id="contexts-chart"></div>
-      <figcaption>Genes in each HPA RNA section by specificity call. Enriched: at least four times the level in any other tissue or cell type. Group enriched: four times higher in a small group than in any other. Enhanced: four times the mean of the others in at least one. Low: detected but none of these. Source: Human Protein Atlas.</figcaption>
+      <figcaption>Genes in each HPA RNA section by specificity call. Enriched genes have at least four times the level of any other tissue or cell type. Group enriched genes are four times higher in a small group than in any other. Enhanced genes reach four times the mean of the others in at least one. Genes with low specificity are detected but meet none of these. Source: Human Protein Atlas.</figcaption>
     </figure>
     <div class="pair">
       <figure class="fig">
         <div class="chart" id="enriched-chart"></div>
-        <figcaption>The 20 tissues with the most tissue-enriched genes, tissue names as HPA gives them. Source: Human Protein Atlas consensus tissue RNA data.</figcaption>
+        <figcaption>The 20 tissues with the most tissue-enriched genes, with HPA's tissue names. Source: Human Protein Atlas consensus tissue RNA data.</figcaption>
       </figure>
       <figure class="fig">
         <div class="chart" id="celltype-chart"></div>
@@ -473,10 +467,10 @@
   </section>
 
   <section class="story wrap" id="gtex" data-lens="genes" data-nav="GTEx tissues">
-    <header class="head"><p class="label">Expression across tissues</p><h2 data-finding="gtex">Expression across tissues</h2><p class="dek" id="gtex-dek"></p></header>
+    <header class="head"><h2>GTEx tissues</h2><p class="dek"><span data-finding="gtex"></span> <span id="gtex-dek"></span></p></header>
     <figure class="fig">
       <div class="chart" id="tissue-corr-chart"></div>
-      <figcaption>Pearson correlation between GTEx tissues of log10(median TPM + 1), over genes reaching 1 TPM in at least one tissue. Rows and columns share one order from average-linkage clustering; darker is more alike. Source: GTEx v10 gene median TPM.</figcaption>
+      <figcaption>Pearson correlation of log10(median TPM + 1) between GTEx tissues, over genes that reach 1 TPM in at least one tissue. A stronger blue means a higher correlation. Rows and columns share one order from average-linkage clustering. Source: GTEx v10 gene median TPM.</figcaption>
     </figure>
     <figure class="fig">
       <div class="chart" id="tissue-genes-chart"></div>
@@ -484,78 +478,76 @@
     </figure>
     <figure class="fig narrow">
       <div class="chart" id="egene-chart"></div>
-      <figcaption>Genes with at least one significant cis-eQTL (eGenes) against the number of RNA-seq samples, one point per tissue with eQTL results; the line is a least-squares fit. Source: GTEx Portal tissue summary.</figcaption>
+      <figcaption>Genes with at least one significant cis-eQTL (eGenes) against the number of RNA-seq samples, with one point per tissue with eQTL results. The line is a least-squares fit. Source: GTEx Portal tissue summary.</figcaption>
     </figure>
   </section>
 
   <section class="story wrap" id="plasma" data-lens="genes clinic" data-nav="Plasma">
-    <header class="head"><p class="label">Proteins in blood</p><h2 data-finding="plasma">Proteins in blood</h2><p class="dek" id="plasma-dek"></p></header>
+    <header class="head"><h2>Plasma proteins</h2><p class="dek"><span data-finding="plasma"></span> <span id="plasma-dek"></span></p></header>
     <div class="pair">
       <figure class="fig">
         <div class="chart" id="plasma-chart"></div>
-        <figcaption>Proteins by plasma concentration, one bin per tenfold step, as HPA reports them from immunoassay and mass spectrometry studies; a protein measured both ways counts in each. Source: Human Protein Atlas blood protein section.</figcaption>
+        <figcaption>Proteins by plasma concentration, one bin per factor of ten, as HPA reports them from immunoassay and mass spectrometry studies. A protein measured both ways counts in each. Source: Human Protein Atlas blood protein section.</figcaption>
       </figure>
       <figure class="fig">
         <div class="chart" id="plasma-top-chart"></div>
-        <figcaption>The 15 proteins with the highest reported plasma concentration by either method, log scale. Source: as above.</figcaption>
+        <figcaption>The 15 proteins with the highest reported plasma concentration by either method, log scale. Source: Human Protein Atlas blood protein section.</figcaption>
       </figure>
     </div>
     <figure class="fig narrow">
       <div class="chart" id="secretome-chart"></div>
-      <figcaption>Genes in the HPA secretome by where the secreted protein goes, with intracellular and membrane isoforms and immunoglobulin genes listed apart. Source: Human Protein Atlas secretome section.</figcaption>
+      <figcaption>Genes in the HPA secretome by the destination of the secreted protein. Intracellular and membrane isoforms and immunoglobulin genes have their own rows. Source: Human Protein Atlas secretome section.</figcaption>
     </figure>
   </section>
 
   <div class="chapter wrap" id="ch-networks" data-chapter="networks">
-    <p class="chapter-no">Part 7</p>
     <h2 class="chapter-title">Interactions and pathways</h2>
-    <p class="chapter-dek">How the proteins connect: the STRING association network, Reactome’s pathway hierarchy, and the Gene Ontology annotations that say what each protein does, where and on what evidence.</p>
   </div>
 
   <section class="story wrap" id="interactions" data-lens="genes" data-nav="Interactions">
-    <header class="head"><p class="label">Protein interactions</p><h2 data-finding="interactions">Protein interactions</h2><p class="dek" id="interactions-dek"></p></header>
+    <header class="head"><h2>Protein interactions</h2><p class="dek"><span data-finding="interactions"></span> <span id="interactions-dek"></span></p></header>
     <div class="pair">
       <figure class="fig">
         <div class="chart" id="degree-chart"></div>
-        <figcaption>Proteins by their number of partners at a combined score of 0.7 or more, five bins per tenfold step; both axes are log scales. Source: STRING, human network.</figcaption>
+        <figcaption>Proteins by their number of partners at a combined score of 0.7 or more, five bins per factor of ten. Both axes are log scales. Source: STRING, human network.</figcaption>
       </figure>
       <figure class="fig">
         <div class="chart" id="hub-chart"></div>
-        <figcaption>The 20 proteins with the most partners at a combined score of 0.7 or more, named as STRING names them. Source: STRING.</figcaption>
+        <figcaption>The 20 proteins with the most partners at a combined score of 0.7 or more, with STRING's names. Source: STRING.</figcaption>
       </figure>
     </div>
     <div class="pair">
       <figure class="fig">
         <div class="chart" id="channel-chart"></div>
-        <figcaption>Links scored 0.7 or more by the evidence channels that support them; a link usually has several. Channel scores include evidence transferred from other organisms by orthology. Source: STRING detailed scores.</figcaption>
+        <figcaption>Links scored 0.7 or more by the evidence channels that support them. A link usually has more than one. Channel scores include evidence transferred from other organisms by orthology. Source: STRING detailed scores.</figcaption>
       </figure>
       <figure class="fig">
         <div class="chart" id="score-chart"></div>
-        <figcaption>All human links by combined score, in steps of 0.05 from STRING’s 0.15 floor, log scale. STRING calls 0.4 medium, 0.7 high and 0.9 highest confidence. Source: STRING.</figcaption>
+        <figcaption>All human links by combined score, in steps of 0.05 from STRING's 0.15 floor, log scale. STRING calls 0.4 medium, 0.7 high and 0.9 highest confidence. Source: STRING.</figcaption>
       </figure>
     </div>
   </section>
 
   <section class="story wrap" id="pathways" data-lens="genes" data-nav="Pathways">
-    <header class="head"><p class="label">Pathways</p><h2 data-finding="pathways">Pathways</h2><p class="dek" id="pathways-dek"></p></header>
+    <header class="head"><h2>Pathways</h2><p class="dek"><span data-finding="pathways"></span> <span id="pathways-dek"></span></p></header>
     <div class="pair">
       <figure class="fig">
         <div class="chart" id="toplevel-chart"></div>
-        <figcaption>Proteins in each top-level Reactome pathway, counting everything below it. Source: Reactome UniProt mapping, all levels.</figcaption>
+        <figcaption>Proteins in each top-level Reactome pathway, including all pathways below it. Source: Reactome UniProt mapping, all levels.</figcaption>
       </figure>
       <figure class="fig">
         <div class="chart" id="pathway-overlap-chart"></div>
-        <figcaption>How much the top-level pathways share: the Jaccard index of their protein sets, proteins in both over proteins in either. Rows and columns share one order from average-linkage clustering. Source: as left.</figcaption>
+        <figcaption>Overlap of the top-level pathways as the Jaccard index of their protein sets, which is proteins in both divided by proteins in either. Rows and columns share one order from average-linkage clustering. Source: Reactome UniProt mapping, all levels.</figcaption>
       </figure>
     </div>
     <div class="pair">
       <figure class="fig">
         <div class="chart" id="breadth-chart"></div>
-        <figcaption>Proteins by the number of top-level pathways they turn up in, log scale. Source: Reactome.</figcaption>
+        <figcaption>Proteins by the number of top-level pathways that contain them, log scale. Source: Reactome.</figcaption>
       </figure>
       <figure class="fig">
         <div class="chart" id="pathway-size-chart"></div>
-        <figcaption>Human pathways at every level by the number of proteins in them, five bins per tenfold step. Source: Reactome.</figcaption>
+        <figcaption>Human pathways at every level by the number of proteins in them, five bins per factor of ten. Source: Reactome.</figcaption>
       </figure>
     </div>
     <figure class="fig narrow">
@@ -565,15 +557,15 @@
   </section>
 
   <section class="story wrap" id="ontology" data-lens="genes" data-nav="Gene Ontology">
-    <header class="head"><p class="label">Gene Ontology</p><h2 data-finding="ontology">Gene Ontology</h2><p class="dek" id="ontology-dek"></p></header>
+    <header class="head"><h2>Gene Ontology</h2><p class="dek"><span data-finding="ontology"></span> <span id="ontology-dek"></span></p></header>
     <figure class="fig">
       <div class="chart" id="go-evidence-chart"></div>
-      <figcaption>GO annotations of human gene products by aspect and evidence. Experimental: EXP, IDA, IPI, IMP, IGI, IEP and the high-throughput codes. Phylogenetic: IBA and related. Computational: ISS, ISO, ISA, ISM, IGC, RCA. Author or curator: TAS, NAS, IC, ND. Electronic: IEA. NOT annotations are left out. Source: GO annotations, goa_human.</figcaption>
+      <figcaption>GO annotations of human gene products by aspect and evidence, without NOT annotations. Experimental codes are EXP, IDA, IPI, IMP, IGI, IEP and the high-throughput codes. Phylogenetic codes are IBA and related. Computational codes are ISS, ISO, ISA, ISM, IGC and RCA. Author or curator codes are TAS, NAS, IC and ND. The electronic code is IEA. Source: GO annotations, goa_human.</figcaption>
     </figure>
     <div class="pair">
       <figure class="fig">
         <div class="chart" id="go-per-protein-chart"></div>
-        <figcaption>UniProt proteins by the number of distinct GO terms annotated to them, five bins per tenfold step. Source: GO annotations.</figcaption>
+        <figcaption>UniProt proteins by the number of distinct GO terms annotated to them, five bins per factor of ten. Source: GO annotations.</figcaption>
       </figure>
       <figure class="fig">
         <div class="chart" id="go-protein-chart"></div>
@@ -587,31 +579,29 @@
       </figure>
       <figure class="fig">
         <div class="chart" id="go-mf-chart"></div>
-        <figcaption>Molecular function terms annotated to the most proteins. Source: as left.</figcaption>
+        <figcaption>Molecular function terms annotated to the most proteins. Source: GO annotations and ontology.</figcaption>
       </figure>
       <figure class="fig">
         <div class="chart" id="go-cc-chart"></div>
-        <figcaption>Cellular component terms annotated to the most proteins. Source: as left.</figcaption>
+        <figcaption>Cellular component terms annotated to the most proteins. Source: GO annotations and ontology.</figcaption>
       </figure>
     </div>
     <figure class="fig narrow">
       <div class="chart" id="go-groups-chart"></div>
-      <figcaption>Annotations by the group that made them, log scale. IntAct contributes protein binding from interaction experiments. Source: GO annotations.</figcaption>
+      <figcaption>Annotations by the group that made them, log scale. IntAct contributes protein binding annotations from interaction experiments. Source: GO annotations.</figcaption>
     </figure>
   </section>
 
   <div class="chapter wrap" id="ch-regulation" data-chapter="regulation">
-    <p class="chapter-no">Part 8</p>
     <h2 class="chapter-title">Regulation and RNA genes</h2>
-    <p class="chapter-dek">The switches around the genes: ENCODE’s registry of candidate regulatory elements, the CpG islands that mark most promoters, the tRNA genes that read the codons, and the experiments ENCODE ran to find them.</p>
   </div>
 
   <section class="story wrap" id="ccres" data-lens="sequence genes" data-nav="cCREs">
-    <header class="head"><p class="label">Regulatory elements</p><h2 data-finding="ccres">Regulatory elements</h2><p class="dek" id="ccres-dek"></p></header>
+    <header class="head"><h2>Regulatory elements</h2><p class="dek"><span data-finding="ccres"></span> <span id="ccres-dek"></span></p></header>
     <div class="pair">
       <figure class="fig">
         <div class="chart" id="ccre-class-chart"></div>
-        <figcaption>Candidate cis-regulatory elements by class, log scale. PLS: promoter-like, at an annotated TSS with high H3K4me3. pELS and dELS: enhancer-like with high H3K27ac, within 2 kb of a TSS or farther. CA-H3K4me3, CA-CTCF and CA-TF: accessible chromatin with that mark or binding only. CA: accessible only. TF: transcription factor binding without high accessibility. Source: ENCODE SCREEN registry V4.</figcaption>
+        <figcaption>Candidate cis-regulatory elements (cCREs) by class, log scale. PLS elements are promoter-like, at an annotated TSS with high H3K4me3. Enhancer-like elements have high H3K27ac, within 2 kb of a TSS (pELS) or farther (dELS). CA-H3K4me3, CA-CTCF and CA-TF elements are accessible chromatin with only that mark or binding. CA elements are only accessible. TF elements have transcription factor binding without high accessibility. Source: ENCODE SCREEN registry V4.</figcaption>
       </figure>
       <figure class="fig">
         <div class="chart" id="ccre-width-chart"></div>
@@ -620,48 +610,48 @@
     </div>
     <figure class="fig">
       <div class="chart" id="ccre-density-chart"></div>
-      <figcaption>cCREs per sequenced megabase of each chromosome, split by class. Source: ENCODE registry V4; sequenced bases from the hg38 2bit file.</figcaption>
+      <figcaption>cCREs per sequenced megabase of each chromosome, by class. Sources: ENCODE SCREEN registry V4, and the hg38 2bit file for the sequenced bases.</figcaption>
     </figure>
   </section>
 
   <section class="story wrap" id="cpgislands" data-lens="sequence genes" data-nav="CpG islands">
-    <header class="head"><p class="label">CpG islands and promoters</p><h2 data-finding="cpgislands">CpG islands and promoters</h2><p class="dek" id="cpgislands-dek"></p></header>
+    <header class="head"><h2>CpG islands and promoters</h2><p class="dek"><span data-finding="cpgislands"></span> <span id="cpgislands-dek"></span></p></header>
     <figure class="fig narrow">
       <div class="chart" id="cpg-promoter-chart"></div>
-      <figcaption>Share of MANE Select transcripts whose first base lies inside a CpG island, for all of them and by the gene’s HPA tissue specificity call. Source: UCSC CpG islands; MANE; Human Protein Atlas.</figcaption>
+      <figcaption>Share of MANE Select transcripts whose first base lies inside a CpG island, for all transcripts and by the HPA tissue specificity call of the gene. Sources: UCSC CpG islands, MANE and Human Protein Atlas.</figcaption>
     </figure>
     <div class="pair">
       <figure class="fig">
         <div class="chart" id="cpg-length-chart"></div>
-        <figcaption>CpG islands by length, ten bins per tenfold step. UCSC calls an island where a stretch longer than 200 bp has GC of 50% or more and observed over expected CpG above 0.6. Source: UCSC cpgIslandExt.</figcaption>
+        <figcaption>CpG islands by length, ten bins per factor of ten. UCSC calls an island where a stretch longer than 200 bp has a GC content of 50% or more and an observed over expected CpG ratio above 0.6. Source: UCSC cpgIslandExt.</figcaption>
       </figure>
       <figure class="fig">
         <div class="chart" id="cpg-density-chart"></div>
-        <figcaption>CpG islands per sequenced megabase of each chromosome. Source: as left; sequenced bases from the hg38 2bit file.</figcaption>
+        <figcaption>CpG islands per sequenced megabase of each chromosome. Sources: UCSC cpgIslandExt, and the hg38 2bit file for the sequenced bases.</figcaption>
       </figure>
     </div>
     <div class="pair">
       <figure class="fig">
         <div class="chart" id="cpg-oe-chart"></div>
-        <figcaption>Islands by observed over expected CpG, in steps of 0.05; the last bin also holds everything above. Source: UCSC cpgIslandExt.</figcaption>
+        <figcaption>Islands by observed over expected CpG, in steps of 0.05. The last bin also holds all higher values. Source: UCSC cpgIslandExt.</figcaption>
       </figure>
       <figure class="fig">
         <div class="chart" id="cpg-gc-chart"></div>
-        <figcaption>Islands by GC content, in steps of 2 points; the last bin also holds everything above. Source: as left.</figcaption>
+        <figcaption>Islands by GC content, in steps of 2 points. The last bin also holds all higher values. Source: UCSC cpgIslandExt.</figcaption>
       </figure>
     </div>
   </section>
 
   <section class="story wrap" id="trna" data-lens="genes" data-nav="tRNA genes">
-    <header class="head"><p class="label">tRNA genes</p><h2 data-finding="trna">tRNA genes</h2><p class="dek" id="trna-dek"></p></header>
+    <header class="head"><h2>tRNA genes</h2><p class="dek"><span data-finding="trna"></span> <span id="trna-dek"></span></p></header>
     <figure class="fig narrow">
       <div class="chart" id="trna-codon-chart"></div>
-      <figcaption>Each of the 61 sense codons by how often MANE Select coding sequences use it and how many high-confidence tRNA genes carry the exactly pairing anticodon; the line is a least-squares fit. Codons at zero are read by wobble at the third position, through G–U pairs or inosine at anticodon position 34. Source: GtRNAdb; codon counts from the hg38 2bit file at MANE coordinates.</figcaption>
+      <figcaption>Use of each of the 61 sense codons in MANE Select coding sequences against the number of high-confidence tRNA genes that carry the exactly pairing anticodon. The line is a least-squares fit. Codons at zero are read by wobble at the third position, through G–U pairs or inosine at anticodon position 34. Sources: GtRNAdb, and codon counts from the hg38 2bit file at MANE coordinates.</figcaption>
     </figure>
     <div class="pair">
       <figure class="fig">
         <div class="chart" id="trna-isotype-chart"></div>
-        <figcaption>High-confidence tRNA genes by the amino acid they carry; iMet is the initiator methionine tRNA. Source: GtRNAdb.</figcaption>
+        <figcaption>High-confidence tRNA genes by the amino acid that the tRNA carries. iMet is the initiator methionine tRNA. Source: GtRNAdb.</figcaption>
       </figure>
       <figure class="fig">
         <div class="chart" id="trna-chrom-chart"></div>
@@ -671,57 +661,55 @@
   </section>
 
   <section class="story wrap" id="encode" data-lens="sequence genes" data-nav="ENCODE">
-    <header class="head"><p class="label">What ENCODE measured</p><h2 data-finding="encode">What ENCODE measured</h2><p class="dek" id="encode-dek"></p></header>
+    <header class="head"><h2>ENCODE experiments</h2><p class="dek"><span data-finding="encode"></span> <span id="encode-dek"></span></p></header>
     <figure class="fig">
       <div class="chart" id="encode-assay-chart"></div>
-      <figcaption>Released human ENCODE experiments by assay, the 25 most common, log scale; control experiments count as their own. Source: ENCODE portal search.</figcaption>
+      <figcaption>The 25 most common assays of the released human ENCODE experiments, log scale. Control experiments have their own rows. Source: ENCODE portal search.</figcaption>
     </figure>
     <div class="trio">
       <figure class="fig">
         <div class="chart" id="encode-phase-chart"></div>
-        <figcaption>By funding phase, including Roadmap Epigenomics and GGR data held at the portal. Source: as above.</figcaption>
+        <figcaption>Experiments by funding phase, including the Roadmap Epigenomics and GGR data held at the portal. Source: ENCODE portal search.</figcaption>
       </figure>
       <figure class="fig">
         <div class="chart" id="encode-sample-chart"></div>
-        <figcaption>By type of biosample. Source: as above.</figcaption>
+        <figcaption>Experiments by type of biosample. Source: ENCODE portal search.</figcaption>
       </figure>
       <figure class="fig">
         <div class="chart" id="encode-target-chart"></div>
-        <figcaption>Experiments with a target, by the target’s class, log scale; a target can belong to several classes. Source: as above.</figcaption>
+        <figcaption>Experiments with a target, by the target's class, log scale. A target can belong to more than one class. Source: ENCODE portal search.</figcaption>
       </figure>
     </div>
   </section>
 
   <div class="chapter wrap" id="ch-structure" data-chapter="structure">
-    <p class="chapter-no">Part 9</p>
     <h2 class="chapter-title">Chromosome structure</h2>
-    <p class="chapter-dek">The parts of the genome built differently: the 16.6 kb mitochondrial circle, the satellite arrays at centromeres and on the acrocentric arms that only T2T-CHM13 resolves, the telomeres at every end, and the X and Y chromosomes.</p>
   </div>
 
   <section class="story wrap" id="mito" data-lens="sequence variation" data-nav="Mitochondria">
-    <header class="head"><p class="label">The mitochondrial genome</p><h2 data-finding="mito">The mitochondrial genome</h2><p class="dek" id="mito-dek"></p></header>
+    <header class="head"><h2>Mitochondrial genome</h2><p class="dek"><span data-finding="mito"></span> <span id="mito-dek"></span></p></header>
     <figure class="fig">
       <div class="chart" id="mito-map-chart"></div>
-      <figcaption>Genes of the revised Cambridge Reference Sequence on each strand of the reference, from position 1 to 16,569; the D-loop control region spans the origin. Hover for names and positions. Source: NCBI NC_012920.1 feature table.</figcaption>
+      <figcaption>Genes of the revised Cambridge Reference Sequence on each strand of the reference, from position 1 to 16,569. The D-loop control region spans the origin. Source: NCBI NC_012920.1 feature table.</figcaption>
     </figure>
     <figure class="fig">
       <div class="chart" id="mito-variant-chart"></div>
-      <figcaption>Variants passing gnomAD filters per 100 bp of the mitochondrial genome, on the same scale as the map above. Source: gnomAD v3.1 mitochondrial variants.</figcaption>
+      <figcaption>Variants passing gnomAD filters per 100 bp of the mitochondrial genome, on the same scale as the gene map. Source: gnomAD v3.1 mitochondrial variants.</figcaption>
     </figure>
     <div class="pair">
       <figure class="fig">
         <div class="chart" id="mito-top-chart"></div>
-        <figcaption>The 15 variants most often homoplasmic in gnomAD, share of samples. Most mark where the reference, a European haplogroup H2a2a1 sequence, differs from most people. Source: gnomAD v3.1.</figcaption>
+        <figcaption>The 15 variants most often homoplasmic in gnomAD, as a share of samples. Most of them are positions where the reference, a European haplogroup H2a2a1 sequence, differs from most people. Source: gnomAD v3.1.</figcaption>
       </figure>
       <figure class="fig">
         <div class="chart" id="mito-het-chart"></div>
-        <figcaption>Variants by the highest heteroplasmy level gnomAD observed for them, in steps of 5%, log scale; the last bin holds variants seen at 95% or more. Source: gnomAD v3.1.</figcaption>
+        <figcaption>Variants by the highest heteroplasmy level gnomAD observed for them, in steps of 5%, log scale. The last bin holds variants seen at 95% or more. Source: gnomAD v3.1.</figcaption>
       </figure>
     </div>
   </section>
 
   <section class="story wrap" id="censat" data-lens="sequence" data-nav="Satellites">
-    <header class="head"><p class="label">Centromeres and satellites</p><h2 data-finding="censat">Centromeres and satellites</h2><p class="dek" id="censat-dek"></p></header>
+    <header class="head"><h2>Centromeres and satellites</h2><p class="dek"><span data-finding="censat"></span> <span id="censat-dek"></span></p></header>
     <figure class="fig">
       <div class="chart" id="censat-chart"></div>
       <figcaption>Satellite arrays on each T2T-CHM13 chromosome, in megabases, by family. Active α-satellite higher-order repeats mark the functional centromere. Transition regions between arrays are left out. Source: T2T CenSat annotation v2.1.</figcaption>
@@ -729,62 +717,60 @@
     <div class="pair">
       <figure class="fig">
         <div class="chart" id="censat-class-chart"></div>
-        <figcaption>Satellite bases by family across the genome, log scale. Source: as above.</figcaption>
+        <figcaption>Satellite bases by family across the genome, log scale. Source: T2T CenSat annotation v2.1.</figcaption>
       </figure>
       <figure class="fig">
         <div class="chart" id="telomere-chart"></div>
-        <figcaption>Telomere repeat length at the p-arm and q-arm end of each T2T-CHM13 chromosome, log scale. CHM13 is a cell line, so these are its telomeres, not population values. Source: T2T telomere annotation.</figcaption>
+        <figcaption>Telomere repeat length at the p-arm and q-arm end of each T2T-CHM13 chromosome, log scale. CHM13 is a cell line, so these lengths are from one line and do not represent a population. Source: T2T telomere annotation.</figcaption>
       </figure>
     </div>
   </section>
 
   <section class="story wrap" id="sexchrom" data-lens="sequence genes" data-nav="X and Y">
-    <header class="head"><p class="label">X and Y</p><h2 data-finding="sexchrom">X and Y</h2><p class="dek" id="sexchrom-dek"></p></header>
+    <header class="head"><h2>X and Y chromosomes</h2><p class="dek"><span data-finding="sexchrom"></span> <span id="sexchrom-dek"></span></p></header>
     <figure class="fig">
       <div class="chart" id="par-chart"></div>
-      <figcaption>GRCh38 X and Y with their Giemsa bands; red outlines mark the two pseudoautosomal regions, which pair and recombine in male meiosis. Source: UCSC cytogenetic bands; GRC PAR coordinates.</figcaption>
+      <figcaption>GRCh38 X and Y with their Giemsa bands. Red outlines mark the two pseudoautosomal regions (PARs), which pair and recombine in male meiosis. Sources: UCSC cytogenetic bands and GRC PAR coordinates.</figcaption>
     </figure>
     <div class="pair">
       <figure class="fig">
         <div class="chart" id="xy-genes-chart"></div>
-        <figcaption>GENCODE genes on X, on Y and on an average autosome, by type; genes in the PARs are counted on both X and Y. Source: GENCODE.</figcaption>
+        <figcaption>GENCODE genes on X, on Y and on an average autosome, by type. Genes in the PARs count on both X and Y. Source: GENCODE.</figcaption>
       </figure>
       <figure class="fig">
         <div class="chart" id="y-satellite-chart"></div>
-        <figcaption>The T2T-CHM13 Y chromosome by satellite family; each square is 1%. Source: T2T CenSat annotation v2.1.</figcaption>
+        <figcaption>The T2T-CHM13 Y chromosome by satellite family. Each square is 1%. Source: T2T CenSat annotation v2.1.</figcaption>
       </figure>
     </div>
   </section>
 
   <div class="chapter wrap" id="ch-variation" data-chapter="variation">
-    <p class="chapter-no">Part 10</p>
     <h2 class="chapter-title">Variation</h2>
-    <p class="chapter-dek">How people differ from the reference: the small variants catalogued in dbSNP and the deletions, duplications and insertions in dbVar’s non-redundant structural variant sets.</p>
   </div>
 
   <section class="story wrap" id="dbsnp" data-lens="variation" data-nav="dbSNP">
-    <header class="head"><p class="label">Small variants</p><h2 data-finding="dbsnp">Small variants</h2><p class="dek" id="dbsnp-dek"></p></header>
+    <header class="head"><h2>Small variants</h2><p class="dek"><span data-finding="dbsnp"></span> <span id="dbsnp-dek"></span></p></header>
     <div class="pair">
       <figure class="fig">
         <div class="chart" id="dbsnp-density-chart"></div>
-        <figcaption>Reference SNP records per sequenced kilobase of each chromosome. Records placed on alternate loci, patches and unplaced sequence are left out. Source: dbSNP release notes; sequenced bases from the hg38 2bit file.</figcaption>
+        <figcaption>Reference SNP records per sequenced kilobase of each chromosome. Records placed on alternate loci, patches and unplaced sequence are left out. Sources: dbSNP release notes, and the hg38 2bit file for the sequenced bases.</figcaption>
       </figure>
       <figure class="fig">
         <div class="chart" id="dbsnp-status-chart"></div>
-        <figcaption>Reference SNP records by status, log scale. Merged records were folded into another record; withdrawn ones lost all their supporting submissions. Source: dbSNP release notes.</figcaption>
+        <figcaption>Reference SNP records by status, log scale. Merged records became part of another record. Withdrawn records lost all their supporting submissions. Source: dbSNP release notes.</figcaption>
       </figure>
     </div>
   </section>
 
   <section class="story wrap" id="sv" data-lens="variation clinic" data-nav="Structural variants">
-    <header class="head"><p class="label">Structural variants</p><h2 data-finding="sv">Structural variants</h2><p class="dek" id="sv-dek"></p></header>
+    <header class="head"><h2>Structural variants</h2><p class="dek"><span data-finding="sv"></span> <span id="sv-dek"></span></p></header>
     <figure class="fig">
       <div class="chart" id="sv-size-chart"></div>
-      <figcaption>Non-redundant deletions, duplications and copy number variants by length, two bins per tenfold step, log scale. Insertions are left out because the sets give only their position. Source: dbVar non-redundant SV sets, GRCh38.</figcaption>
+      <figcaption>Non-redundant deletions, duplications and copy number variants by length, two bins per factor of ten, log scale. Insertions are left out because the sets list only their position. Source: dbVar non-redundant SV sets, GRCh38.</figcaption>
     </figure>
     <figure class="fig">
       <div class="chart" id="sv-chrom-chart"></div>
-      <figcaption>Non-redundant SVs per sequenced megabase of each chromosome, by class. Source: dbVar; sequenced bases from the hg38 2bit file.</figcaption>
+      <figcaption>Non-redundant SVs per sequenced megabase of each chromosome, by class. Sources: dbVar, and the hg38 2bit file for the sequenced bases.</figcaption>
     </figure>
     <div class="trio">
       <figure class="fig">
@@ -793,31 +779,29 @@
       </figure>
       <figure class="fig">
         <div class="chart" id="sv-study-chart"></div>
-        <figcaption>Studies contributing the most non-redundant SVs, log scale. Source: dbVar.</figcaption>
+        <figcaption>Studies with the most non-redundant SVs, log scale. Source: dbVar.</figcaption>
       </figure>
       <figure class="fig">
         <div class="chart" id="sv-clinical-chart"></div>
-        <figcaption>SVs with a ClinVar clinical assertion, grouped, log scale; most have none. Source: dbVar.</figcaption>
+        <figcaption>SVs with a ClinVar clinical assertion by group, log scale. Most SVs have no assertion. Source: dbVar.</figcaption>
       </figure>
     </div>
   </section>
 
   <div class="chapter wrap" id="ch-constraint" data-chapter="constraint">
-    <p class="chapter-no">Part 11</p>
     <h2 class="chapter-title">Constraint</h2>
-    <p class="chapter-dek">Which genes tolerate losing a copy: loss-of-function and missense constraint from gnomAD, and ClinGen’s curation of genes whose dosage causes disease.</p>
   </div>
 
-  <section class="story wrap" id="constraint" data-lens="variation clinic" data-nav="Constraint">
-    <header class="head"><p class="label">Loss-of-function constraint</p><h2 data-finding="constraint">Loss-of-function constraint</h2><p class="dek" id="constraint-dek"></p></header>
+  <section class="story wrap" id="constraint" data-lens="variation clinic" data-nav="Gene constraint">
+    <header class="head"><h2>Loss-of-function constraint</h2><p class="dek"><span data-finding="constraint"></span> <span id="constraint-dek"></span></p></header>
     <figure class="fig">
       <div class="chart" id="loeuf-chart"></div>
-      <figcaption>Genes by LOEUF, the upper bound of the 90% confidence interval on observed over expected loss-of-function variants, in steps of 0.05, as a share of each group: genes ClinGen finds haploinsufficient and all others. Lower is more constrained. One MANE Select transcript per gene. Source: gnomAD v4.1 constraint; ClinGen dosage curation.</figcaption>
+      <figcaption>Genes by LOEUF, in steps of 0.05, as a share of the genes that ClinGen finds haploinsufficient and of all others. LOEUF is the upper bound of the 90% confidence interval on observed over expected loss-of-function variants, so a lower value means more constraint. One MANE Select transcript per gene. Sources: gnomAD v4.1 constraint and ClinGen dosage curation.</figcaption>
     </figure>
     <div class="pair">
       <figure class="fig">
         <div class="chart" id="misz-chart"></div>
-        <figcaption>Genes by missense Z score, in steps of 0.5; higher means fewer missense variants than expected. The first and last bins hold the tails. Source: gnomAD v4.1.</figcaption>
+        <figcaption>Genes by missense Z score, in steps of 0.5. A higher score means fewer missense variants than expected. The first and last bins hold the tails. Source: gnomAD v4.1.</figcaption>
       </figure>
       <figure class="fig">
         <div class="chart" id="constrained-chart"></div>
@@ -827,51 +811,49 @@
   </section>
 
   <section class="story wrap" id="dosage" data-lens="clinic" data-nav="Dosage">
-    <header class="head"><p class="label">Dosage sensitivity</p><h2 data-finding="dosage">Dosage sensitivity</h2><p class="dek" id="dosage-dek"></p></header>
+    <header class="head"><h2>Dosage sensitivity</h2><p class="dek"><span data-finding="dosage"></span> <span id="dosage-dek"></span></p></header>
     <figure class="fig narrow">
       <div class="chart" id="dosage-chart"></div>
-      <figcaption>Curated genes by ClinGen haploinsufficiency and triplosensitivity score: 3 sufficient evidence, 2 some, 1 little, 0 none, 30 a recessive gene, 40 dosage sensitivity unlikely. Source: ClinGen gene curation list.</figcaption>
+      <figcaption>Curated genes by ClinGen haploinsufficiency and triplosensitivity score. Score 3 is sufficient evidence, 2 is some, 1 is little and 0 is none. Score 30 is a recessive gene, and 40 is a gene where dosage sensitivity is unlikely. Source: ClinGen gene curation list.</figcaption>
     </figure>
   </section>
 
   <div class="chapter wrap" id="ch-populations" data-chapter="populations">
-    <p class="chapter-no">Part 12</p>
     <h2 class="chapter-title">Populations and ancient genomes</h2>
-    <p class="chapter-dek">Whose genomes the data come from: the ancestry of participants in the studies the GWAS Catalog curates, the ancient individuals in the Allen Ancient DNA Resource, the 1000 Genomes reference panel and eight large biobanks, and every human genome assembly at NCBI.</p>
   </div>
 
   <section class="story wrap" id="ancestry" data-lens="variation clinic" data-nav="GWAS ancestry">
-    <header class="head"><p class="label">GWAS participants by ancestry</p><h2 data-finding="ancestry">GWAS participants by ancestry</h2><p class="dek" id="ancestry-dek"></p></header>
+    <header class="head"><h2>GWAS participants by ancestry</h2><p class="dek"><span data-finding="ancestry"></span> <span id="ancestry-dek"></span></p></header>
     <figure class="fig">
       <div class="chart" id="ancestry-years-chart"></div>
-      <figcaption>Discovery-stage participants by the GWAS Catalog’s broad ancestral category, as a share of each publication year. Participants are summed over studies, so a cohort used in many studies counts in each. A sample group listed under several categories counts as Multiple categories; smaller categories are grouped as Other categories, and the data table keeps every one. Source: GWAS Catalog ancestry download.</figcaption>
+      <figcaption>Discovery-stage participants by the GWAS Catalog's broad ancestral category, as a share of each publication year. Participants are summed over studies, so a cohort counts once for each study that uses it. A sample group listed under more than one category counts as Multiple categories. The smaller categories are grouped as Other categories here and have their own rows in the table. Source: GWAS Catalog ancestry download.</figcaption>
     </figure>
     <div class="pair">
       <figure class="fig">
         <div class="chart" id="ancestry-stages-chart"></div>
-        <figcaption>Participant entries by broad ancestral category at the discovery and replication stages, as a share of each, with the stage’s total at the end. Source: GWAS Catalog.</figcaption>
+        <figcaption>Participant entries by broad ancestral category at the discovery and replication stages, as a share of each stage. The number at the end is the total of the stage. Source: GWAS Catalog.</figcaption>
       </figure>
       <figure class="fig">
         <div class="chart" id="ancestry-countries-chart"></div>
-        <figcaption>The 20 countries of recruitment with the most participant entries, both stages, log scale. A row listing several countries counts in each, so the countries add up to more than the total. Source: GWAS Catalog.</figcaption>
+        <figcaption>The 20 countries of recruitment with the most participant entries, both stages, log scale. A row that lists more than one country counts in each, so the countries add up to more than the total. Source: GWAS Catalog.</figcaption>
       </figure>
     </div>
   </section>
 
   <section class="story wrap" id="ancient" data-lens="variation" data-nav="Ancient DNA">
-    <header class="head"><p class="label">Ancient genomes</p><h2 data-finding="ancient">Ancient genomes</h2><p class="dek" id="ancient-dek"></p></header>
+    <header class="head"><h2>Ancient genomes</h2><p class="dek"><span data-finding="ancient"></span> <span id="ancient-dek"></span></p></header>
     <figure class="fig">
       <div class="chart" id="ancient-map-chart"></div>
-      <figcaption>Ancient individuals per cell of 2° latitude by 2° longitude, on an equirectangular grid, shaded by the log of the count; individuals without coordinates are left out. Each cell gives its count and median date. Source: Allen Ancient DNA Resource, 1240k annotation file.</figcaption>
+      <figcaption>Ancient individuals per cell of 2° latitude by 2° longitude, on an equirectangular grid, shaded by the log of the count. Individuals without coordinates are left out. Source: Allen Ancient DNA Resource, 1240k annotation file.</figcaption>
     </figure>
     <div class="pair">
       <figure class="fig">
         <div class="chart" id="ancient-ages-chart"></div>
-        <figcaption>Ancient individuals by mean date in years before 1950 CE, four bins per tenfold step; the first bin also holds anyone younger. Source: AADR.</figcaption>
+        <figcaption>Ancient individuals by mean date in years before 1950 CE, four bins per factor of ten. The first bin also holds all younger individuals. Source: AADR.</figcaption>
       </figure>
       <figure class="fig">
         <div class="chart" id="ancient-published-chart"></div>
-        <figcaption>Ancient individuals by the year of the paper that first reported them; the last year runs to the release date. Individuals whose first publication has no year are left out. Source: AADR.</figcaption>
+        <figcaption>Ancient individuals by the year of the paper that first reported them. The last year ends at the release date. Individuals whose first publication has no year are left out. Source: AADR.</figcaption>
       </figure>
     </div>
     <div class="pair">
@@ -881,83 +863,81 @@
       </figure>
       <figure class="fig">
         <div class="chart" id="ancient-snps-chart"></div>
-        <figcaption>Ancient individuals by the number of autosomal 1240k target sites with data, four bins per tenfold step. Source: AADR.</figcaption>
+        <figcaption>Ancient individuals by the number of autosomal 1240k target sites with data, four bins per factor of ten. Source: AADR.</figcaption>
       </figure>
     </div>
     <div class="pair">
       <figure class="fig">
         <div class="chart" id="ancient-y-chart"></div>
-        <figcaption>The 15 commonest major Y haplogroups, the first letter of the ISOGG call. Source: AADR.</figcaption>
+        <figcaption>The 15 most common major Y haplogroups. A major haplogroup is the first letter of the ISOGG call. Source: AADR.</figcaption>
       </figure>
       <figure class="fig">
         <div class="chart" id="ancient-mt-chart"></div>
-        <figcaption>The 15 commonest major mtDNA haplogroups. L haplogroups keep their number and HV and JT stay whole; the rest take their first letter. Source: AADR.</figcaption>
+        <figcaption>The 15 most common major mtDNA haplogroups. L haplogroups keep their number, HV and JT stay whole, and the others use their first letter. Source: AADR.</figcaption>
       </figure>
     </div>
   </section>
 
   <section class="story wrap" id="panels" data-lens="variation" data-nav="Panels and biobanks">
-    <header class="head"><p class="label">Reference panels and biobanks</p><h2 data-finding="panels">Reference panels and biobanks</h2><p class="dek" id="panels-dek"></p></header>
+    <header class="head"><h2>Reference panels and biobanks</h2><p class="dek"><span data-finding="panels"></span> <span id="panels-dek"></span></p></header>
     <figure class="fig">
       <div class="chart" id="panels-1kg-chart"></div>
-      <figcaption>Samples in the 1000 Genomes 30x set on GRCh38 by population, grouped by superpopulation, with names and codes as IGSR gives them. Source: IGSR sample API; Byrska-Bishop et al. 2022.</figcaption>
+      <figcaption>Samples in the 1000 Genomes 30x set on GRCh38 by population and superpopulation, with IGSR's names and codes. Sources: IGSR sample API and Byrska-Bishop et al. 2022.</figcaption>
     </figure>
     <figure class="fig narrow">
       <div class="chart" id="panels-biobanks-chart"></div>
-      <figcaption>Fixed values. Participants in eight large biobanks as each cohort paper counts them, which differs from paper to paper: recruited, registered, analysed or sequenced; ~ marks about and &gt; more than. Each dot names its measure and paper. Sources: Verma et al. 2024; Chen et al. 2011; Bycroft et al. 2018; All of Us 2024; Kurki et al. 2023; Nagai et al. 2017; Ziyatdinov et al. 2023; Feng et al. 2022.</figcaption>
+      <figcaption>Fixed values. Participants in eight large biobanks, as each cohort paper counts them. Some papers count people who were recruited or registered, and others count people who were analyzed or sequenced. The sign ~ means about, and &gt; means more than. Sources: Verma et al. 2024, Chen et al. 2011, Bycroft et al. 2018, All of Us 2024, Kurki et al. 2023, Nagai et al. 2017, Ziyatdinov et al. 2023 and Feng et al. 2022.</figcaption>
     </figure>
   </section>
 
   <section class="story wrap" id="assemblies" data-lens="variation sequence" data-nav="Assemblies">
-    <header class="head"><p class="label">Human genome assemblies</p><h2 data-finding="assemblies">Human genome assemblies</h2><p class="dek" id="assemblies-dek"></p></header>
+    <header class="head"><h2>Human genome assemblies</h2><p class="dek"><span data-finding="assemblies"></span> <span id="assemblies-dek"></span></p></header>
     <figure class="fig">
       <div class="chart" id="assemblies-n50-chart"></div>
-      <figcaption>Contig N50 of each current human assembly at NCBI by release date, log scale: half of the assembled sequence sits in contigs at least this long. GenBank (GCA) and RefSeq (GCF) records count separately. Color is the assembly level. Source: NCBI Datasets genome reports, taxon 9606.</figcaption>
+      <figcaption>Contig N50 of each current human assembly at NCBI by release date, log scale. Half of the assembled sequence is in contigs of the N50 length or longer. GenBank (GCA) and RefSeq (GCF) records count separately. Color is the assembly level. Source: NCBI Datasets genome reports, taxon 9606.</figcaption>
     </figure>
     <figure class="fig">
       <div class="chart" id="assemblies-years-chart"></div>
-      <figcaption>Current assemblies released by the end of each year, by assembly level, stacked; the last year runs to the snapshot date. A replaced version drops out, so earlier years count only what is still current. Source: NCBI Datasets.</figcaption>
+      <figcaption>Current assemblies released by the end of each year, by assembly level. The last year ends at the date of the data. NCBI removes replaced versions from this list, so earlier years count only assemblies that are still current. Source: NCBI Datasets.</figcaption>
     </figure>
     <figure class="fig">
       <div class="chart" id="assemblies-submitters-chart"></div>
-      <figcaption>The 12 submitters with the most assemblies, named as NCBI lists them. Source: NCBI Datasets.</figcaption>
+      <figcaption>The 12 submitters with the most assemblies, with NCBI's names. Source: NCBI Datasets.</figcaption>
     </figure>
   </section>
 
   <div class="chapter wrap" id="ch-clinical" data-chapter="clinical">
-    <p class="chapter-no">Part 13</p>
     <h2 class="chapter-title">Clinical variants</h2>
-    <p class="chapter-dek">How variants are judged for disease: ClinVar’s germline classes by consequence, review and submitter, its growth since 2017, the variants along four proteins, the substitutions behind pathogenic SNVs, ClinGen’s curation of genes and dosage-sensitive regions, and the repeat expansion loci STRchive tracks.</p>
   </div>
 
   <section class="story wrap" id="clinvar" data-lens="clinic variation" data-nav="ClinVar">
-    <header class="head"><p class="label">ClinVar classifications</p><h2 data-finding="clinvar">ClinVar classifications</h2><p class="dek" id="clinvar-dek"></p></header>
+    <header class="head"><h2>ClinVar classifications</h2><p class="dek"><span data-finding="clinvar"></span> <span id="clinvar-dek"></span></p></header>
     <figure class="fig">
       <div class="chart" id="clinvar-grid-chart"></div>
-      <figcaption>Each row splits one molecular consequence across ClinVar’s aggregate germline classes, as a percent of the row; n is the row’s count. A variant takes its most severe consequence over all transcripts, in Ensembl VEP’s order. P pathogenic, LP likely pathogenic, VUS uncertain significance, LB likely benign, B benign; P/LP and B/LB mark submitters split between the two. Source: ClinVar GRCh38 VCF.</figcaption>
+      <figcaption>ClinVar's aggregate germline classes for each molecular consequence, as a percentage of the row. The column n is the count of the row. A variant takes its most severe consequence over all transcripts, in Ensembl VEP's order. P is pathogenic, LP is likely pathogenic, VUS is uncertain significance, LB is likely benign and B is benign. P/LP and B/LB mean that submitters are split between the two. Source: ClinVar GRCh38 VCF.</figcaption>
     </figure>
     <div class="pair">
       <figure class="fig">
         <div class="chart" id="clinvar-genes-chart"></div>
-        <figcaption>The 20 protein-coding genes with the most pathogenic or likely pathogenic alleles, with their alleles of uncertain significance, log scale. An allele spanning several genes counts in each. Source: ClinVar gene_specific_summary; HGNC.</figcaption>
+        <figcaption>The 20 protein-coding genes with the most pathogenic or likely pathogenic alleles, with their alleles of uncertain significance, log scale. An allele that spans more than one gene counts in each. Sources: ClinVar gene_specific_summary and HGNC.</figcaption>
       </figure>
       <figure class="fig">
         <div class="chart" id="clinvar-lorenz-chart"></div>
-        <figcaption>Share of all P/LP alleles held by the top percent of genes, ranked from the gene with the most, among genes with at least one. Source: ClinVar gene_specific_summary; HGNC.</figcaption>
+        <figcaption>Cumulative share of all P/LP alleles against the share of genes, ranked from the gene with the most, among genes with at least one. Sources: ClinVar gene_specific_summary and HGNC.</figcaption>
       </figure>
     </div>
     <figure class="fig narrow">
       <div class="chart" id="clinvar-types-chart"></div>
-      <figcaption>ClinVar variants placed on GRCh38 by type, log scale, including the copy number gains and losses the VCF leaves out. Source: ClinVar variant_summary.</figcaption>
+      <figcaption>ClinVar variants placed on GRCh38 by type, log scale, including the copy number gains and losses that the VCF leaves out. Source: ClinVar variant_summary.</figcaption>
     </figure>
   </section>
 
   <section class="story wrap" id="review" data-lens="clinic" data-nav="Review">
-    <header class="head"><p class="label">Review and submitters</p><h2 data-finding="review">Review and submitters</h2><p class="dek" id="review-dek"></p></header>
+    <header class="head"><h2>Review status and submitters</h2><p class="dek"><span data-finding="review"></span> <span id="review-dek"></span></p></header>
     <div class="pair">
       <figure class="fig">
         <div class="chart" id="review-stars-chart"></div>
-        <figcaption>Review stars as a share of each germline class, with the class’s count at the end. 0: no assertion criteria; 1: criteria from one submitter, or from several who conflict; 2: several submitters who agree; 3: an expert panel; 4: a practice guideline. Source: ClinVar GRCh38 VCF.</figcaption>
+        <figcaption>Review stars as a share of each germline class. The number at the end is the count of the class. No stars means no assertion criteria. One star means criteria from one submitter, or from more than one who conflict. Two stars mean more than one submitter who agree, three an expert panel, and four a practice guideline. Source: ClinVar GRCh38 VCF.</figcaption>
       </figure>
       <figure class="fig">
         <div class="chart" id="review-submitters-chart"></div>
@@ -966,7 +946,7 @@
     </div>
     <figure class="fig">
       <div class="chart" id="review-evaluated-chart"></div>
-      <figcaption>Classified variants by the year their aggregate classification was last evaluated; earlier years are grouped. Source: ClinVar variant_summary.</figcaption>
+      <figcaption>Classified variants by the year of the last evaluation of their aggregate classification. Earlier years are grouped. Source: ClinVar variant_summary.</figcaption>
     </figure>
     <div class="pair">
       <figure class="fig">
@@ -981,61 +961,61 @@
   </section>
 
   <section class="story wrap" id="growth" data-lens="clinic" data-nav="Growth">
-    <header class="head"><p class="label">ClinVar over time</p><h2 data-finding="growth">ClinVar over time</h2><p class="dek" id="growth-dek"></p></header>
+    <header class="head"><h2>ClinVar over time</h2><p class="dek"><span data-finding="growth"></span> <span id="growth-dek"></span></p></header>
     <figure class="fig">
       <div class="chart" id="growth-chart"></div>
-      <figcaption>Records in ClinVar’s GRCh38 VCF by germline class at the end of each year, stacked; records without a germline classification are left out. Labels give the year each file was written. Source: ClinVar VCF archive.</figcaption>
+      <figcaption>Records in ClinVar's GRCh38 VCF by germline class at the end of each year, without records that have no germline classification. The labels are the years in which the files were written. Source: ClinVar VCF archive.</figcaption>
     </figure>
   </section>
 
   <section class="story wrap" id="lollipops" data-lens="clinic" data-nav="Four proteins">
-    <header class="head"><p class="label">Variants along four proteins</p><h2 data-finding="lollipops">Variants along four proteins</h2><p class="dek" id="lollipops-dek"></p></header>
+    <header class="head"><h2>Variants in four proteins</h2><p class="dek"><span data-finding="lollipops"></span> <span id="lollipops-dek"></span></p></header>
     <figure class="fig">
       <div class="chart" id="lollipop-TP53-chart"></div>
-      <figcaption>TP53. Stalks count distinct ClinVar variants at each residue, not patients: P/LP above the axis, B/LB below, on one scale; a head’s color is the commonest kind at that residue. Splice-site variants sit at the codon at the exon edge. Pfam domains on the axis. Source: ClinVar variant_summary; InterPro.</figcaption>
+      <figcaption>TP53. Stalks count distinct ClinVar variants at each residue and do not count patients. P/LP variants are above the axis and B/LB variants are below, on one scale. The color of a head is the most common kind at that residue. Splice-site variants are drawn at the codon at the exon edge. The axis shows Pfam domains. Sources: ClinVar variant_summary and InterPro.</figcaption>
     </figure>
     <figure class="fig">
       <div class="chart" id="lollipop-BRCA1-chart"></div>
-      <figcaption>BRCA1, drawn the same way. Source: ClinVar variant_summary; InterPro.</figcaption>
+      <figcaption>BRCA1, with the same marks as TP53. Sources: ClinVar variant_summary and InterPro.</figcaption>
     </figure>
     <figure class="fig">
       <div class="chart" id="lollipop-CFTR-chart"></div>
-      <figcaption>CFTR, drawn the same way. Source: ClinVar variant_summary; InterPro.</figcaption>
+      <figcaption>CFTR, with the same marks as TP53. Sources: ClinVar variant_summary and InterPro.</figcaption>
     </figure>
     <figure class="fig">
       <div class="chart" id="lollipop-MYH7-chart"></div>
-      <figcaption>MYH7, drawn the same way. Source: ClinVar variant_summary; InterPro.</figcaption>
+      <figcaption>MYH7, with the same marks as TP53. Sources: ClinVar variant_summary and InterPro.</figcaption>
     </figure>
   </section>
 
   <section class="story wrap" id="spectrum" data-lens="clinic variation" data-nav="Spectrum">
-    <header class="head"><p class="label">Mutation spectrum</p><h2 data-finding="spectrum">Mutation spectrum</h2><p class="dek" id="spectrum-dek"></p></header>
+    <header class="head"><h2>Mutation spectrum</h2><p class="dek"><span data-finding="spectrum"></span> <span id="spectrum-dek"></span></p></header>
     <figure class="fig">
       <div class="chart" id="spectrum-chart"></div>
-      <figcaption>Single-nucleotide variants in the 96 trinucleotide channels of mutational signature analysis: six substitution classes, each split by the base before and after. Bars are shares of each group, P/LP above and B/LB below. Source: ClinVar GRCh38 VCF; hg38 2bit sequence.</figcaption>
+      <figcaption>Single-nucleotide variants in the 96 trinucleotide channels of mutational signature analysis, which are six substitution classes split by the base before and the base after. Bars are shares of each group, with P/LP above and B/LB below. Sources: ClinVar GRCh38 VCF and hg38 2bit sequence.</figcaption>
     </figure>
     <figure class="fig narrow">
       <div class="chart" id="spectrum-classes-chart"></div>
-      <figcaption>The six substitution classes as a share of each group. Source: ClinVar GRCh38 VCF; hg38 2bit sequence.</figcaption>
+      <figcaption>The six substitution classes as a share of each group. Sources: ClinVar GRCh38 VCF and hg38 2bit sequence.</figcaption>
     </figure>
   </section>
 
   <section class="story wrap" id="validity" data-lens="clinic genes" data-nav="Validity">
-    <header class="head"><p class="label">Gene–disease validity</p><h2 data-finding="validity">Gene–disease validity</h2><p class="dek" id="validity-dek"></p></header>
+    <header class="head"><h2>Gene-disease validity</h2><p class="dek"><span data-finding="validity"></span> <span id="validity-dek"></span></p></header>
     <div class="pair">
       <figure class="fig">
         <div class="chart" id="validity-chart"></div>
-        <figcaption>ClinGen gene–disease curations by mode of inheritance and classification. AD autosomal dominant, AR autosomal recessive, XL X-linked, SD semidominant, MT mitochondrial, UD undetermined. Source: ClinGen gene-disease validity.</figcaption>
+        <figcaption>ClinGen gene-disease curations by mode of inheritance and classification. AD is autosomal dominant, AR is autosomal recessive, XL is X-linked, SD is semidominant, MT is mitochondrial and UD is undetermined. Source: ClinGen gene-disease validity.</figcaption>
       </figure>
       <figure class="fig">
         <div class="chart" id="validity-years-chart"></div>
-        <figcaption>Curations by the year of their current classification, stacked; the current year is to date. Source: ClinGen gene-disease validity.</figcaption>
+        <figcaption>Curations by the year of their current classification. The last year ends at the date of the data. Source: ClinGen gene-disease validity.</figcaption>
       </figure>
     </div>
     <div class="pair">
       <figure class="fig">
         <div class="chart" id="validity-loeuf-chart"></div>
-        <figcaption>gnomAD LOEUF of genes with a definitive, strong or moderate link to a dominant or to a recessive disease, as a share of each group; genes with both are left out. Source: ClinGen; gnomAD v4.1.</figcaption>
+        <figcaption>gnomAD LOEUF of genes with a definitive, strong or moderate link to a dominant or to a recessive disease, as a share of each group. Genes with both are left out. Sources: ClinGen and gnomAD v4.1.</figcaption>
       </figure>
       <figure class="fig">
         <div class="chart" id="validity-gcep-chart"></div>
@@ -1045,41 +1025,39 @@
   </section>
 
   <section class="story wrap" id="cnvregions" data-lens="clinic" data-nav="Dosage regions">
-    <header class="head"><p class="label">Dosage-sensitive regions</p><h2 data-finding="cnvregions">Dosage-sensitive regions</h2><p class="dek" id="cnvregions-dek"></p></header>
+    <header class="head"><h2>Dosage-sensitive regions</h2><p class="dek"><span data-finding="cnvregions"></span> <span id="cnvregions-dek"></span></p></header>
     <figure class="fig">
       <div class="chart" id="regions-ideogram-chart"></div>
-      <figcaption>Regions ClinGen scores 3, sufficient evidence, for haploinsufficiency or triplosensitivity, outlined on the GRCh38 ideogram. Source: ClinGen region curation list.</figcaption>
+      <figcaption>Regions with ClinGen score 3, sufficient evidence, for haploinsufficiency or triplosensitivity, outlined on the GRCh38 ideogram. Source: ClinGen region curation list.</figcaption>
     </figure>
     <figure class="fig">
       <div class="chart" id="regions-size-chart"></div>
-      <figcaption>The same regions by size, log scale; highlighted dots mark regions sensitive to both loss and gain. Tap a row for its coordinates and scores. Source: ClinGen region curation list.</figcaption>
+      <figcaption>Size of the regions with ClinGen score 3, log scale. Highlighted dots mark regions that are sensitive to both loss and gain. Source: ClinGen region curation list.</figcaption>
     </figure>
   </section>
 
   <section class="story wrap" id="expansions" data-lens="clinic sequence" data-nav="Repeat expansions">
-    <header class="head"><p class="label">Repeat expansions</p><h2 data-finding="expansions">Repeat expansions</h2><p class="dek" id="expansions-dek"></p></header>
+    <header class="head"><h2>Repeat expansions</h2><p class="dek"><span data-finding="expansions"></span> <span id="expansions-dek"></span></p></header>
     <figure class="fig">
       <div class="chart" id="expansions-chart"></div>
-      <figcaption>Benign, intermediate and pathogenic repeat counts at each locus with definitive or strong evidence, ordered by the smallest pathogenic allele, log scale. The ranges are STRchive’s, each with its own references, often the GeneReviews chapter. Source: STRchive.</figcaption>
+      <figcaption>Benign, intermediate and pathogenic repeat counts at each locus with definitive or strong evidence, log scale. Loci are in the order of the smallest pathogenic allele. STRchive publishes the ranges with references for each locus, often the GeneReviews chapter. Source: STRchive.</figcaption>
     </figure>
     <figure class="fig">
       <div class="chart" id="expansions-years-chart"></div>
-      <figcaption>Loci found by each year, by where the repeat sits in its gene, stacked. Source: STRchive.</figcaption>
+      <figcaption>Loci found by the end of each year, by the location of the repeat in its gene. Source: STRchive.</figcaption>
     </figure>
   </section>
 
   <div class="chapter wrap" id="ch-rare" data-chapter="rare">
-    <p class="chapter-no">Part 14</p>
     <h2 class="chapter-title">Rare disease and testing</h2>
-    <p class="chapter-dek">How rare diseases are described, how common they are, which genetic tests exist and how often they find a cause: HPO’s phenotype annotations, Orphanet’s prevalence, onset and inheritance, the Genetic Testing Registry, gene therapies from FDA approvals to trials, and meta-analyses of diagnostic yield and prenatal screening.</p>
   </div>
 
-  <section class="story wrap" id="hpo" data-lens="clinic genes" data-nav="Phenotypes">
-    <header class="head"><p class="label">Phenotype annotations</p><h2 data-finding="hpo">Phenotype annotations</h2><p class="dek" id="hpo-dek"></p></header>
+  <section class="story wrap" id="hpo" data-lens="clinic genes" data-nav="Rare disease phenotypes">
+    <header class="head"><h2>Phenotypes of rare diseases</h2><p class="dek"><span data-finding="hpo"></span> <span id="hpo-dek"></span></p></header>
     <div class="pair">
       <figure class="fig">
         <div class="chart" id="hpo-systems-chart"></div>
-        <figcaption>Rare diseases with at least one annotated phenotype in each organ system, the children of HPO’s Phenotypic abnormality; a disease counts in every system its terms reach. Source: HPO phenotype.hpoa and hp.obo.</figcaption>
+        <figcaption>Rare diseases with at least one annotated phenotype in each organ system. The systems are the child terms of HPO's Phenotypic abnormality. A disease counts in each system that its terms belong to. Source: HPO phenotype.hpoa and hp.obo.</figcaption>
       </figure>
       <figure class="fig">
         <div class="chart" id="hpo-terms-chart"></div>
@@ -1099,11 +1077,11 @@
   </section>
 
   <section class="story wrap" id="orphanet" data-lens="clinic" data-nav="Orphanet">
-    <header class="head"><p class="label">Prevalence and onset</p><h2 data-finding="orphanet">Prevalence and onset</h2><p class="dek" id="orphanet-dek"></p></header>
+    <header class="head"><h2>Prevalence and age of onset</h2><p class="dek"><span data-finding="orphanet"></span> <span id="orphanet-dek"></span></p></header>
     <div class="pair">
       <figure class="fig">
         <div class="chart" id="orpha-prevalence-chart"></div>
-        <figcaption>Disorders by point prevalence class, log scale; worldwide estimates first, then validated ones. Disorders with only case or family counts, and those with incidence or birth prevalence only, are counted apart. Source: Orphadata en_product9_prev.</figcaption>
+        <figcaption>Disorders by point prevalence class, log scale. A worldwide estimate has priority, and then a validated one. Disorders with only case or family counts, and disorders with only incidence or birth prevalence, have their own rows. Source: Orphadata en_product9_prev.</figcaption>
       </figure>
       <figure class="fig">
         <div class="chart" id="orpha-onset-chart"></div>
@@ -1117,21 +1095,21 @@
       </figure>
       <figure class="fig">
         <div class="chart" id="orpha-genes-chart"></div>
-        <figcaption>Gene-disorder associations by type, as Orphanet words them, log scale. Source: Orphadata en_product6.</figcaption>
+        <figcaption>Gene-disorder associations by type, with Orphanet's wording, log scale. Source: Orphadata en_product6.</figcaption>
       </figure>
     </div>
   </section>
 
   <section class="story wrap" id="gtr" data-lens="clinic genes" data-nav="Testing">
-    <header class="head"><p class="label">Genetic tests</p><h2 data-finding="gtr">Genetic tests</h2><p class="dek" id="gtr-dek"></p></header>
+    <header class="head"><h2>Genetic tests</h2><p class="dek"><span data-finding="gtr"></span> <span id="gtr-dek"></span></p></header>
     <div class="pair">
       <figure class="fig">
         <div class="chart" id="gtr-methods-chart"></div>
-        <figcaption>Current tests by method, log scale, the 15 most common; a test can use several. Source: GTR test_version.</figcaption>
+        <figcaption>The 15 most common methods of current tests, log scale. A test can use more than one. Source: GTR test_version.</figcaption>
       </figure>
       <figure class="fig">
         <div class="chart" id="gtr-genecount-chart"></div>
-        <figcaption>Current tests by the number of genes they cover, log scale; tests with no gene are cytogenetic or biochemical. Source: GTR test_version.</figcaption>
+        <figcaption>Current tests by the number of genes they cover, log scale. Tests without a gene are cytogenetic or biochemical. Source: GTR test_version.</figcaption>
       </figure>
     </div>
     <div class="pair">
@@ -1141,188 +1119,184 @@
       </figure>
       <figure class="fig">
         <div class="chart" id="gtr-genes-chart"></div>
-        <figcaption>The 20 genes covered by the most current tests, panels included. Source: GTR test_version.</figcaption>
+        <figcaption>The 20 genes covered by the most current tests, including panels. Source: GTR test_version.</figcaption>
       </figure>
     </div>
   </section>
 
   <section class="story wrap" id="therapy" data-lens="clinic" data-nav="Gene therapy">
-    <header class="head"><p class="label">Gene therapy</p><h2 data-finding="therapy">Gene therapy</h2><p class="dek" id="therapy-dek"></p></header>
+    <header class="head"><h2>Gene therapy</h2><p class="dek"><span data-finding="therapy"></span> <span id="therapy-dek"></span></p></header>
     <div class="pair">
       <figure class="fig">
         <div class="chart" id="therapy-approvals-chart"></div>
-        <figcaption>FDA-approved gene therapies and gene-modified cell products by year of first approval, cumulative, stacked by kind. Source: FDA list of approved cellular and gene therapy products; package inserts.</figcaption>
+        <figcaption>Cumulative count of FDA-approved gene therapies and gene-modified cell products by year of first approval and by kind. Sources: FDA list of approved cellular and gene therapy products, and package inserts.</figcaption>
       </figure>
       <figure class="fig">
         <div class="chart" id="therapy-vectors-chart"></div>
-        <figcaption>The same products by vector or editing method, as each package insert describes it. Source: FDA package inserts.</figcaption>
+        <figcaption>FDA-approved gene therapies and gene-modified cell products by vector or editing method, as each package insert describes it. Source: FDA package inserts.</figcaption>
       </figure>
     </div>
     <figure class="fig">
       <div class="chart" id="therapy-trials-chart"></div>
-      <figcaption>Interventional studies by start year whose intervention matches each search in ClinicalTrials.gov, log scale; years with no study are skipped. A study can match several searches, and vaccine and diagnostic studies can match too. <span id="therapy-trials-note"></span> Source: ClinicalTrials.gov API.</figcaption>
+      <figcaption>Interventional studies by start year whose intervention matches each search in ClinicalTrials.gov, log scale. Years without a study are skipped. A study can match more than one search, and vaccine and diagnostic studies can match too. <span id="therapy-trials-note"></span> Source: ClinicalTrials.gov API.</figcaption>
     </figure>
     <figure class="fig">
       <div class="chart" id="therapy-phases-chart"></div>
-      <figcaption>The same studies by their highest phase, as a share of each modality, with the number of studies at the end. Source: ClinicalTrials.gov API.</figcaption>
+      <figcaption>Interventional studies that match each search by their highest phase, as a share of each modality. The number at the end is the count of studies. Source: ClinicalTrials.gov API.</figcaption>
     </figure>
   </section>
 
   <section class="story wrap" id="yield" data-lens="clinic" data-nav="Diagnostic yield">
-    <header class="head"><p class="label">Diagnostic yield</p><h2 data-finding="yield">Diagnostic yield</h2><p class="dek" id="yield-dek"></p></header>
+    <header class="head"><h2>Diagnostic yield</h2><p class="dek"><span data-finding="yield"></span> <span id="yield-dek"></span></p></header>
     <figure class="fig">
       <div class="chart" id="yield-chart"></div>
-      <figcaption>Share of patients given a molecular diagnosis, and share whose care changed, by test, with 95% confidence intervals where reported; a bar without a dot is a reported range. Fixed values from three meta-analyses and consensus statements. Source: Miller et al. 2010; Clark et al. 2018; Srivastava et al. 2019.</figcaption>
+      <figcaption>Share of patients given a molecular diagnosis, and share whose care changed, by test, with 95% confidence intervals where reported. A bar without a dot is a reported range. Fixed values from three meta-analyses and consensus statements. Sources: Miller et al. 2010, Clark et al. 2018 and Srivastava et al. 2019.</figcaption>
     </figure>
   </section>
 
   <section class="story wrap" id="prenatal" data-lens="clinic" data-nav="Prenatal screening">
-    <header class="head"><p class="label">Prenatal screening</p><h2 data-finding="prenatal">Prenatal screening</h2><p class="dek" id="prenatal-dek"></p></header>
+    <header class="head"><h2>Prenatal screening</h2><p class="dek"><span data-finding="prenatal"></span> <span id="prenatal-dek"></span></p></header>
     <figure class="fig">
       <div class="chart" id="prenatal-chart"></div>
-      <figcaption>Pooled detection rates of cell-free DNA screening in singleton pregnancies with 95% confidence intervals, and false-positive rates (FPR). Fixed values from a meta-analysis. Source: Gil et al. 2017; Gregg et al. 2021.</figcaption>
+      <figcaption>Pooled detection rates of cell-free DNA screening in singleton pregnancies with 95% confidence intervals, and false-positive rates (FPR). Fixed values from a meta-analysis. Sources: Gil et al. 2017 and Gregg et al. 2021.</figcaption>
     </figure>
   </section>
 
   <div class="chapter wrap" id="ch-cancer" data-chapter="cancer">
-    <p class="chapter-no">Part 15</p>
     <h2 class="chapter-title">Cancer genomics</h2>
-    <p class="chapter-dek">Which genes drive cancers and how often they are mutated: IntOGen’s compendium of driver genes and the mutation burden of its cohorts, mutation frequencies across TCGA from the NCI Genomic Data Commons, the cases the GDC holds, and ClinVar’s somatic classifications.</p>
   </div>
 
   <section class="story wrap" id="drivers" data-lens="clinic variation" data-nav="Drivers">
-    <header class="head"><p class="label">Cancer driver genes</p><h2 data-finding="drivers">Cancer driver genes</h2><p class="dek" id="drivers-dek"></p></header>
+    <header class="head"><h2>Cancer driver genes</h2><p class="dek"><span data-finding="drivers"></span> <span id="drivers-dek"></span></p></header>
     <figure class="fig">
       <div class="chart" id="drivers-types-chart"></div>
-      <figcaption>The 30 cancer types with the most driver genes; the table lists every type with its cohorts and samples. A gene counts once per cancer type, however many cohorts flag it. Source: IntOGen driver compendium.</figcaption>
+      <figcaption>The 30 cancer types with the most driver genes. The table lists every type with its cohorts and samples. A gene counts once per cancer type, for any number of cohorts. Source: IntOGen driver compendium.</figcaption>
     </figure>
     <figure class="fig">
       <div class="chart" id="drivers-genes-chart"></div>
-      <figcaption>The 25 genes called drivers in the most cancer types, split by the role IntOGen infers in each type: activating, loss of function, or no majority role across that type’s cohorts. Source: IntOGen; Martínez-Jiménez et al. 2020.</figcaption>
+      <figcaption>The 25 genes called drivers in the most cancer types, by the role that IntOGen infers in each type. The role is activating, loss of function, or none when the cohorts of the type have no majority role. Sources: IntOGen and Martínez-Jiménez et al. 2020.</figcaption>
     </figure>
   </section>
 
   <section class="story wrap" id="tcga" data-lens="clinic variation" data-nav="TCGA mutations">
-    <header class="head"><p class="label">Driver mutations across TCGA</p><h2 data-finding="tcga">Driver mutations across TCGA</h2><p class="dek" id="tcga-dek"></p></header>
+    <header class="head"><h2>Mutated driver genes in TCGA</h2><p class="dek"><span data-finding="tcga"></span> <span id="tcga-dek"></span></p></header>
     <figure class="fig">
       <div class="chart" id="tcga-chart"></div>
-      <figcaption>Percent of cases in each TCGA project with at least one simple somatic mutation in the gene, of any consequence, as the GDC calls them; the denominator is the project’s cases with exome data. Columns are TCGA study codes. Source: NCI GDC API, simple somatic mutation occurrences and cases; Weinstein et al. 2013.</figcaption>
+      <figcaption>Percentage of cases in each TCGA project with at least one simple somatic mutation in the gene, of any consequence, from the GDC's calls. The denominator is the cases of the project with exome data. Columns are TCGA study codes. Sources: NCI GDC API, simple somatic mutation occurrences and cases, and Weinstein et al. 2013.</figcaption>
     </figure>
   </section>
 
   <section class="story wrap" id="burden" data-lens="clinic variation" data-nav="Mutation burden">
-    <header class="head"><p class="label">Mutation burden</p><h2 data-finding="burden">Mutation burden</h2><p class="dek" id="burden-dek"></p></header>
+    <header class="head"><h2>Tumor mutation burden</h2><p class="dek"><span data-finding="burden"></span> <span id="burden-dek"></span></p></header>
     <figure class="fig">
       <div class="chart" id="burden-exome-chart"></div>
-      <figcaption>Exome cohorts: mutations per sample in each cohort, by cancer type, log scale; the bar marks the median cohort. Source: IntOGen cohort table; after Lawrence et al. 2013.</figcaption>
+      <figcaption>Mutations per sample in each exome cohort, by cancer type, log scale. The bar marks the median cohort. Source: IntOGen cohort table, after Lawrence et al. 2013.</figcaption>
     </figure>
     <figure class="fig">
       <div class="chart" id="burden-genome-chart"></div>
-      <figcaption>Genome cohorts, drawn the same way; these count mutations anywhere in the genome, not only in exons. Source: IntOGen cohort table; after Alexandrov et al. 2013.</figcaption>
+      <figcaption>Mutations per sample in each genome cohort, by cancer type, log scale. These cohorts count mutations in the complete genome, and exome cohorts count mutations in exons. The bar marks the median cohort. Source: IntOGen cohort table, after Alexandrov et al. 2013.</figcaption>
     </figure>
   </section>
 
   <section class="story wrap" id="somatic" data-lens="clinic" data-nav="GDC and somatic">
-    <header class="head"><p class="label">Cancer cases and somatic classifications</p><h2 data-finding="somatic">Cancer cases and somatic classifications</h2><p class="dek" id="somatic-dek"></p></header>
+    <header class="head"><h2>Cancer cases and somatic classifications</h2><p class="dek"><span data-finding="somatic"></span> <span id="somatic-dek"></span></p></header>
     <div class="pair">
       <figure class="fig">
         <div class="chart" id="somatic-programs-chart"></div>
-        <figcaption>Cases at the NCI Genomic Data Commons by program, log scale; FM is Foundation Medicine and TCGA The Cancer Genome Atlas. Source: GDC API, projects; Heath et al. 2021.</figcaption>
+        <figcaption>Cases at the NCI Genomic Data Commons by program, log scale. FM is Foundation Medicine and TCGA is The Cancer Genome Atlas. Sources: GDC API, projects, and Heath et al. 2021.</figcaption>
       </figure>
       <figure class="fig">
         <div class="chart" id="somatic-sites-chart"></div>
-        <figcaption>The 20 primary sites with the most GDC cases, named as the GDC lists them, log scale. Source: GDC API, cases.</figcaption>
+        <figcaption>The 20 primary sites with the most GDC cases, with the GDC's names, log scale. Source: GDC API, cases.</figcaption>
       </figure>
     </div>
     <div class="pair">
       <figure class="fig">
         <div class="chart" id="somatic-oncogenicity-chart"></div>
-        <figcaption>ClinVar variants by aggregate somatic oncogenicity classification, log scale. Source: ClinVar GRCh38 VCF; Horak et al. 2022.</figcaption>
+        <figcaption>ClinVar variants by aggregate somatic oncogenicity classification, log scale. Sources: ClinVar GRCh38 VCF and Horak et al. 2022.</figcaption>
       </figure>
       <figure class="fig">
         <div class="chart" id="somatic-impact-chart"></div>
-        <figcaption>ClinVar variants by aggregate somatic clinical impact, in AMP/ASCO/CAP tiers, log scale. Source: ClinVar GRCh38 VCF; Li et al. 2017.</figcaption>
+        <figcaption>ClinVar variants by aggregate somatic clinical impact, in AMP/ASCO/CAP tiers, log scale. Sources: ClinVar GRCh38 VCF and Li et al. 2017.</figcaption>
       </figure>
     </div>
   </section>
 
   <div class="chapter wrap" id="ch-pgx" data-chapter="pgx">
-    <p class="chapter-no">Part 16</p>
     <h2 class="chapter-title">Pharmacogenomics</h2>
-    <p class="chapter-dek">How genotype guides prescribing: CPIC’s gene–drug pairs and allele functions, predicted high-risk phenotypes in CPIC’s biogeographic groups, CYP2D6 in depth, the biomarkers in FDA drug labels, and ClinPGx’s clinical and label annotations.</p>
   </div>
 
   <section class="story wrap" id="cpic" data-lens="clinic" data-nav="CPIC">
-    <header class="head"><p class="label">Gene–drug pairs</p><h2 data-finding="cpic">Gene–drug pairs</h2><p class="dek" id="cpic-dek"></p></header>
+    <header class="head"><h2>Gene-drug pairs</h2><p class="dek"><span data-finding="cpic"></span> <span id="cpic-dek"></span></p></header>
     <figure class="fig">
       <div class="chart" id="cpic-genes-chart"></div>
-      <figcaption>Current CPIC gene–drug pairs for the 30 genes with the most level A pairs, then the most pairs, stacked by CPIC level; the table lists every gene. Source: CPIC® API, pair table; Relling and Klein 2011; Caudle et al. 2014.</figcaption>
+      <figcaption>Current CPIC gene-drug pairs by CPIC level, for 30 genes. The genes are ranked by their level A pairs and then by all pairs, and the table lists every gene. Sources: CPIC® API, pair table, Relling and Klein 2011 and Caudle et al. 2014.</figcaption>
     </figure>
     <div class="pair">
       <figure class="fig">
         <div class="chart" id="cpic-levels-chart"></div>
-        <figcaption>Each CPIC level split by the ClinPGx level of evidence attached to its pairs, as a percent of the row; n is the row’s pairs. Source: CPIC® API, pair table.</figcaption>
+        <figcaption>Pairs at each CPIC level by their ClinPGx level of evidence, as a percentage of the row. The column n is the number of pairs in the row. Source: CPIC® API, pair table.</figcaption>
       </figure>
       <figure class="fig">
         <div class="chart" id="cpic-alleles-chart"></div>
-        <figcaption>Alleles CPIC curates per gene by clinical function. G6PD, RYR1, CACNA1S, CFTR and MT-RNR1 use classes of their own, grouped here as gene-specific. Source: CPIC® API, allele table.</figcaption>
+        <figcaption>Alleles that CPIC curates for each gene, by clinical function. G6PD, RYR1, CACNA1S, CFTR and MT-RNR1 use their own classes, which are grouped here as gene-specific. Source: CPIC® API, allele table.</figcaption>
       </figure>
     </div>
   </section>
 
   <section class="story wrap" id="phenotypes" data-lens="clinic variation" data-nav="Phenotypes by group">
-    <header class="head"><p class="label">High-risk phenotypes by group</p><h2 data-finding="phenotypes">High-risk phenotypes by group</h2><p class="dek" id="phenotypes-dek"></p></header>
+    <header class="head"><h2>High-risk phenotypes by group</h2><p class="dek"><span data-finding="phenotypes"></span> <span id="phenotypes-dek"></span></p></header>
     <figure class="fig">
       <div class="chart" id="phenotypes-chart"></div>
-      <figcaption>Percent of each CPIC biogeographic group whose predicted phenotype for the gene is flagged abnormal, priority or high risk, from diplotype frequencies in CPIC’s tables. Groups follow Huddart et al. 2019. Source: CPIC® API, gene result table.</figcaption>
+      <figcaption>Percentage of each CPIC biogeographic group whose predicted phenotype for the gene is flagged abnormal, priority or high risk, from the diplotype frequencies in CPIC's tables. The groups follow Huddart et al. 2019. Source: CPIC® API, gene result table.</figcaption>
     </figure>
   </section>
 
   <section class="story wrap" id="cyp2d6" data-lens="clinic" data-nav="CYP2D6">
-    <header class="head"><p class="label">CYP2D6</p><h2 data-finding="cyp2d6">CYP2D6</h2><p class="dek" id="cyp2d6-dek"></p></header>
+    <header class="head"><h2>CYP2D6 alleles and phenotypes</h2><p class="dek"><span data-finding="cyp2d6"></span> <span id="cyp2d6-dek"></span></p></header>
     <figure class="fig">
       <div class="chart" id="cyp2d6-alleles-chart"></div>
-      <figcaption>Frequency, in percent, of the commonest CYP2D6 alleles in each group; the mark above each column gives the allele’s function, and alleles written xN are gene duplications. Dashed cells have no frequency. Source: CPIC® API, allele table; Gaedigk et al. 2017.</figcaption>
+      <figcaption>Frequency in percent of the most common CYP2D6 alleles in each group. The mark above each column is the function of the allele. Alleles with xN are gene duplications. Dashed cells have no frequency. Sources: CPIC® API, allele table, and Gaedigk et al. 2017.</figcaption>
     </figure>
     <div class="pair">
       <figure class="fig">
         <div class="chart" id="cyp2d6-phenotypes-chart"></div>
-        <figcaption>Predicted CYP2D6 phenotypes in each group, with the poor metabolizer (PM) share at the end. Source: CPIC® API, gene result table; Caudle et al. 2020.</figcaption>
+        <figcaption>Predicted CYP2D6 phenotypes in each group. The number at the end is the share of poor metabolizers (PM). Sources: CPIC® API, gene result table, and Caudle et al. 2020.</figcaption>
       </figure>
       <figure class="fig">
         <div class="chart" id="cyp2d6-function-chart"></div>
-        <figcaption>Summed frequency of CYP2D6 alleles in each group by clinical function, with the no-function share at the end. Source: CPIC® API, allele table.</figcaption>
+        <figcaption>Summed frequency of CYP2D6 alleles in each group by clinical function. The number at the end is the share of alleles without function. Source: CPIC® API, allele table.</figcaption>
       </figure>
     </div>
     <figure class="fig">
       <div class="chart" id="cyp2d6-scores-chart"></div>
-      <figcaption>Percent of each group at each diplotype activity score; scores of 3 and above are pooled, and n/a holds indeterminate genotypes. Source: CPIC® API, gene result table; Caudle et al. 2020.</figcaption>
+      <figcaption>Percentage of each group at each diplotype activity score. Scores of 3 and above are pooled, and n/a holds indeterminate genotypes. Sources: CPIC® API, gene result table, and Caudle et al. 2020.</figcaption>
     </figure>
   </section>
 
   <section class="story wrap" id="fdalabels" data-lens="clinic" data-nav="FDA labels">
-    <header class="head"><p class="label">Biomarkers in FDA drug labels</p><h2 data-finding="fdalabels">Biomarkers in FDA drug labels</h2><p class="dek" id="fdalabels-dek"></p></header>
+    <header class="head"><h2>Biomarkers in FDA drug labels</h2><p class="dek"><span data-finding="fdalabels"></span> <span id="fdalabels-dek"></span></p></header>
     <div class="pair">
       <figure class="fig">
         <div class="chart" id="fdalabels-areas-chart"></div>
-        <figcaption>Rows of FDA’s table by therapeutic area, log scale. Source: FDA, Table of Pharmacogenomic Biomarkers in Drug Labeling.</figcaption>
+        <figcaption>Rows of FDA's table by therapeutic area, log scale. Source: FDA, Table of Pharmacogenomic Biomarkers in Drug Labeling.</figcaption>
       </figure>
       <figure class="fig">
         <div class="chart" id="fdalabels-sections-chart"></div>
-        <figcaption>Label sections that carry the biomarker, named as FDA writes them, one-off spellings included; a row with several sections counts in each. Source: FDA.</figcaption>
+        <figcaption>Label sections that carry the biomarker, with FDA's names and all spelling variants. A row with more than one section counts in each. Source: FDA, Table of Pharmacogenomic Biomarkers in Drug Labeling.</figcaption>
       </figure>
     </div>
     <figure class="fig">
       <div class="chart" id="fdalabels-biomarkers-chart"></div>
-      <figcaption>The 20 biomarkers in the most rows, named as FDA writes them. Source: FDA.</figcaption>
+      <figcaption>The 20 biomarkers in the most rows, with FDA's names. Source: FDA, Table of Pharmacogenomic Biomarkers in Drug Labeling.</figcaption>
     </figure>
   </section>
 
   <section class="story wrap" id="clinpgx" data-lens="clinic" data-nav="ClinPGx">
-    <header class="head"><p class="label">Clinical and label annotations</p><h2 data-finding="clinpgx">Clinical and label annotations</h2><p class="dek" id="clinpgx-dek"></p></header>
+    <header class="head"><h2>ClinPGx annotations</h2><p class="dek"><span data-finding="clinpgx"></span> <span id="clinpgx-dek"></span></p></header>
     <figure class="fig">
       <div class="chart" id="clinpgx-levels-chart"></div>
-      <figcaption>ClinPGx clinical annotations by level of evidence, split by phenotype category as a percent of each level; an annotation in two categories counts in each, and n is the level’s annotations. Derived from ClinPGx (PharmGKB) data under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; these counts are shared under the same license. Source: ClinPGx; Whirl-Carrillo et al. 2021.</figcaption>
+      <figcaption>ClinPGx clinical annotations by level of evidence and phenotype category, as a percentage of each level. An annotation in two categories counts in each. The column n is the number of annotations at the level. Derived from ClinPGx (PharmGKB) data under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. These counts are shared under the same license. Sources: ClinPGx and Whirl-Carrillo et al. 2021.</figcaption>
     </figure>
     <div class="pair">
       <figure class="fig">
@@ -1331,46 +1305,44 @@
       </figure>
       <figure class="fig">
         <div class="chart" id="clinpgx-labels-chart"></div>
-        <figcaption>Drug label annotations by agency and pharmacogenomic testing level: FDA for the US, EMA Europe, HCSC Canada, Swissmedic Switzerland, PMDA Japan. Derived from ClinPGx data, CC BY-SA 4.0.</figcaption>
+        <figcaption>Drug label annotations by agency and pharmacogenomic testing level. The agencies are FDA (US), EMA (Europe), HCSC (Canada), Swissmedic (Switzerland) and PMDA (Japan). Derived from ClinPGx data, CC BY-SA 4.0.</figcaption>
       </figure>
     </div>
   </section>
 
   <div class="chapter wrap" id="ch-complex" data-chapter="complex">
-    <p class="chapter-no">Part 17</p>
     <h2 class="chapter-title">Complex traits</h2>
-    <p class="chapter-dek">What genome-wide association studies have found and what is built on them: every association in the GWAS Catalog on one genome-wide plot, the growth of the field, its traits and effect sizes, the polygenic scores in the PGS Catalog, and the heritability of UK Biobank traits.</p>
   </div>
 
-  <section class="story wrap" id="manhattan" data-lens="variation clinic" data-nav="Catalog map">
-    <header class="head"><p class="label">The catalog across the genome</p><h2 data-finding="manhattan">The catalog across the genome</h2><p class="dek" id="manhattan-dek"></p></header>
+  <section class="story wrap" id="manhattan" data-lens="variation clinic" data-nav="GWAS map">
+    <header class="head"><h2>GWAS associations across the genome</h2><p class="dek"><span data-finding="manhattan"></span> <span id="manhattan-dek"></span></p></header>
     <figure class="fig">
       <div class="chart" id="manhattan-chart"></div>
-      <figcaption>The strongest association in each megabase of GRCh38, as −log10 p; triangles mark megabases above 300, drawn at the cap, and the dashed line is p = 5×10⁻⁸. The catalog lists associations with p below 1×10⁻⁵. Source: GWAS Catalog associations, latest release; Cerezo et al. 2025.</figcaption>
+      <figcaption>The strongest association in each megabase of GRCh38, as −log10 p. Triangles mark megabases above 300, which are drawn at 300. The dashed line is p = 5×10⁻⁸. The catalog lists associations with p below 1×10⁻⁵. Sources: GWAS Catalog associations, latest release, and Cerezo et al. 2025.</figcaption>
     </figure>
     <figure class="fig narrow">
       <div class="chart" id="manhattan-context-chart"></div>
-      <figcaption>Associations by the functional context of the lead variant, in the Sequence Ontology terms the catalog gives, log scale; associations of several variants, and interactions, are grouped. Source: GWAS Catalog.</figcaption>
+      <figcaption>Associations by the functional context of the lead variant, log scale, with the catalog's Sequence Ontology terms. Associations of more than one variant, and interactions, are grouped. Source: GWAS Catalog.</figcaption>
     </figure>
   </section>
 
   <section class="story wrap" id="gwasgrowth" data-lens="variation clinic" data-nav="GWAS growth">
-    <header class="head"><p class="label">Growth and study size</p><h2 data-finding="gwasgrowth">Growth and study size</h2><p class="dek" id="gwasgrowth-dek"></p></header>
+    <header class="head"><h2>GWAS growth and study size</h2><p class="dek"><span data-finding="gwasgrowth"></span> <span id="gwasgrowth-dek"></span></p></header>
     <figure class="fig">
       <div class="chart" id="gwasgrowth-years-chart"></div>
-      <figcaption>Associations by the publication year of their study, with the studies reporting at least one as the inner bar; the latest year runs to the release. Source: GWAS Catalog.</figcaption>
+      <figcaption>Associations by the publication year of their study. The inner bar is the number of studies with at least one association. The last year ends at the release date. Source: GWAS Catalog.</figcaption>
     </figure>
     <figure class="fig">
       <div class="chart" id="gwasgrowth-sizes-chart"></div>
-      <figcaption>Studies by discovery sample size, summed over ancestry groups, and by the associations they contribute; cells count studies and shading is linear. Source: GWAS Catalog associations and ancestry download.</figcaption>
+      <figcaption>Studies by discovery sample size, summed over ancestry groups, and by their number of associations. Cells count studies, and shading is linear. Source: GWAS Catalog associations and ancestry download.</figcaption>
     </figure>
   </section>
 
   <section class="story wrap" id="gwastraits" data-lens="variation clinic" data-nav="GWAS traits">
-    <header class="head"><p class="label">Traits and genes</p><h2 data-finding="gwastraits">Traits and genes</h2><p class="dek" id="gwastraits-dek"></p></header>
+    <header class="head"><h2>GWAS traits and genes</h2><p class="dek"><span data-finding="gwastraits"></span> <span id="gwastraits-dek"></span></p></header>
     <figure class="fig">
       <div class="chart" id="gwastraits-years-chart"></div>
-      <figcaption>Share of each publication year’s associations by the catalog’s parent trait category; the eight largest categories are shown and the rest grouped. Source: GWAS Catalog associations and EFO trait mappings.</figcaption>
+      <figcaption>Associations of each publication year by the catalog's parent trait category, as a share of the year. The eight largest categories are shown and the others are grouped. Source: GWAS Catalog associations and EFO trait mappings.</figcaption>
     </figure>
     <div class="pair">
       <figure class="fig">
@@ -1379,65 +1351,65 @@
       </figure>
       <figure class="fig">
         <div class="chart" id="gwastraits-genes-chart"></div>
-        <figcaption>The 20 mapped genes with the most associations, named as the catalog maps them; an intergenic variant counts for both flanking genes, and Y_RNA names many separate loci. Source: GWAS Catalog.</figcaption>
+        <figcaption>The 20 mapped genes with the most associations, with the catalog's names. An intergenic variant counts for both flanking genes. Y_RNA is one name for many separate loci. Source: GWAS Catalog.</figcaption>
       </figure>
     </div>
   </section>
 
   <section class="story wrap" id="effects" data-lens="variation clinic" data-nav="Effect sizes">
-    <header class="head"><p class="label">Effect size and allele frequency</p><h2 data-finding="effects">Effect size and allele frequency</h2><p class="dek" id="effects-dek"></p></header>
+    <header class="head"><h2>Effect size and allele frequency</h2><p class="dek"><span data-finding="effects"></span> <span id="effects-dek"></span></p></header>
     <figure class="fig">
       <div class="chart" id="effects-chart"></div>
-      <figcaption>Disease associations by odds ratio and risk allele frequency; cells count associations and shading is linear. The catalog mixes odds ratios and betas in one column, so only disease traits whose confidence interval is not given in units are used. Source: GWAS Catalog; after Manolio et al. 2009.</figcaption>
+      <figcaption>Disease associations by odds ratio and risk allele frequency. Cells count associations, and shading is linear. The catalog has odds ratios and betas in one column, so the chart uses only disease traits whose confidence interval has no units. Source: GWAS Catalog, after Manolio et al. 2009.</figcaption>
     </figure>
   </section>
 
   <section class="story wrap" id="pgs" data-lens="clinic variation" data-nav="Polygenic scores">
-    <header class="head"><p class="label">Polygenic scores</p><h2 data-finding="pgs">Polygenic scores</h2><p class="dek" id="pgs-dek"></p></header>
+    <header class="head"><h2>Polygenic scores</h2><p class="dek"><span data-finding="pgs"></span> <span id="pgs-dek"></span></p></header>
     <figure class="fig">
       <div class="chart" id="pgs-years-chart"></div>
-      <figcaption>Scores in the PGS Catalog by the end of each release year, by method family, stacked; the last year runs to the release. Source: PGS Catalog score metadata; Lambert et al. 2021 and 2024.</figcaption>
+      <figcaption>Scores in the PGS Catalog by the end of each release year and by method family. The last year ends at the release date. Sources: PGS Catalog score metadata and Lambert et al. 2021 and 2024.</figcaption>
     </figure>
     <div class="pair">
       <figure class="fig">
         <div class="chart" id="pgs-variants-chart"></div>
-        <figcaption>Scores by number of variants, two bins per tenfold step. Source: PGS Catalog.</figcaption>
+        <figcaption>Scores by number of variants, two bins per factor of ten. Source: PGS Catalog.</figcaption>
       </figure>
       <figure class="fig">
         <div class="chart" id="pgs-traits-chart"></div>
-        <figcaption>The 20 mapped traits with the most scores; a score mapped to two traits counts in each. Source: PGS Catalog.</figcaption>
+        <figcaption>The 20 mapped traits with the most scores. A score mapped to two traits counts in each. Source: PGS Catalog.</figcaption>
       </figure>
     </div>
   </section>
 
   <section class="story wrap" id="pgsancestry" data-lens="clinic variation" data-nav="PGS ancestry">
-    <header class="head"><p class="label">Ancestry behind the scores</p><h2 data-finding="pgsancestry">Ancestry behind the scores</h2><p class="dek" id="pgsancestry-dek"></p></header>
+    <header class="head"><h2>Ancestry of polygenic score samples</h2><p class="dek"><span data-finding="pgsancestry"></span> <span id="pgsancestry-dek"></span></p></header>
     <figure class="fig">
       <div class="chart" id="pgsancestry-chart"></div>
-      <figcaption>Broad ancestry of the individuals in the samples behind the scores, as a share of each stage, with the stage’s individual entries at the end; categories as the PGS Catalog gives them. Source: PGS Catalog development and evaluation samples; Martin et al. 2019.</figcaption>
+      <figcaption>Broad ancestry of the individuals in the samples of the scores, as a share of each stage, with the PGS Catalog's categories. The number at the end is the count of individual entries at the stage. Sources: PGS Catalog development and evaluation samples, and Martin et al. 2019.</figcaption>
     </figure>
   </section>
 
   <section class="story wrap" id="pgsperformance" data-lens="clinic" data-nav="PGS performance">
-    <header class="head"><p class="label">Reported performance</p><h2 data-finding="pgsperformance">Reported performance</h2><p class="dek" id="pgsperformance-dek"></p></header>
+    <header class="head"><h2>Performance of polygenic scores</h2><p class="dek"><span data-finding="pgsperformance"></span> <span id="pgsperformance-dek"></span></p></header>
     <div class="pair">
       <figure class="fig">
         <div class="chart" id="pgsperformance-auroc-chart"></div>
-        <figcaption>Reported AUROC of polygenic scores, in steps of 0.025; values below 0.4 sit in the first bin. Source: PGS Catalog performance metrics.</figcaption>
+        <figcaption>Reported AUROC of polygenic scores, in steps of 0.025. The first bin also holds values below 0.4. Source: PGS Catalog performance metrics.</figcaption>
       </figure>
       <figure class="fig">
         <div class="chart" id="pgsperformance-categories-chart"></div>
-        <figcaption>Median reported AUROC by the PGS Catalog’s trait category, with the interquartile range and the number of evaluations. Source: PGS Catalog performance metrics and trait categories.</figcaption>
+        <figcaption>Median reported AUROC by the PGS Catalog's trait category, with the interquartile range and the number of evaluations. Source: PGS Catalog performance metrics and trait categories.</figcaption>
       </figure>
     </div>
   </section>
 
   <section class="story wrap" id="heritability" data-lens="variation clinic" data-nav="Heritability">
-    <header class="head"><p class="label">SNP heritability</p><h2 data-finding="heritability">SNP heritability</h2><p class="dek" id="heritability-dek"></p></header>
+    <header class="head"><h2>SNP heritability</h2><p class="dek"><span data-finding="heritability"></span> <span id="heritability-dek"></span></p></header>
     <div class="pair">
       <figure class="fig">
         <div class="chart" id="heritability-hist-chart"></div>
-        <figcaption>European-ancestry UK Biobank traits passing all Pan-UKB quality flags, by SNP heritability, in steps of 0.025; for European ancestry Pan-UKB’s final estimates come from stratified LD score regression. Pan-UKB results are released under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, credited to Pan-UKB and UK Biobank. Source: Pan-UKB heritability manifest; Karczewski et al. 2024; Bulik-Sullivan et al. 2015.</figcaption>
+        <figcaption>European-ancestry UK Biobank traits passing all Pan-UKB quality flags, by SNP heritability, in steps of 0.025. For European ancestry, Pan-UKB's final estimates come from stratified LD score regression. Pan-UKB results are released under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, credited to Pan-UKB and UK Biobank. Sources: Pan-UKB heritability manifest, Karczewski et al. 2024 and Bulik-Sullivan et al. 2015.</figcaption>
       </figure>
       <figure class="fig">
         <div class="chart" id="heritability-types-chart"></div>
@@ -1446,58 +1418,56 @@
     </div>
     <figure class="fig">
       <div class="chart" id="heritability-top-chart"></div>
-      <figcaption>The 20 most heritable of those traits, named as Pan-UKB gives them, with standard errors in the tooltips. Source: Pan-UKB phenotype manifest.</figcaption>
+      <figcaption>The 20 European-ancestry UK Biobank traits with the highest SNP heritability, among traits that pass all Pan-UKB quality flags, with Pan-UKB's names. Source: Pan-UKB phenotype manifest.</figcaption>
     </figure>
     <figure class="fig narrow">
       <div class="chart" id="heritability-pops-chart"></div>
-      <figcaption>Heritability estimates by genetic ancestry group, split by whether they pass all of Pan-UKB’s quality flags. Source: Pan-UKB; Bycroft et al. 2018.</figcaption>
+      <figcaption>Heritability estimates by genetic ancestry group. The colors separate estimates that pass all of Pan-UKB's quality flags from the others. Sources: Pan-UKB and Bycroft et al. 2018.</figcaption>
     </figure>
   </section>
 
   <div class="chapter wrap" id="ch-evolution" data-chapter="evolution">
-    <p class="chapter-no">Part 18</p>
     <h2 class="chapter-title">Evolution</h2>
-    <p class="chapter-dek">The human genome set against other genomes: orthologs across vertebrates and model organisms, how far back each gene’s orthologs reach, protein identity across Ensembl species, genome size and gene number across eukaryotes, primate assemblies, conservation across 470 mammals, and cited values on new mutations, archaic humans and the apes.</p>
   </div>
 
   <section class="story wrap" id="orthologs" data-lens="genes" data-nav="Vertebrate orthologs">
-    <header class="head"><p class="label">Orthologs across vertebrates</p><h2 data-finding="orthologs">Orthologs across vertebrates</h2><p class="dek" id="orthologs-dek"></p></header>
+    <header class="head"><h2>Vertebrate orthologs</h2><p class="dek"><span data-finding="orthologs"></span> <span id="orthologs-dek"></span></p></header>
     <figure class="fig">
       <div class="chart" id="orthologs-chart"></div>
-      <figcaption>Each dot is a species in NCBI Orthologs, placed by the share of human protein-coding genes with an ortholog in it, in rows by the deepest NCBI taxon it shares with human, closest first, with the number of species; ticks mark row medians. Genes are HGNC protein-coding genes with an NCBI Gene ID, and NCBI assigns each at most one ortholog per species. Source: NCBI Gene gene_orthologs; NCBI Taxonomy; Sayers et al. 2025; Schoch et al. 2020.</figcaption>
+      <figcaption>Species in NCBI Orthologs by the share of human protein-coding genes with an ortholog. Each dot is a species. Its row is the deepest NCBI taxon that it shares with human, closest first, with the number of species. Ticks mark row medians. Genes are HGNC protein-coding genes with an NCBI Gene ID, and NCBI assigns each at most one ortholog per species. Sources: NCBI Gene gene_orthologs, NCBI Taxonomy, Sayers et al. 2025 and Schoch et al. 2020.</figcaption>
     </figure>
   </section>
 
   <section class="story wrap" id="depth" data-lens="genes" data-nav="Ortholog depth">
-    <header class="head"><p class="label">How far back orthologs reach</p><h2 data-finding="depth">How far back orthologs reach</h2><p class="dek" id="depth-dek"></p></header>
+    <header class="head"><h2>Ortholog depth</h2><p class="dek"><span data-finding="depth"></span> <span id="depth-dek"></span></p></header>
     <figure class="fig">
       <div class="chart" id="depth-chart"></div>
-      <figcaption>Human protein-coding genes by the most distant taxon in which they have an ortholog: NCBI Orthologs for the vertebrates, and the Alliance of Genome Resources’ stringent set for fly, worm and yeast. This is a minimum age, not a gene age: an ortholog either source misses places a gene at a closer taxon. Alliance data are released under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Source: NCBI Gene; Alliance of Genome Resources.</figcaption>
+      <figcaption>Human protein-coding genes by the most distant taxon in which they have an ortholog. The vertebrate orthologs come from NCBI Orthologs, and the fly, worm and yeast orthologs from the Alliance of Genome Resources' stringent set. The taxon is a minimum age of the gene, because an ortholog that a source misses places the gene at a closer taxon. Alliance data are released under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Sources: NCBI Gene and Alliance of Genome Resources.</figcaption>
     </figure>
   </section>
 
   <section class="story wrap" id="models" data-lens="genes clinic" data-nav="Model organisms">
-    <header class="head"><p class="label">Model organisms</p><h2 data-finding="models">Model organisms</h2><p class="dek" id="models-dek"></p></header>
+    <header class="head"><h2>Model organisms</h2><p class="dek"><span data-finding="models"></span> <span id="models-dek"></span></p></header>
     <figure class="fig">
       <div class="chart" id="models-chart"></div>
-      <figcaption>Human protein-coding genes with an ortholog in each model organism, as a share of all, split by how many prediction methods agree on the best-supported one; the Alliance combines nine or ten methods, and its Xenopus laevis orthologs come from Xenbase alone. Alliance data are released under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Source: Alliance of Genome Resources, combined orthology, stringent filter; Alliance of Genome Resources Consortium 2024.</figcaption>
+      <figcaption>Human protein-coding genes with an ortholog in each model organism, as a share of all, by the number of prediction methods that agree on the best-supported ortholog. The Alliance combines nine or ten methods, and its Xenopus laevis orthologs come only from Xenbase. Alliance data are released under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Sources: Alliance of Genome Resources, combined orthology, stringent filter, and Alliance of Genome Resources Consortium 2024.</figcaption>
     </figure>
     <figure class="fig narrow">
       <div class="chart" id="models-disease-chart"></div>
-      <figcaption>Share of all human protein-coding genes, and of genes with a definitive, strong or moderate ClinGen gene–disease curation, that have an ortholog in each organism, log scale. Source: Alliance of Genome Resources; ClinGen gene-disease validity.</figcaption>
+      <figcaption>Share of all human protein-coding genes, and of genes with a definitive, strong or moderate ClinGen gene-disease curation, that have an ortholog in each organism, log scale. Sources: Alliance of Genome Resources and ClinGen gene-disease validity.</figcaption>
     </figure>
   </section>
 
   <section class="story wrap" id="identity" data-lens="genes" data-nav="Ortholog identity">
-    <header class="head"><p class="label">Protein identity</p><h2 data-finding="identity">Protein identity</h2><p class="dek" id="identity-dek"></p></header>
+    <header class="head"><h2>Protein identity of orthologs</h2><p class="dek"><span data-finding="identity"></span> <span id="identity-dek"></span></p></header>
     <figure class="fig">
       <div class="chart" id="identity-chart"></div>
-      <figcaption>Each dot is an Ensembl species, placed by the median identity of its one-to-one orthologs, as a share of the length of the human protein, in rows by the deepest NCBI taxon it shares with human, with the number of species; ticks mark row medians. Source: Ensembl Compara homology dumps, default protein trees; Dyer et al. 2025; Vilella et al. 2009.</figcaption>
+      <figcaption>Ensembl species by the median identity of their one-to-one orthologs, as a share of the length of the human protein. Each dot is a species. Its row is the deepest NCBI taxon that it shares with human, with the number of species. Ticks mark row medians. Sources: Ensembl Compara homology dumps, default protein trees, Dyer et al. 2025 and Vilella et al. 2009.</figcaption>
     </figure>
     <div class="pair">
       <figure class="fig">
         <div class="chart" id="identity-types-chart"></div>
-        <figcaption>Human ortholog pairs in eight species by Ensembl’s homology type, with the number of pairs. Source: Ensembl Compara.</figcaption>
+        <figcaption>Human ortholog pairs in eight species by Ensembl's homology type, with the number of pairs. Source: Ensembl Compara.</figcaption>
       </figure>
       <figure class="fig">
         <div class="chart" id="identity-hist-chart"></div>
@@ -1507,93 +1477,93 @@
   </section>
 
   <section class="story wrap" id="eukaryotes" data-lens="sequence genes" data-nav="Genome size">
-    <header class="head"><p class="label">Genome size and gene number</p><h2 data-finding="eukaryotes">Genome size and gene number</h2><p class="dek" id="eukaryotes-dek"></p></header>
+    <header class="head"><h2>Genome size and gene number</h2><p class="dek"><span data-finding="eukaryotes"></span> <span id="eukaryotes-dek"></span></p></header>
     <figure class="fig">
       <div class="chart" id="eukaryotes-chart"></div>
-      <figcaption>Annotated eukaryote reference genomes at NCBI by assembly length and protein-coding gene count, both log scale, one per species, coloured by group; human is marked. Counts are as each annotation reports them. Source: NCBI Datasets genome reports; NCBI Taxonomy; O’Leary et al. 2024.</figcaption>
+      <figcaption>Annotated eukaryote reference genomes at NCBI by assembly length and protein-coding gene count, one per species, colored by group. Both axes are log scales, and human is marked. The counts come from each annotation. Sources: NCBI Datasets genome reports, NCBI Taxonomy and O'Leary et al. 2024.</figcaption>
     </figure>
     <figure class="fig narrow">
       <div class="chart" id="eukaryotes-groups-chart"></div>
-      <figcaption>Median protein-coding genes per genome by group, log scale, with the number of genomes. Source: NCBI Datasets.</figcaption>
+      <figcaption>Median number of protein-coding genes per genome by group, log scale, with the number of genomes. Source: NCBI Datasets.</figcaption>
     </figure>
   </section>
 
   <section class="story wrap" id="primates" data-lens="sequence" data-nav="Primate assemblies">
-    <header class="head"><p class="label">Primate assemblies</p><h2 data-finding="primates">Primate assemblies</h2><p class="dek" id="primates-dek"></p></header>
+    <header class="head"><h2>Primate assemblies</h2><p class="dek"><span data-finding="primates"></span> <span id="primates-dek"></span></p></header>
     <figure class="fig">
       <div class="chart" id="primates-chart"></div>
-      <figcaption>Contig N50 of each non-human primate genome assembly in GenBank by release date, log scale, coloured by assembly level. Source: NCBI Datasets genome reports.</figcaption>
+      <figcaption>Contig N50 of each non-human primate genome assembly in GenBank by release date, log scale, colored by assembly level. Source: NCBI Datasets genome reports.</figcaption>
     </figure>
     <figure class="fig">
       <div class="chart" id="primates-apes-chart"></div>
-      <figcaption>The most contiguous GenBank assembly of each ape species, by contig N50, log scale. Source: NCBI Datasets; Yoo et al. 2025.</figcaption>
+      <figcaption>The most contiguous GenBank assembly of each ape species, by contig N50, log scale. Sources: NCBI Datasets and Yoo et al. 2025.</figcaption>
     </figure>
   </section>
 
   <section class="story wrap" id="conservation" data-lens="sequence" data-nav="Conservation">
-    <header class="head"><p class="label">Conserved across 470 mammals</p><h2 data-finding="conservation">Conserved across 470 mammals</h2><p class="dek" id="conservation-dek"></p></header>
+    <header class="head"><h2>Conservation in 470 mammals</h2><p class="dek"><span data-finding="conservation"></span> <span id="conservation-dek"></span></p></header>
     <div class="pair">
       <figure class="fig">
         <div class="chart" id="conservation-classes-chart"></div>
-        <figcaption>Share of each kind of GRCh38 territory inside phastCons conserved elements of the 470-mammal alignment. Territory nests in order: coding sequence; other exonic bases of protein-coding genes, mostly UTRs; exons of other genes; the rest of gene spans; then everything outside genes, with gaps left out, from the latest GENCODE release. Source: UCSC hg38 phastConsElements470way; GENCODE; Siepel et al. 2005.</figcaption>
+        <figcaption>Share of each class of GRCh38 bases inside phastCons conserved elements of the 470-mammal alignment. Each base counts once, in the first class that it fits. The order is coding sequence, other exonic bases of protein-coding genes (mostly UTRs), exons of other genes, the rest of gene spans, and the bases outside genes, without gaps. Classes come from the latest GENCODE release. Sources: UCSC hg38 phastConsElements470way, GENCODE and Siepel et al. 2005.</figcaption>
       </figure>
       <figure class="fig">
         <div class="chart" id="conservation-lengths-chart"></div>
-        <figcaption>Conserved elements by length, ten bins per tenfold step, log scale. Source: UCSC hg38 phastConsElements470way.</figcaption>
+        <figcaption>Conserved elements by length, ten bins per factor of ten, log scale. Source: UCSC hg38 phastConsElements470way.</figcaption>
       </figure>
     </div>
     <figure class="fig">
       <div class="chart" id="conservation-chrom-chart"></div>
-      <figcaption>Share of each chromosome’s sequenced bases inside conserved elements. Source: UCSC hg38 phastConsElements470way and gap table.</figcaption>
+      <figcaption>Share of each chromosome's sequenced bases inside conserved elements. Source: UCSC hg38 phastConsElements470way and gap table.</figcaption>
     </figure>
   </section>
 
-  <section class="story wrap" id="zoonomia" data-lens="sequence variation" data-nav="Constraint">
-    <header class="head"><p class="label">Constraint across mammals</p><h2 data-finding="zoonomia">Constraint across mammals</h2><p class="dek" id="zoonomia-dek"></p></header>
+  <section class="story wrap" id="zoonomia" data-lens="sequence variation" data-nav="Mammalian constraint">
+    <header class="head"><h2>Mammalian constraint</h2><p class="dek"><span data-finding="zoonomia"></span> <span id="zoonomia-dek"></span></p></header>
     <figure class="fig">
       <div class="chart" id="zoonomia-chart"></div>
-      <figcaption>Three measures of how much of the human genome is conserved across mammals: Zoonomia’s constraint relative to neutrally evolving repeats and its significantly constrained single bases, both from 240 mammals, and the share inside phastCons elements of the 470-mammal alignment, computed here each week. Fixed values from Christmas et al. 2023 and Sullivan et al. 2023; the last bar from UCSC.</figcaption>
+      <figcaption>Share of the human genome that is conserved across mammals, by three measures. Two come from Zoonomia's 240 mammals, constraint relative to neutrally evolving repeats and significantly constrained single bases. The third is the share inside phastCons elements of the 470-mammal alignment, computed here each week. Fixed values from Christmas et al. 2023 and Sullivan et al. 2023, except the last bar, which is from UCSC.</figcaption>
     </figure>
     <figure class="fig narrow">
       <div class="chart" id="zoonomia-counts-chart"></div>
-      <figcaption>Element counts from the Zoonomia papers, log scale. Fixed values from Christmas et al. 2023, Keough et al. 2023 and Xue et al. 2023; Zoonomia Consortium 2020.</figcaption>
+      <figcaption>Element counts from the Zoonomia papers, log scale. Fixed values from Christmas et al. 2023, Keough et al. 2023, Xue et al. 2023 and Zoonomia Consortium 2020.</figcaption>
     </figure>
   </section>
 
   <section class="story wrap" id="mutation" data-lens="variation" data-nav="De novo mutations">
-    <header class="head"><p class="label">New mutations and parental age</p><h2 data-finding="mutation">New mutations and parental age</h2><p class="dek" id="mutation-dek"></p></header>
+    <header class="head"><h2>De novo mutations and parental age</h2><p class="dek"><span data-finding="mutation"></span> <span id="mutation-dek"></span></p></header>
     <div class="pair">
       <figure class="fig">
         <div class="chart" id="mutation-chart"></div>
-        <figcaption>De novo mutations a child receives per year of each parent’s age, with 95% confidence intervals, from 1,548 Icelandic trios sequenced to 35×. Fixed values from Jónsson et al. 2017.</figcaption>
+        <figcaption>De novo mutations a child receives per year of each parent's age, with 95% confidence intervals, from 1,548 Icelandic trios sequenced to 35×. Fixed values from Jónsson et al. 2017.</figcaption>
       </figure>
       <figure class="fig">
         <div class="chart" id="mutation-types-chart"></div>
-        <figcaption>Change per year of the mother’s age in her CpG&gt;TpG and C&gt;G de novo mutations, in percent, with 95% confidence intervals. Fixed values from Jónsson et al. 2017.</figcaption>
+        <figcaption>Change per year of the mother's age in her CpG&gt;TpG and C&gt;G de novo mutations, in percent, with 95% confidence intervals. Fixed values from Jónsson et al. 2017.</figcaption>
       </figure>
     </div>
   </section>
 
   <section class="story wrap" id="archaic" data-lens="variation" data-nav="Archaic genomes">
-    <header class="head"><p class="label">Archaic genomes</p><h2 data-finding="archaic">Archaic genomes</h2><p class="dek" id="archaic-dek"></p></header>
+    <header class="head"><h2>Archaic genomes</h2><p class="dek"><span data-finding="archaic"></span> <span id="archaic-dek"></span></p></header>
     <div class="pair">
       <figure class="fig">
         <div class="chart" id="archaic-chart"></div>
-        <figcaption>Archaic hominin genomes by sequence coverage, log scale, with the year published. Fixed values from Green et al. 2010, Meyer et al. 2012, Prüfer et al. 2014 and 2017 and Mafessoni et al. 2020; the 2010 draft’s coverage as Prüfer et al. 2014 give it.</figcaption>
+        <figcaption>Archaic hominin genomes by sequence coverage, log scale, with the year published. Fixed values from Green et al. 2010, Meyer et al. 2012, Prüfer et al. 2014 and 2017 and Mafessoni et al. 2020. The coverage of the 2010 draft is from Prüfer et al. 2014.</figcaption>
       </figure>
       <figure class="fig">
         <div class="chart" id="archaic-ancestry-chart"></div>
-        <figcaption>Archaic ancestry in present-day people: ranges of Neandertal DNA from Prüfer et al. 2017 and point estimates of Denisovan ancestry from Sankararaman et al. 2016, with groups named as the papers name them. Fixed values.</figcaption>
+        <figcaption>Archaic ancestry in present-day people, with the papers' names for the groups. Fixed values. The ranges of Neandertal DNA are from Prüfer et al. 2017 and the point estimates of Denisovan ancestry are from Sankararaman et al. 2016.</figcaption>
       </figure>
     </div>
   </section>
 
   <section class="story wrap" id="apes" data-lens="sequence" data-nav="Apes">
-    <header class="head"><p class="label">Human and the apes</p><h2 data-finding="apes">Human and the apes</h2><p class="dek" id="apes-dek"></p></header>
+    <header class="head"><h2>Human and ape genomes</h2><p class="dek"><span data-finding="apes"></span> <span id="apes-dek"></span></p></header>
     <div class="pair">
       <figure class="fig">
         <div class="chart" id="apes-fixed-chart"></div>
-        <figcaption>Ranges across the six complete ape genomes: the share of each genome that failed to align with human or did not align one-to-one, and the share in highly divergent, previously inaccessible regions. Fixed values from Yoo et al. 2025.</figcaption>
+        <figcaption>Ranges across the six complete ape genomes. One range is the share of each genome that failed to align with human or did not align one-to-one. The other is the share in highly divergent, previously inaccessible regions. Fixed values from Yoo et al. 2025.</figcaption>
       </figure>
       <figure class="fig">
         <div class="chart" id="apes-chart"></div>
@@ -1603,20 +1573,32 @@
   </section>
 
   <div class="chapter wrap" id="ch-reference" data-chapter="reference">
-    <p class="chapter-no">Part 19</p>
     <h2 class="chapter-title">History and reference</h2>
-    <p class="chapter-dek">How to read the identifiers on this page, and where every number comes from.</p>
   </div>
 
-  <section class="story wrap" id="decoder" data-nav="Decoder">
-    <header class="head"><p class="label">Identifier decoder</p><h2>What is NM_000546.6:c.215C&gt;G?</h2><p class="dek">Paste an HGVS name, an rsID, a ClinVar, Ensembl, RefSeq, UniProt or PDB accession, a star or HLA allele, a cytoband or GRCh38 coordinates.</p></header>
+  <section class="story wrap" id="decoder" data-nav="Identifier decoder">
+    <header class="head"><h2>Identifier decoder</h2><p class="dek">The decoder reads HGVS names, rsIDs, ClinVar, Ensembl, RefSeq, UniProt and PDB accessions, star and HLA alleles, cytobands and GRCh38 coordinates.</p></header>
     <label class="decoder-input"><span class="sr">Identifier</span><input id="decoder-input" type="text" placeholder="NM_000546.6:c.215C>G" autocomplete="off" spellcheck="false"></label>
     <div id="decoder-out" class="decoded" aria-live="polite"></div>
     <div class="chips" id="examples"></div>
   </section>
 
+  <section class="story wrap" id="readme" data-nav="Notes">
+    <header class="head"><h2>Notes on the counts</h2></header>
+    <ul class="prose">
+      <li>The counts come from files and APIs of NCBI, UCSC, GENCODE, EBI and its GWAS Catalog, ClinGen, HPO, Orphanet, IGSR, the Allen Ancient DNA Resource, IntOGen, the NCI Genomic Data Commons, CPIC, ClinPGx, the PGS Catalog, Pan-UKB, Ensembl, the Alliance of Genome Resources, FDA, ClinicalTrials.gov and STRchive. A program reads them every Sunday.</li>
+      <li>When a source fails, its section keeps the numbers and the date of its last successful read.</li>
+      <li>Biobank sizes, diagnostic yields, screening rates, mutation rates and other values from cited papers do not update. Their captions say "Fixed values".</li>
+      <li>Positions are on GRCh38.p14. They start at 1 and include both ends, as in genome browsers. The UCSC tables start at 0 and are converted.</li>
+      <li>GRCh38 is the reference that the databases annotate. T2T-CHM13v2.0 is the first gapless assembly. It comes from one cell line, with chromosome Y from a second person.</li>
+      <li>Counts cover chromosomes 1 to 22, X and Y, and the mitochondrial genome where the caption says so. Alternate loci, patches and unplaced scaffolds have separate counts.</li>
+      <li>Captions say "log scale" when an axis is logarithmic.</li>
+      <li>Each figure has a table and a CSV file with the numbers that it draws.</li>
+    </ul>
+  </section>
+
   <section class="story wrap" id="sources" data-nav="Sources">
-    <header class="head"><p class="label">Sources</p><h2>Where every number comes from</h2><p class="dek" id="data-use"></p></header>
+    <header class="head"><h2>Sources</h2><p class="dek" id="data-use"></p></header>
     <div class="srcgroups" id="source-list"></div>
   </section>
 </main>

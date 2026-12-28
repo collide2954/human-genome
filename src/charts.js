@@ -1,9 +1,8 @@
 import {
-  exact, compact, niceTicks, scaleLinear, scaleLog, logTicks, labelStep, waffle as waffleCells, stack, easeOut, spread, squarify, heat, spanTicks,
+  exact, compact, niceTicks, scaleLinear, scaleLog, logTicks, labelStep, waffle as waffleCells, stack, spread, squarify, heat, spanTicks,
 } from './lib.js';
 
 const NS = 'http://www.w3.org/2000/svg';
-const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export const el = (tag, attrs = {}, ...kids) => {
   const node = document.createElementNS(NS, tag);
@@ -54,7 +53,7 @@ const place = (node, pageX, pageY) => {
 export const tip = {
   show(lines, pageX, pageY, pinned = false) {
     const node = tipNode();
-    const close = pinned ? html('button', { type: 'button', class: 'tip-close', 'aria-label': 'Close' }, '×') : null;
+    const close = pinned ? html('button', { type: 'button', class: 'tip-close' }, 'Close') : null;
     close?.addEventListener('click', () => tip.hide());
     node.replaceChildren(...lines, ...(close ? [close] : []));
     node.hidden = false;
@@ -91,7 +90,7 @@ const installGlobal = () => {
   window.addEventListener('resize', moved, { passive: true });
 };
 
-const tipLink = (href, text) => html('a', { href, target: '_blank', rel: 'noopener' }, `${text ?? 'Open the source'} ↗`);
+const tipLink = (href, text) => html('a', { href, target: '_blank', rel: 'noopener' }, text ?? 'Open the source');
 
 export const tipLines = (value, label, ...extra) => [
   html('b', {}, value),
@@ -205,6 +204,7 @@ const hover = (root, lookup, { axis, steps } = {}) => {
     showAt(cursor, tip.pinned);
   });
   root.addEventListener('focus', () => {
+    if (!root.matches(':focus-visible')) return;
     cursor = Math.max(cursor, 0);
     if (!tip.pinned) showAt(cursor, false);
   });
@@ -225,27 +225,15 @@ export const forgetWidths = () => {
 
 const widthOf = (mount) => Math.round(Math.min(Math.max((widths?.has(mount) ? widths.get(mount) : mount.clientWidth) || 800, 280), 1120));
 
-const measureLines = (svg) => {
-  for (const path of svg.querySelectorAll('.line')) {
-    const len = Math.ceil(path.getTotalLength ? path.getTotalLength() : 2000);
-    path.style.setProperty('--len', `${len}`);
-  }
-};
-
 const mountSvg = (mount, svg, ...before) => {
   mount.replaceChildren(...before, svg);
-  measureLines(svg);
   return svg;
 };
 
-const legendOf = (items) => html('ul', { class: 'legend' }, items.map((s) => html('li', {}, html('i', { style: `background:${s.color}` }), s.label)));
+const noData = (mount, aria) => mountSvg(mount, el('svg', { viewBox: '0 0 280 32', class: 'empty', role: 'img', 'aria-label': `${aria}, no data` },
+  el('text', { class: 'lab', x: 0, y: 20 }, 'No data')));
 
-const noteAt = (cx, text, W) => {
-  const tw = text.length * 6.8;
-  if (cx + 6 + tw <= W) return { x: cx + 6, 'text-anchor': 'start' };
-  if (cx - 6 - tw >= 0) return { x: cx - 6, 'text-anchor': 'end' };
-  return { x: Math.max(0, W - tw), 'text-anchor': 'start' };
-};
+const legendOf = (items) => html('ul', { class: 'legend' }, items.map((s) => html('li', {}, html('i', { style: `background:${s.color}` }), s.label)));
 
 const barPath = (x, y, w, h) => {
   const r = Math.min(3, w / 2, h);
@@ -286,6 +274,11 @@ const wrapLabels = (base, rows, W) => {
   return { lay, labelOf };
 };
 
+const decades = (values) => {
+  const lo = Math.floor(Math.log10(Math.min(...values)));
+  return [10 ** lo, 10 ** Math.max(lo + 1, Math.ceil(Math.log10(Math.max(...values))))];
+};
+
 const axisTicks = (lo, hi) => {
   const span = Math.max(hi, -lo);
   const step = niceTicks(span, 4)[1] ?? 1;
@@ -296,10 +289,11 @@ const axisTicks = (lo, hi) => {
 
 export const columns = ({
   mount, rows, key, value, overlay, attr = 'year', label = (r) => key(r), highlight = () => false,
-  annotations = [], aria, describe, height = 250, yFormat = compact,
+  aria, describe, height = 250, yFormat = compact,
 }) => {
+  if (!rows.length) return noData(mount, aria);
   const W = widthOf(mount);
-  const T = annotations.length ? 22 + annotations.length * 18 : 12;
+  const T = 12;
   const L = 46;
   const B = 24;
   const H = height + T;
@@ -320,7 +314,6 @@ export const columns = ({
       d: barPath(xAt(i), y(value(r)), bw, Math.max(0, H - B - y(value(r)))),
       [`data-${attr}`]: key(r),
       'data-k': i,
-      style: `--i:${i}`,
     })),
     overlay ? rows.map((r, i) => el('path', {
       class: 'bar2',
@@ -328,16 +321,7 @@ export const columns = ({
     })) : null,
     rows.map((r, i) => (i % step === 0 ? el('text', {
       class: 'tick', x: xAt(i) + bw / 2, y: H - 6, 'text-anchor': 'middle',
-    }, label(r)) : null)),
-    annotations.map((a, n) => {
-      const i = rows.findIndex((r) => key(r) === a.key);
-      if (i < 0) return null;
-      const cx = xAt(i) + bw / 2;
-      const ty = 14 + n * 18;
-      return el('g', {},
-        el('path', { class: 'note-line', d: `M${cx},${ty + 4}V${y(value(rows[i])) - 5}` }),
-        el('text', { class: 'note', y: ty + 4, ...noteAt(cx, a.text, W) }, a.text));
-    }));
+    }, label(r)) : null)));
   hover(svg, (k) => describe(rows[Number(k)], rows[Number(k) - 1]), { axis: 'x' });
   return mountSvg(mount, svg);
 };
@@ -345,6 +329,7 @@ export const columns = ({
 export const dotplot = ({
   mount, rows, attr = 'row', scale = 'log', format = exact, tickFormat = compact, describe, rowH = 24, href, linkText, labelShare = 0.34, labelMax = 240, aria,
 }) => {
+  if (!rows.some((r) => r.value > 0)) return noData(mount, aria);
   const W = widthOf(mount);
   const R = 70;
   const T = 22;
@@ -352,10 +337,8 @@ export const dotplot = ({
   const { L } = lay;
   const H = T + rows.length * lay.rowH + 6;
   const values = rows.map((r) => r.value).filter((v) => v > 0);
-  const min = Math.min(...values);
   const max = Math.max(...values);
-  const lo = scale === 'log' ? 10 ** Math.floor(Math.log10(min)) : 0;
-  const hi = scale === 'log' ? 10 ** Math.ceil(Math.log10(max)) : niceTicks(max, 4).at(-1);
+  const [lo, hi] = scale === 'log' ? decades(values) : [0, niceTicks(max, 4).at(-1)];
   const x = scale === 'log' ? scaleLog([lo, hi], [L, W - R]) : scaleLinear([0, hi], [L, W - R]);
   const spaced = (list) => list.reduce((kept, t) => {
     if (!kept.length || x(t) - x(kept.at(-1)) >= 40) kept.push(t);
@@ -373,8 +356,8 @@ export const dotplot = ({
   },
   el('rect', { class: 'row-hit', x: 0, y: -lay.rowH / 2, width: W, height: lay.rowH }),
   el('text', { class: 'lab', x: 0, y: lay.labelY }, labelOf(r.label)),
-  el('line', { class: 'stem', x1: L, x2: at(r.value), y1: lay.markY, y2: lay.markY, style: `--i:${i}` }),
-  el('circle', { class: `dot${r.hi ? ' hi' : ''}`, cx: at(r.value), cy: lay.markY, r: 4.5, style: `--i:${i}` }),
+  el('line', { class: 'stem', x1: L, x2: at(r.value), y1: lay.markY, y2: lay.markY }),
+  el('circle', { class: `dot${r.hi ? ' hi' : ''}`, cx: at(r.value), cy: lay.markY, r: 4.5 }),
   el('text', { class: 'val', x: at(r.value) + 9, y: lay.markY + 4 }, format(r.value, r)))));
   const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': aria },
     ticks.map((t) => el('g', {},
@@ -386,23 +369,13 @@ export const dotplot = ({
     const out = describe(r);
     return href ? [...out, tipLink(href(r), linkText?.(r))] : out;
   });
-  mountSvg(mount, svg);
-  const groups = [...rowsG.children];
-  return {
-    order(keys) {
-      keys.forEach((key, rank) => {
-        const g = groups.find((n) => n.getAttribute(`data-${attr}`) === String(key));
-        g.setAttribute('transform', `translate(0 ${rowTop(rank)})`);
-        g.style.transform = `translate(0px, ${rowTop(rank)}px)`;
-        g.dataset.rank = rank;
-      });
-    },
-  };
+  return mountSvg(mount, svg);
 };
 
 export const hbars = ({
   mount, rows, segments, aria, describe, format = exact, tickFormat = compact, labelShare = 0.16, labelMax = 150, rowH = 22, showSign = false, max, valueText, R = 78,
 }) => {
+  if (!rows.length) return noData(mount, aria);
   const W = widthOf(mount);
   const T = 22;
   const { lay, labelOf } = wrapLabels(rowLayout(rows, Math.min(labelMax, Math.max(44, W * labelShare)), rowH), rows, W);
@@ -412,10 +385,11 @@ export const hbars = ({
   const ticks = axisTicks(Math.min(0, ...totals), max ?? Math.max(0, ...totals));
   const x = scaleLinear([ticks[0], ticks.at(-1)], [L, W - R]);
   const bh = Math.min(14, lay.rowH - 8);
+  const zero = showSign || lay.cls === 'rows' ? 'base' : 'grid';
   const text = (v) => (showSign && v > 0 ? `+${format(v)}` : v < 0 ? `−${format(-v)}` : format(v));
   const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': aria },
     ticks.map((t) => el('g', {},
-      el('line', { class: t === 0 ? 'base' : 'grid', x1: x(t), x2: x(t), y1: T - 6, y2: H }),
+      el('line', { class: t === 0 ? zero : 'grid', x1: x(t), x2: x(t), y1: T - 6, y2: H }),
       el('text', { class: 'tick', x: x(t), y: 10, 'text-anchor': 'middle' }, t < 0 ? `−${tickFormat(-t)}` : tickFormat(t)))),
     el('g', { class: lay.cls }, rows.map((r, i) => {
       const mid = T + i * lay.rowH + lay.rowH / 2;
@@ -428,7 +402,7 @@ export const hbars = ({
         const to = v > 0 ? acc + v : 0;
         if (v > 0) acc += v;
         return el('rect', {
-          class: `seg${v < 0 ? ' neg' : ''}`, x: x(from), y: y - bh / 2, width: Math.max(0.5, x(to) - x(from)), height: bh, style: `fill:${s.color};--i:${i}`,
+          class: `seg${v < 0 ? ' neg' : ''}`, x: x(from), y: y - bh / 2, width: Math.max(0.5, x(to) - x(from)), height: bh, style: `fill:${s.color}`,
         });
       });
       const total = totals[i];
@@ -506,7 +480,6 @@ export const ideogram = ({
           y: inset,
           width: Math.max(0.6, x(b.end) - x(b.start)),
           height: bh - inset * 2,
-          style: `--i:${i}`,
         });
       }),
       el('rect', { class: 'body', x: L, y: 0, width: x(c.length) - L, height: bh, rx: 3 }),
@@ -526,6 +499,7 @@ export const rampLegend = (lo, hi, format, color = 'var(--ink)', steps = 5) => h
 export const strips = ({
   mount, rows, lo, hi, aria, describe, legend,
 }) => {
+  if (!rows.length) return noData(mount, aria);
   const W = widthOf(mount);
   const L = 26;
   const R = 50;
@@ -542,7 +516,7 @@ export const strips = ({
         if (v === null) return null;
         const k = flat.push({ row: r, index: j, value: v }) - 1;
         return el('rect', {
-          class: 'cell', 'data-bin': `${r.key}:${j}`, 'data-k': k, 'data-rank': k, x: L + j * cw, y: 0, width: cw + 0.4, height: bh, style: `fill:var(--ink);fill-opacity:${heat(v, lo, hi)};--i:${i}`,
+          class: 'cell', 'data-bin': `${r.key}:${j}`, 'data-k': k, 'data-rank': k, x: L + j * cw, y: 0, width: cw + 0.4, height: bh, style: `fill:var(--ink);fill-opacity:${heat(v, lo, hi)}`,
         });
       }),
       el('text', { class: 'val', x: L + r.bins.length * cw + 6, y: bh / 2 + 4 }, r.right))));
@@ -571,7 +545,7 @@ export const matrix = ({
         const shade = v < center ? heat(center - v, 0, below) : heat(v - center, 0, above);
         return el('g', { 'data-cell': `${r}${c}`, 'data-k': i * cols.length + j, 'data-rank': i * cols.length + j },
           el('rect', {
-            class: 'cell', x: L + j * side, y: T + i * side, width: side - 2, height: side - 2, style: `fill:${color};fill-opacity:${shade};--i:${i * 4 + j}`,
+            class: 'cell', x: L + j * side, y: T + i * side, width: side - 2, height: side - 2, style: `fill:${color};fill-opacity:${shade}`,
           }),
           el('text', { class: 'cell-lab', x: L + j * side + (side - 2) / 2, y: T + i * side + (side - 2) / 2 + 4, 'text-anchor': 'middle' }, format(v)));
       }))));
@@ -582,6 +556,7 @@ export const matrix = ({
 export const heatmap = ({
   mount, labels, values, order, lo, hi, aria, describe, legend, color = 'var(--data)', labelMin = 10,
 }) => {
+  if (!order.length) return noData(mount, aria);
   const W = widthOf(mount);
   const n = order.length;
   const labelW = Math.ceil(Math.max(...labels.map((l) => String(l).length)) * 5.3) + 10;
@@ -597,7 +572,7 @@ export const heatmap = ({
     order.flatMap((r, i) => order.map((c, j) => {
       const k = flat.push([r, c]) - 1;
       return el('rect', {
-        class: 'cell', 'data-cell': `${r}:${c}`, 'data-k': k, 'data-rank': k, x: L + j * side, y: i * side, width: side + 0.25, height: side + 0.25, style: `fill:${color};fill-opacity:${heat(values[r][c], lo, hi)};--i:${i}`,
+        class: 'cell', 'data-cell': `${r}:${c}`, 'data-k': k, 'data-rank': k, x: L + j * side, y: i * side, width: side + 0.25, height: side + 0.25, style: `fill:${color};fill-opacity:${heat(values[r][c], lo, hi)}`,
       });
     })));
   hover(svg, (k) => describe(...flat[Number(k)]));
@@ -608,6 +583,7 @@ export const grid = ({
   mount, rows, cols, values, totals = null, aria, describe, color = 'var(--s2)', max = 1, colKeys = null, legend = null,
   format = (v) => (v >= 0.01 ? String(Math.round(v * 100)) : '<1'),
 }) => {
+  if (!rows.length) return noData(mount, aria);
   const W = widthOf(mount);
   const lines = rows.map((r) => splitLabel(String(r), Math.max(8, Math.floor((W * 0.42) / 6.8))));
   const L = Math.ceil(Math.max(...lines.flat().map((t) => t.length)) * 6.8) + 12;
@@ -653,7 +629,7 @@ export const grid = ({
         return el('g', { 'data-cell': `${i}:${j}`, 'data-k': k, 'data-rank': k },
           v === null
             ? el('rect', { class: 'cell empty', ...box })
-            : el('rect', { class: 'cell', ...box, style: `fill:${color};fill-opacity:${v > 0 ? shade : 0.03};--i:${i}` }),
+            : el('rect', { class: 'cell', ...box, style: `fill:${color};fill-opacity:${v > 0 ? shade : 0.03}` }),
           cw >= 24 && v > 0 ? el('text', {
             class: `grid-lab${shade > 0.55 ? ' on' : ''}`, x: L + j * cw + (cw - 1.5) / 2, y: T + i * rh + rh / 2 + 3.5, 'text-anchor': 'middle',
           }, format(v, i, j)) : null);
@@ -668,6 +644,7 @@ export const grid = ({
 export const dotRows = ({
   mount, rows, kinds, aria, describe, rowH = 16, labelShare = 0.32, labelMax = 260, tickFormat = compact, scale = 'log', ticks = null,
 }) => {
+  if (!rows.length) return noData(mount, aria);
   const W = widthOf(mount);
   const R = 14;
   const T = 22;
@@ -677,8 +654,7 @@ export const dotRows = ({
   const log = scale === 'log';
   const all = rows.flatMap((r) => r.points.map((p) => p.value)).filter((v) => (log ? v > 0 : Number.isFinite(v)));
   const marks = log ? null : ticks ?? niceTicks(Math.max(...all), 4);
-  const lo = log ? 10 ** Math.floor(Math.log10(Math.min(...all))) : marks[0];
-  const hi = log ? 10 ** Math.ceil(Math.log10(Math.max(...all))) : marks.at(-1);
+  const [lo, hi] = log ? decades(all) : [marks[0], marks.at(-1)];
   const x = log ? scaleLog([lo, hi], [L, W - R]) : scaleLinear([lo, hi], [L, W - R]);
   const at = (v) => x(Math.min(hi, Math.max(lo, v)));
   const colorOf = (kind) => kinds.find((k) => k.key === kind)?.color ?? 'var(--data)';
@@ -848,6 +824,7 @@ export const spectrum = ({
 export const ranges = ({
   mount, rows, kinds, aria, describe, valueText, rowH = 20, labelShare = 0.26, tickFormat = compact,
 }) => {
+  if (!rows.length) return noData(mount, aria);
   const W = widthOf(mount);
   const R = 52;
   const T = 22;
@@ -855,8 +832,7 @@ export const ranges = ({
   const { L } = lay;
   const H = T + rows.length * lay.rowH + 6;
   const all = rows.flatMap((r) => r.segments.flatMap((s) => [s.lo, s.hi])).filter((v) => v > 0);
-  const lo = 10 ** Math.floor(Math.log10(Math.min(...all)));
-  const hi = 10 ** Math.ceil(Math.log10(Math.max(...all)));
+  const [lo, hi] = decades(all);
   const x = scaleLog([lo, hi], [L, W - R]);
   const at = (v) => x(Math.min(hi, Math.max(lo, v)));
   const colorOf = (kind) => kinds.find((k) => k.key === kind)?.color ?? 'var(--data)';
@@ -878,7 +854,7 @@ export const ranges = ({
         }),
         el('text', { class: 'lab', x: 0, y: mid + lay.labelY }, r.label),
         r.segments.map((s) => el('rect', {
-          class: 'range', x: at(s.lo), y: y - 5, width: Math.max(3, at(s.hi) - at(s.lo)), height: 10, rx: 2, style: `fill:${colorOf(s.kind)};--i:${i}`,
+          class: 'range', x: at(s.lo), y: y - 5, width: Math.max(3, at(s.hi) - at(s.lo)), height: 10, rx: 2, style: `fill:${colorOf(s.kind)}`,
         })),
         el('text', { class: 'val', x: end + 6, y: y + 4 }, valueText(r)));
     })));
@@ -889,8 +865,9 @@ export const ranges = ({
 export const intervals = ({
   mount, rows, domain, ticks, kinds = [], aria, describe, format = (v) => `${v}%`, valueText, rowH = 24, labelShare = 0.34, labelMax = 280,
 }) => {
+  if (!rows.length) return noData(mount, aria);
   const W = widthOf(mount);
-  const R = 92;
+  const R = Math.max(64, ...rows.map((r) => valueText(r).length * 6.3 + 10));
   const T = 22;
   const lay = rowLayout(rows, Math.min(labelMax, Math.max(96, W * labelShare)), rowH);
   const { L } = lay;
@@ -942,6 +919,7 @@ const logAxis = (values, lo, hi) => {
 export const histo = ({
   mount, bins, series, aria, describe, tickLabel, tickEvery = 10, height = 220, yFormat = compact, centered = false, yLog = false,
 }) => {
+  if (!bins.length) return noData(mount, aria);
   const W = widthOf(mount);
   const L = 46;
   const R = 10;
@@ -963,7 +941,7 @@ export const histo = ({
     bins.map((b, i) => el('g', { 'data-bin': i, 'data-k': i, 'data-rank': i },
       el('rect', { class: 'row-hit', x: L + i * band, y: T, width: band, height: H - T - B }),
       series.map((s, k) => el('rect', {
-        class: 'bar', x: L + i * band + k * bw, y: y(s.values[i]), width: bw, height: Math.max(0, H - B - y(s.values[i])), style: `fill:${s.color};--i:${i}`,
+        class: 'bar', x: L + i * band + k * bw, y: y(s.values[i]), width: bw, height: Math.max(0, H - B - y(s.values[i])), style: `fill:${s.color}`,
       })))),
     bins.map((b, i) => (i % tickEvery === 0 && tickLabel(b, i) !== null ? el('text', {
       class: 'tick', x: L + i * band + (centered ? (bw * series.length) / 2 : 0), y: H - 6, 'text-anchor': 'middle',
@@ -973,15 +951,14 @@ export const histo = ({
 };
 
 const decadeTicks = (values) => {
-  const positive = values.filter((v) => v > 0);
-  const lo = Math.floor(Math.log10(Math.min(...positive)));
-  const hi = Math.ceil(Math.log10(Math.max(...positive)));
+  const [lo, hi] = decades(values.filter((v) => v > 0)).map((v) => Math.round(Math.log10(v)));
   return Array.from({ length: hi - lo + 1 }, (_, i) => 10 ** (lo + i));
 };
 
 export const scatter = ({
   mount, points, aria, describe, xFormat = compact, yFormat = compact, xLabel, yLabel, trend, height = 300, yLog = false, xLog = false, legend = null,
 }) => {
+  if (!points.length) return noData(mount, aria);
   const W = widthOf(mount);
   const L = 46;
   const R = 12;
@@ -1004,7 +981,7 @@ export const scatter = ({
     [...points.keys()].sort((a, b) => Number(Boolean(points[a].hi)) - Number(Boolean(points[b].hi))).map((i) => {
       const p = points[i];
       return el('circle', {
-        class: `dot pt${p.hi ? ' hi' : ''}`, cx: x(p.x), cy: y(p.y), r: p.hi ? 3.5 : 2.2, 'data-point': p.key, 'data-k': i, 'data-rank': i, style: `--i:${i % 60}${p.color ? `;--pt:${p.color}` : ''}`,
+        class: `dot pt${p.hi ? ' hi' : ''}`, cx: x(p.x), cy: y(p.y), r: p.hi ? 3.5 : 2.2, 'data-point': p.key, 'data-k': i, 'data-rank': i, style: p.color ? `--pt:${p.color}` : null,
       });
     }));
   hover(svg, (k) => describe(points[Number(k)]));
@@ -1016,6 +993,7 @@ const degrees = (v, pos, neg) => (v === 0 ? '0°' : `${Math.abs(v)}°${v > 0 ? p
 export const dotmap = ({
   mount, cells, size, aria, describe, color = 'var(--accent)', top = 84, bottom = -56,
 }) => {
+  if (!cells.length) return noData(mount, aria);
   const W = widthOf(mount);
   const L = 34;
   const B = 18;
@@ -1170,7 +1148,7 @@ export const codonTable = ({
       const on = shade > 0.62 ? ' on' : '';
       return el('g', { 'data-codon': codon, 'data-k': n, 'data-rank': n },
         el('rect', {
-          class: `cell codon${c.aa === '*' ? ' stop' : ''}`, x: x + 1, y: yy + 1, width: colW - 2, height: rowH - 2, style: `fill:${c.aa === '*' ? 'var(--accent)' : 'var(--s2)'};fill-opacity:${shade};--i:${n}`,
+          class: `cell codon${c.aa === '*' ? ' stop' : ''}`, x: x + 1, y: yy + 1, width: colW - 2, height: rowH - 2, style: `fill:${c.aa === '*' ? 'var(--accent)' : 'var(--s2)'};fill-opacity:${shade}`,
         }),
         el('text', { class: `codon-lab${on}`, x: x + 6, y: yy + rowH / 2 + 4 }, wide ? `${codon}  ${c.aa3}` : `${codon} ${c.aa}`),
         wide ? el('text', { class: `codon-val${on}`, x: x + colW - 6, y: yy + rowH / 2 + 4, 'text-anchor': 'end' }, c.aa === '*' ? 'stop' : c.perK.toFixed(1)) : null);
@@ -1182,6 +1160,7 @@ export const codonTable = ({
 export const stackedArea = ({
   mount, years, series, aria, format = exact, max = null, xFormat = (v) => v, xTick = (v) => v, xTicks = null, yFormat = compact, head = null,
 }) => {
+  if (!years.length) return noData(mount, aria);
   const W = widthOf(mount);
   const L = 46;
   const R = 12;
@@ -1206,7 +1185,7 @@ export const stackedArea = ({
       el('line', { class: t === 0 ? 'base' : 'grid', x1: L, x2: W - R, y1: y(t), y2: y(t) }),
       el('text', { class: 'tick', x: L - 8, y: y(t) + 4, 'text-anchor': 'end' }, yFormat(t)))),
     layers.map((layer, i) => el('path', {
-      class: 'area', 'data-key': layer.key, d: area(layer.points), style: `fill:${series[i].color};--i:${i * 8}`,
+      class: 'area', 'data-key': layer.key, d: area(layer.points), style: `fill:${series[i].color}`,
     })),
     (xTicks ?? years.filter((yr) => yr % step === 0)).map((yr) => el('text', {
       class: 'tick', x: x(yr), y: H - 6, 'text-anchor': 'middle',
@@ -1230,6 +1209,7 @@ export const stackedArea = ({
 
 export const waffle = ({ mount, parts, aria, format = exact }) => {
   const total = parts.reduce((n, p) => n + p.value, 0);
+  if (!total) return noData(mount, aria);
   const cells = waffleCells(parts.map((p, i) => ({ key: i, value: p.value })));
   const side = Math.min(widthOf(mount), 300) / 10;
   const gap = 2;
@@ -1241,7 +1221,7 @@ export const waffle = ({ mount, parts, aria, format = exact }) => {
       width: side - gap,
       height: side - gap,
       'data-k': k,
-      style: `fill:${parts[k].color};--i:${n}`,
+      style: `fill:${parts[k].color}`,
     })));
   hover(svg, (k) => {
     const p = parts[Number(k)];
@@ -1252,12 +1232,13 @@ export const waffle = ({ mount, parts, aria, format = exact }) => {
 };
 
 export const treemap = ({ mount, items, height, aria, describe }) => {
+  if (!items.length) return noData(mount, aria);
   const W = widthOf(mount);
   const H = height ?? Math.round(Math.min(460, Math.max(260, W * 0.5)));
   const rects = squarify(items, W, H);
   const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': aria },
-    rects.map((r, i) => el('g', { 'data-key': r.key, 'data-k': items.findIndex((it) => it.key === r.key) },
-      el('rect', { class: 'cell', x: r.x, y: r.y, width: Math.max(0, r.w - 1), height: Math.max(0, r.h - 1), style: `fill:${r.color ?? 'var(--data-2)'};--i:${i * 3}` }),
+    rects.map((r) => el('g', { 'data-key': r.key, 'data-k': items.findIndex((it) => it.key === r.key) },
+      el('rect', { class: 'cell', x: r.x, y: r.y, width: Math.max(0, r.w - 1), height: Math.max(0, r.h - 1), style: `fill:${r.color ?? 'var(--data-2)'}` }),
       r.w > 46 && r.h > 22 ? el('text', { class: 'tile-lab', x: r.x + 7, y: r.y + 17 }, r.label) : null,
       r.w > 74 && r.h > 40 ? el('text', { class: 'tile-sub', x: r.x + 7, y: r.y + 33 }, r.sub) : null)));
   hover(svg, (k) => describe(items[Number(k)]));
@@ -1265,12 +1246,13 @@ export const treemap = ({ mount, items, height, aria, describe }) => {
 };
 
 export const lines = ({
-  mount, series, aria, describe, annotations = [], scale = 'log', yFormat = compact, height = 300, labelW = 92, logStep = 3,
+  mount, series, aria, describe, scale = 'log', yFormat = compact, height = 300, labelW = 92, logStep = 3,
 }) => {
+  if (!series.some((s) => s.rows.length)) return noData(mount, aria);
   const W = widthOf(mount);
   const L = 46;
   const R = labelW;
-  const T = 16 + annotations.length * 18;
+  const T = 16;
   const B = 24;
   const H = height;
   const xs = [...new Set(series.flatMap((s) => s.rows.map((r) => r.x)))].sort((a, b) => a - b);
@@ -1281,8 +1263,7 @@ export const lines = ({
   const up = niceTicks(Math.max(...ys), 4);
   const unit = up[1] ?? 1;
   const down = neg < 0 ? Array.from({ length: Math.ceil(-neg / unit) }, (_, i) => -(i + 1) * unit).reverse() : [];
-  const lo = log ? 10 ** Math.floor(Math.log10(Math.min(...ys))) : (down[0] ?? 0);
-  const hi = log ? 10 ** Math.ceil(Math.log10(Math.max(...ys))) : up.at(-1);
+  const [lo, hi] = log ? decades(ys) : [down[0] ?? 0, up.at(-1)];
   const x = scaleLinear([xs[0], xs.at(-1)], [L, W - R]);
   const y = log ? scaleLog([lo, hi], [H - B, T]) : scaleLinear([lo, hi], [H - B, T]);
   const ticks = log ? logTicks(lo, hi).filter((t) => Math.round(Math.log10(t)) % logStep === 0) : [...down, ...up];
@@ -1305,15 +1286,6 @@ export const lines = ({
         moved ? el('path', { class: 'leader', d: `M${x(last.x) + 2},${y(last.y)}L${x(last.x) + 7},${ly}` }) : null,
         el('text', { class: 'lab', x: x(last.x) + (moved ? 10 : 8), y: ly + 4 }, s.label));
     }),
-    annotations.map((a, n) => {
-      const s = series[a.series ?? 0];
-      const r = s.rows.find((p) => p.x === a.x);
-      if (!r) return null;
-      const ty = 14 + n * 18;
-      return el('g', {},
-        el('path', { class: 'note-line', d: `M${x(r.x)},${ty + 4}V${y(r.y) - 6}` }),
-        el('text', { class: 'note', y: ty + 4, ...noteAt(x(r.x), a.text, W) }, a.text));
-    }),
     cross,
     el('rect', { class: 'hit', 'data-k': 0, x: L, y: T, width: W - L - R, height: H - T - B }));
   hover(svg, (k, event) => {
@@ -1331,6 +1303,7 @@ export const lines = ({
 export const dumbbell = ({
   mount, rows, years, describe, aria, format = compact, tickFormat = compact, valueText = (r) => format(r.b),
 }) => {
+  if (!rows.length) return noData(mount, aria);
   const W = widthOf(mount);
   const R = 60;
   const T = 22;
@@ -1338,8 +1311,7 @@ export const dumbbell = ({
   const { L, rowH } = lay;
   const H = T + rows.length * rowH + 6;
   const values = rows.flatMap((r) => [r.a, r.b]).filter((v) => v > 0);
-  const lo = 10 ** Math.floor(Math.log10(Math.min(...values)));
-  const hi = 10 ** Math.ceil(Math.log10(Math.max(...values)));
+  const [lo, hi] = decades(values);
   const x = scaleLog([lo, hi], [L, W - R]);
   const ticks = logTicks(lo, hi);
   const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': aria },
@@ -1352,9 +1324,9 @@ export const dumbbell = ({
       return el('g', { 'data-row': r.key, 'data-k': i },
         el('rect', { class: 'row-hit', x: 0, y: mid - rowH / 2, width: W, height: rowH }),
         el('text', { class: 'lab', x: 0, y: mid + lay.labelY }, r.label),
-        el('line', { class: 'stem', x1: x(r.a), x2: x(r.b), y1: y, y2: y, style: `--i:${i}` }),
-        el('circle', { class: 'dot then', cx: x(r.a), cy: y, r: 4, style: `--i:${i}` }),
-        el('circle', { class: 'dot hi', cx: x(r.b), cy: y, r: 4.5, style: `--i:${i}` }),
+        el('line', { class: 'stem', x1: x(r.a), x2: x(r.b), y1: y, y2: y }),
+        el('circle', { class: 'dot then', cx: x(r.a), cy: y, r: 4 }),
+        el('circle', { class: 'dot hi', cx: x(r.b), cy: y, r: 4.5 }),
         el('text', { class: 'val', x: Math.max(x(r.a), x(r.b)) + 9, y: y + 4 }, valueText(r)));
     })));
   hover(svg, (k) => describe(rows[Number(k)]));
@@ -1365,39 +1337,3 @@ export const dumbbell = ({
   return svg;
 };
 
-export const observeFigures = () => {
-  const figs = [...document.querySelectorAll('.fig')];
-  if (reduced() || !('IntersectionObserver' in window)) {
-    figs.forEach((f) => f.classList.add('in'));
-    return;
-  }
-  const io = new IntersectionObserver((entries) => {
-    for (const entry of entries) {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('in');
-        io.unobserve(entry.target);
-      }
-    }
-  }, { threshold: 0.15 });
-  figs.forEach((f) => io.observe(f));
-};
-
-export const countUp = (node, value, format = exact) => {
-  if (reduced() || !('IntersectionObserver' in window)) {
-    node.textContent = format(value);
-    return;
-  }
-  node.textContent = format(0);
-  const io = new IntersectionObserver((entries) => {
-    if (!entries.some((e) => e.isIntersecting)) return;
-    io.disconnect();
-    const t0 = performance.now();
-    const tick = (now) => {
-      const t = Math.min(1, (now - t0) / 1500);
-      node.textContent = format(Math.round(value * easeOut(t)));
-      if (t < 1) requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-  });
-  io.observe(node);
-};

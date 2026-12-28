@@ -350,6 +350,7 @@ export const readBigBed = (buf) => {
         let at = 0;
         while (at < block.length) {
           const end = block.indexOf(0, at + 12);
+          if (end < 0) throw new Error('A bigBed record is cut off');
           yield [names.get(block.readUInt32LE(at)), block.readUInt32LE(at + 4), block.readUInt32LE(at + 8), block.toString('latin1', at + 12, end)];
           at = end + 1;
         }

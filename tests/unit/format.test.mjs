@@ -1,18 +1,18 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  exact, cell, compact, pct, usd, decimal, wordy, ordinal, bases, sci, mlog, coords, density, signed, toCsv, perLitre,
+  exact, cell, compact, pct, usd, decimal, wordy, ordinal, bases, sci, mlog, coords, density, signed, toCsv, perLiter,
 } from '../../src/lib.js';
 
-test('perLitre writes a mass concentration in the unit that keeps it between 1 and 1,000', () => {
-  assert.equal(perLitre(4e13), '40 g/L');
-  assert.equal(perLitre(2.5e10), '25 mg/L');
-  assert.equal(perLitre(1.5e6), '1.5 µg/L');
-  assert.equal(perLitre(123456), '123 ng/L');
-  assert.equal(perLitre(5), '5 pg/L');
-  assert.equal(perLitre(1), '1 pg/L');
-  assert.equal(perLitre(1e12), '1 g/L');
-  assert.equal(perLitre(0.4), '0.4 pg/L');
+test('perLiter writes a mass concentration in the unit that keeps it between 1 and 1,000', () => {
+  assert.equal(perLiter(4e13), '40 g/L');
+  assert.equal(perLiter(2.5e10), '25 mg/L');
+  assert.equal(perLiter(1.5e6), '1.5 µg/L');
+  assert.equal(perLiter(123456), '123 ng/L');
+  assert.equal(perLiter(5), '5 pg/L');
+  assert.equal(perLiter(1), '1 pg/L');
+  assert.equal(perLiter(1e12), '1 g/L');
+  assert.equal(perLiter(0.4), '0.4 pg/L');
 });
 
 test('toCsv quotes fields that hold commas, quotes or line breaks', () => {
@@ -83,6 +83,8 @@ test('wordy spells out large numbers', () => {
   assert.equal(wordy(3_117_275_501), '3.12 billion');
   assert.equal(wordy(41_106_423), '41.1 million');
   assert.equal(wordy(9_999), '9,999');
+  assert.equal(wordy(999_600_000), '1 billion');
+  assert.equal(wordy(999_400_000), '999 million');
 });
 
 test('ordinal adds the English suffix', () => {

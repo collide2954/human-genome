@@ -56,7 +56,7 @@ import {
 import {
   uniprotSummary, hpaSummary, gtexSummary, pharosSummary, tissueSites, pfamNames, alignSites,
 } from './proteins.mjs';
-import { runSections } from './sections.mjs';
+import { pickSections, runSections } from './sections.mjs';
 import { readTwoBit } from './twobit.mjs';
 import { parseManeGtf, sequenceSection } from './sequence.mjs';
 
@@ -581,7 +581,7 @@ const SECTIONS = {
 };
 
 const now = new Date();
-const only = process.argv.slice(2).filter((a) => SECTIONS[a]);
+const only = pickSections(SECTIONS, process.argv.slice(2));
 const previous = existsSync(OUT) ? (await import(`${OUT.href}?t=${now.getTime()}`)).default : {};
 const snapshot = await runSections(SECTIONS, { now, previous, only });
 await writeFile(OUT, toModule(snapshot));

@@ -55,11 +55,12 @@ export const decimal = (v, places = 1) => {
 const WORD_UNITS = [[1e12, 'trillion'], [1e9, 'billion'], [1e6, 'million']];
 
 export const wordy = (n) => {
-  const unit = WORD_UNITS.find(([size]) => n >= size);
-  if (!unit) return exact(n);
-  const v = n / unit[0];
+  const i = WORD_UNITS.findIndex(([size]) => n >= size);
+  if (i < 0) return exact(n);
+  const v = n / WORD_UNITS[i][0];
   const digits = v >= 100 ? 0 : v >= 10 ? 1 : 2;
-  return `${Number(v.toFixed(digits))} ${unit[1]}`;
+  const shown = Number(v.toFixed(digits));
+  return shown === 1000 && i > 0 ? `1 ${WORD_UNITS[i - 1][1]}` : `${shown} ${WORD_UNITS[i][1]}`;
 };
 
 export const ordinal = (n) => {
@@ -86,7 +87,7 @@ export const bases = (v) => {
 
 const MASS_UNITS = [[1e12, 'g/L'], [1e9, 'mg/L'], [1e6, 'µg/L'], [1e3, 'ng/L'], [1, 'pg/L']];
 
-export const perLitre = (pg) => {
+export const perLiter = (pg) => {
   const [size, unit] = MASS_UNITS.find(([s]) => pg >= s * 0.9995) ?? MASS_UNITS.at(-1);
   return `${Number((pg / size).toPrecision(3))} ${unit}`;
 };
@@ -180,12 +181,19 @@ export const longDate = (text) => {
   return d ? `${Number(d)} ${month} ${y}` : `${month} ${y}`;
 };
 
+const longDay = (time) => longDate(time.slice(0, 10));
+
+export const dataDates = ({ generated, asOf = {} }) => {
+  const [first, last] = [Object.values(asOf).sort()[0] ?? generated, generated].map(longDay);
+  return first === last ? `Data as of ${last}` : `Data from ${first} to ${last}`;
+};
+
 export const LENSES = [
-  { id: 'all', label: 'Everything', hint: 'Every section, from sequence to clinic' },
-  { id: 'sequence', label: 'Sequence', hint: 'Assembly, repeats, composition and evolution' },
-  { id: 'genes', label: 'Genes', hint: 'Genes, transcripts, proteins, expression and regulation' },
-  { id: 'variation', label: 'Variation', hint: 'Variants, constraint, populations and ancient DNA' },
-  { id: 'clinic', label: 'Clinic', hint: 'ClinVar, Mendelian disease, pharmacogenomics, HLA and GWAS' },
+  { id: 'all', label: 'All sections' },
+  { id: 'sequence', label: 'Sequence' },
+  { id: 'genes', label: 'Genes' },
+  { id: 'variation', label: 'Variation' },
+  { id: 'clinic', label: 'Clinic' },
 ];
 
 const LENS_IDS = new Set(LENSES.map((l) => l.id));
@@ -265,8 +273,6 @@ export const zoomDomain = ([a, b], center, factor, [lo, hi], minSpan = 1) => {
 };
 
 export const panDomain = ([a, b], delta, limits) => clampSpan([a + delta, b + delta], limits);
-
-export const easeOut = (t) => 1 - (1 - t) ** 3;
 
 export const spread = (positions, gap, lo, hi) => {
   const order = positions.map((p, i) => ({ p, i })).sort((a, b) => a.p - b.p);
@@ -513,6 +519,8 @@ export const hgvsChange = (system, change) => {
     if (/dup/.test(body)) return { kind: 'duplication' };
     if (/ins/.test(body)) return { kind: 'insertion' };
     if (/ext/.test(body)) return { kind: 'extension' };
+    if (/\?$/.test(body)) return { kind: 'effect not known' };
+    if (/^0/.test(body)) return { kind: 'no protein' };
     return { kind: 'missense' };
   }
   const kinds = [[/delins/, 'deletion-insertion'], [/del/, 'deletion'], [/dup/, 'duplication'], [/ins/, 'insertion'], [/inv/, 'inversion'], [/\[/, 'repeated sequence'], [/>/, 'substitution'], [/=/, 'no change']];
@@ -522,7 +530,7 @@ export const hgvsChange = (system, change) => {
 
 const describeReference = (ref) => {
   const mol = refseqMolecule(ref);
-  if (mol?.assembly) return `${ref}, ${mol.molecule.toLowerCase()}, ${mol.assembly}`;
+  if (mol?.assembly) return `${ref}, ${mol.molecule[0].toLowerCase()}${mol.molecule.slice(1)}, ${mol.assembly}`;
   const prefix = REFSEQ_PREFIXES[ref.slice(0, 2)];
   if (prefix && ref[2] === '_') return `${ref}, ${prefix[0]}`;
   if (/^ENS/.test(ref)) return `${ref}, Ensembl ${ENSEMBL_FEATURES[ref[3]]}`;
@@ -599,7 +607,7 @@ const RULES = [
       note: 'Gene, allele group, protein, synonymous change, noncoding change, expression',
       parts: [
         ['Gene', gene], ['Allele group', m[2]], m[3] ? ['Protein', m[3]] : null, m[4] ? ['Synonymous', m[4]] : null,
-        m[5] ? ['Noncoding', m[5]] : null, suffix ? ['Expression', `${suffix}: ${HLA_EXPRESSION[suffix]}`] : null,
+        m[5] ? ['Noncoding', m[5]] : null, suffix ? ['Expression', `${suffix} (${HLA_EXPRESSION[suffix]})`] : null,
       ].filter(Boolean),
     };
   }),
@@ -629,7 +637,7 @@ const RULES = [
     return {
       type, id, db: 'NCBI RefSeq', url: `https://www.ncbi.nlm.nih.gov/${db}/${id}`, note: 'Prefix, number, version',
       parts: [
-        ['Prefix', `${prefix}_: ${meaning}`], m[3] ? ['Version', m[3]] : null,
+        ['Prefix', `${prefix}_ (${meaning})`], m[3] ? ['Version', m[3]] : null,
         mol ? ['Molecule', mol.molecule] : null, mol?.assembly ? ['Assembly', mol.assembly] : null,
       ].filter(Boolean),
     };
@@ -649,7 +657,7 @@ const RULES = [
     const kind = m[1].toLowerCase();
     const id = `${kind}${m[2]}`;
     return kind === 'rs'
-      ? { type: 'dbSNP RefSNP', id, db: 'dbSNP', url: `https://www.ncbi.nlm.nih.gov/snp/${id}`, note: 'One ID per variant position, merging every submission', parts: [] }
+      ? { type: 'dbSNP RefSNP', id, db: 'dbSNP', url: `https://www.ncbi.nlm.nih.gov/snp/${id}`, note: 'One ID per variant position, for all submissions', parts: [] }
       : { type: 'dbSNP submitted SNP', id, db: 'dbSNP', url: `https://www.ncbi.nlm.nih.gov/snp/?term=${id}`, note: 'One ID per submission', parts: [] };
   }),
   rule(/^(VCV|RCV|SCV)(\d{9})(?:\.(\d+))?$/i, (m) => {
@@ -658,7 +666,7 @@ const RULES = [
     const types = {
       VCV: ['ClinVar variation', 'Every submission about one variant', `https://www.ncbi.nlm.nih.gov/clinvar/variation/${Number(m[2])}/`],
       RCV: ['ClinVar record', 'One variant and one condition', `https://www.ncbi.nlm.nih.gov/clinvar/${kind}${m[2]}/`],
-      SCV: ['ClinVar submission', 'One submitter’s classification', `https://www.ncbi.nlm.nih.gov/clinvar/?term=${kind}${m[2]}`],
+      SCV: ['ClinVar submission', "One submitter's classification", `https://www.ncbi.nlm.nih.gov/clinvar/?term=${kind}${m[2]}`],
     };
     const [type, note, url] = types[kind];
     return { type, id, db: 'ClinVar', url, note, parts: m[3] ? [['Version', m[3]]] : [] };
@@ -685,7 +693,7 @@ const RULES = [
   })),
   rule(/^HGNC:(\d+)$/i, (m) => ({
     type: 'HGNC gene', id: `HGNC:${m[1]}`, db: 'HUGO Gene Nomenclature Committee', url: `https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/HGNC:${m[1]}`,
-    note: 'Stable ID behind an approved gene symbol', parts: [],
+    note: 'Stable ID of an approved gene symbol', parts: [],
   })),
   rule(/^(?:GeneID|NCBIGene|EntrezGene|Entrez|Gene ?ID)[: ]?(\d+)$/i, (m) => ({
     type: 'NCBI Gene', id: `GeneID:${m[1]}`, db: 'NCBI Gene', url: `https://www.ncbi.nlm.nih.gov/gene/${m[1]}`, note: 'Integer ID for a gene record', parts: [],
@@ -695,7 +703,7 @@ const RULES = [
     if (!range) return null;
     return {
       type: 'OMIM entry', id: `MIM:${m[2]}`, db: 'Online Mendelian Inheritance in Man', url: `https://www.omim.org/entry/${m[2]}`,
-      note: 'Six digits; the first gives the inheritance class', parts: [m[1] ? ['Prefix', `${m[1]}: ${MIM_PREFIXES[m[1]]}`] : null, ['Number', range]].filter(Boolean),
+      note: 'Six digits, and the first gives the inheritance class', parts: [m[1] ? ['Prefix', `${m[1]} (${MIM_PREFIXES[m[1]]})`] : null, ['Number', range]].filter(Boolean),
     };
   }),
   rule(/^(GO|HP|MONDO|EFO)[:_](\d{7})$/i, (m) => {
@@ -708,7 +716,7 @@ const RULES = [
     type: 'Orphanet disease', id: `ORPHA:${m[1]}`, db: 'Orphanet', url: `https://www.orpha.net/en/disease/detail/${m[1]}`, note: 'Rare disease number', parts: [],
   })),
   rule(/^GCST(\d{6,9})$/i, (m) => ({
-    type: 'GWAS Catalog study', id: `GCST${m[1]}`, db: 'NHGRI-EBI GWAS Catalog', url: `https://www.ebi.ac.uk/gwas/studies/GCST${m[1]}`, note: 'One study accession per trait analysed', parts: [],
+    type: 'GWAS Catalog study', id: `GCST${m[1]}`, db: 'NHGRI-EBI GWAS Catalog', url: `https://www.ebi.ac.uk/gwas/studies/GCST${m[1]}`, note: 'One study accession per analyzed trait', parts: [],
   })),
   rule(/^PMID:? ?(\d{1,9})$/i, (m) => ({
     type: 'PubMed record', id: `PMID:${m[1]}`, db: 'PubMed', url: `https://pubmed.ncbi.nlm.nih.gov/${m[1]}/`, note: 'PubMed identifier', parts: [],
@@ -726,7 +734,7 @@ const RULES = [
   })),
   rule(/^CCDS(\d+)(?:\.(\d+))?$/i, (m) => ({
     type: 'Consensus CDS', id: `CCDS${m[1]}${m[2] ? `.${m[2]}` : ''}`, db: 'CCDS project', url: `https://www.ncbi.nlm.nih.gov/CCDS/CcdsBrowse.cgi?REQUEST=CCDS&DATA=CCDS${m[1]}`,
-    note: 'A coding sequence agreed by NCBI, Ensembl, UCSC and HGNC', parts: m[2] ? [['Version', m[2]]] : [],
+    note: 'A coding sequence that NCBI, Ensembl, UCSC and HGNC agree on', parts: m[2] ? [['Version', m[2]]] : [],
   })),
   rule(/^DB(\d{5})$/i, (m) => ({
     type: 'DrugBank drug', id: `DB${m[1]}`, db: 'DrugBank', url: `https://go.drugbank.com/drugs/DB${m[1]}`, note: 'DB and five digits', parts: [],

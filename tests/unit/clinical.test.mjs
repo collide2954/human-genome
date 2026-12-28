@@ -87,7 +87,7 @@ test('starsOf turns review status into ClinVar stars', () => {
   assert.equal(starsOf(undefined), null);
 });
 
-test('CHANNELS lists the 96 pyrimidine-centred trinucleotide substitutions and channelOf folds purines', () => {
+test('CHANNELS lists the 96 pyrimidine-centered trinucleotide substitutions and channelOf folds purines', () => {
   assert.equal(CHANNELS.length, 96);
   assert.equal(CHANNELS[0], 'A[C>A]A');
   assert.equal(CHANNELS[34], 'A[C>T]G');

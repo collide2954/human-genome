@@ -130,10 +130,10 @@ export const geneDiseases = (text) => {
 };
 
 const blocks = (xml) => xml.split('<Disorder id="').slice(1);
-const NAMED = (tag) => new RegExp(`<${tag} id="\\d+">\\s*<Name lang="en">([^<]*)</Name>`, 'g');
+const NAMED = (tag) => new RegExp(`<(?:${tag} id="\\d+"|\\w+ id="[:\\d]+" class="${tag}")>\\s*<Name lang="en">([^<]*)</Name>`, 'g');
 const namesIn = (block, tag) => [...block.matchAll(NAMED(tag))].map((m) => decode(m[1]));
 const nameIn = (block, tag) => namesIn(block, tag)[0] ?? null;
-const dateOf = (xml) => /<JDBOR date="(\d{4}-\d{2}-\d{2})/.exec(xml)?.[1] ?? null;
+const dateOf = (xml) => /<N?JDBOR date="(\d{4}-\d{2}-\d{2})/.exec(xml)?.[1] ?? null;
 const isDisorder = (block) => nameIn(block, 'DisorderGroup') === 'Disorder';
 
 export const orphaGenes = (xml) => {
@@ -143,8 +143,8 @@ export const orphaGenes = (xml) => {
   let disorders = 0;
   for (const block of blocks(xml)) {
     const symbols = new Set();
-    for (const a of block.split('<DisorderGeneAssociation>').slice(1)) {
-      const symbol = /<Symbol>([^<]+)<\/Symbol>/.exec(a)?.[1];
+    for (const a of block.split(/<DisorderGeneAssociation(?: [^>]*)?>/).slice(1)) {
+      const symbol = /<(?:Symbol|Smb)>([^<]+)</.exec(a)?.[1];
       if (symbol) {
         symbols.add(symbol);
         genes.add(symbol);
@@ -161,6 +161,8 @@ export const orphaGenes = (xml) => {
   };
 };
 
+const CASE_TYPES = ['Cases/families', 'Case(s)', 'Family(ies)'];
+
 export const orphaPrevalence = (xml) => {
   const classes = {};
   let disorders = 0;
@@ -168,11 +170,14 @@ export const orphaPrevalence = (xml) => {
     if (!isDisorder(block)) continue;
     disorders += 1;
     const list = block.split('<Prevalence id="').slice(1).map((p) => ({
-      type: nameIn(p, 'PrevalenceType'), cls: nameIn(p, 'PrevalenceClass'), world: nameIn(p, 'PrevalenceGeographic') === 'Worldwide', valid: nameIn(p, 'PrevalenceValidationStatus') === 'Validated',
+      type: nameIn(p, 'PrevalenceType'),
+      cls: nameIn(p, 'PrevalenceClass'),
+      world: (nameIn(p, 'PrevalenceGeographic') ?? nameIn(p, 'PrevalenceContinent')) === 'Worldwide',
+      valid: nameIn(p, 'PrevalenceValidationStatus') === 'Validated' || p.includes('<ExpertValidation>true</ExpertValidation>'),
     }));
     const point = list.filter((p) => p.type === 'Point prevalence' && p.cls).sort((a, b) => b.world - a.world || b.valid - a.valid);
     if (point.length) bump(classes, point[0].cls);
-    else if (list.length && list.every((p) => p.type === 'Cases/families')) bump(classes, 'Case reports only');
+    else if (list.length && list.every((p) => CASE_TYPES.includes(p.type))) bump(classes, 'Case reports only');
     else bump(classes, 'No point prevalence');
   }
   return { date: dateOf(xml), disorders, classes };

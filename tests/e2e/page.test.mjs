@@ -13,11 +13,11 @@ let server;
 let browser;
 let base;
 
-const open = async ({ width = 1280, height = 900, search = '', motion = 'reduce' } = {}) => {
-  const page = await browser.newPage({ viewport: { width, height }, reducedMotion: motion });
+const open = async ({ width = 1280, height = 900, search = '' } = {}) => {
+  const page = await browser.newPage({ viewport: { width, height } });
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => m.type() === 'error' && !/net::ERR_FAILED|fonts\.g/.test(m.text()) && errors.push(m.text()));
+  page.on('console', (m) => m.type() === 'error' && !/net::ERR_FAILED/.test(m.text()) && errors.push(m.text()));
   await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (route) => route.abort());
   await page.goto(`${base}${search}`);
   await page.waitForSelector('html[data-drawn]', { state: 'attached' });
@@ -25,7 +25,7 @@ const open = async ({ width = 1280, height = 900, search = '', motion = 'reduce'
 };
 
 const openPhone = async () => {
-  const context = await browser.newContext({ ...devices['iPhone 13'], reducedMotion: 'reduce' });
+  const context = await browser.newContext({ ...devices['iPhone 13'] });
   const page = await context.newPage();
   await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (route) => route.abort());
   await page.goto(base);
@@ -61,7 +61,7 @@ const CHAPTERS = {
   pgx: ['cpic', 'phenotypes', 'cyp2d6', 'fdalabels', 'clinpgx'],
   complex: ['manhattan', 'gwasgrowth', 'gwastraits', 'effects', 'pgs', 'pgsancestry', 'pgsperformance', 'heritability'],
   evolution: ['orthologs', 'depth', 'models', 'identity', 'eukaryotes', 'primates', 'conservation', 'zoonomia', 'mutation', 'archaic', 'apes'],
-  reference: ['decoder', 'sources'],
+  reference: ['decoder', 'readme', 'sources'],
 };
 
 const lastBin = (counts) => counts.findLastIndex((n) => n > 0) + 1;
@@ -73,19 +73,19 @@ before(async () => {
 });
 
 after(async () => {
-  await browser.close();
-  server.close();
+  await browser?.close();
+  server?.close();
 });
 
 test('loads without errors, leads with the bases of a complete genome and states every finding', async () => {
   const { page, errors } = await open();
-  assert.equal(await page.title(), 'Human Genome in Numbers');
+  assert.equal(await page.title(), 'Human genome in numbers');
   const t2t = snapshot.assembly.t2t.chromosomes.reduce((n, c) => n + c.length, 0);
-  assert.equal((await page.textContent('[data-hero="bases"]')).trim(), exact(t2t));
+  assert.equal((await page.textContent('[data-stat="t2t"]')).trim(), exact(t2t));
   const f = findings(snapshot);
   for (const node of await page.$$('[data-finding]')) {
     const key = await node.getAttribute('data-finding');
-    assert.equal((await node.textContent()).trim(), f[key], key);
+    assert.equal((await node.textContent()).trim(), `${f[key]}.`, key);
   }
   assert.equal(await page.locator('[data-finding]').count(), Object.keys(f).length);
   assert.deepEqual(errors, []);
@@ -811,10 +811,13 @@ test('figure tables keep the decimals of their numbers', async () => {
   await page.close();
 });
 
-test('switching the theme keeps the drawn charts', async () => {
+test('a change of the color scheme keeps the drawn charts', async () => {
   const { page } = await open();
+  const paper = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  const light = await paper();
   await page.evaluate(() => { document.querySelector('#ideogram-chart svg').dataset.mark = 'kept'; });
-  await page.click('#theme');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  assert.notEqual(await paper(), light);
   assert.equal(await page.locator('#ideogram-chart svg[data-mark="kept"]').count(), 1);
   await page.close();
 });
@@ -856,7 +859,7 @@ test('every figure offers its numbers as a table and as CSV', async () => {
   await page.close();
 });
 
-test('sections sit in their parts with a reading guide up front', async () => {
+test('sections are in their chapters, with the notes before the sources', async () => {
   const { page } = await open();
   const layout = await page.evaluate(() => {
     const out = {};
@@ -891,14 +894,6 @@ test('a lens in the URL is applied on load and hides empty parts', async () => {
   const { page } = await open({ search: '?lens=clinic' });
   assert.equal(await page.isVisible('[data-chapter="assembly"]'), false);
   assert.equal(await page.getAttribute('#lenses button[data-lens="clinic"]', 'aria-pressed'), 'true');
-  await page.close();
-});
-
-test('theme toggle flips the color scheme', async () => {
-  const { page } = await open();
-  const initial = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  await page.click('#theme');
-  assert.notEqual(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), initial);
   await page.close();
 });
 
@@ -1039,7 +1034,7 @@ test('the data behind the page can be downloaded and cited', async () => {
 test('shared links get a title, description and preview image', async () => {
   const { page } = await open();
   const meta = (sel) => page.getAttribute(sel, 'content');
-  assert.equal(await meta('meta[property="og:title"]'), 'Human Genome in Numbers');
+  assert.equal(await meta('meta[property="og:title"]'), 'Human genome in numbers');
   assert.ok((await meta('meta[property="og:description"]')).length > 40);
   assert.equal(await meta('meta[property="og:url"]'), 'https://collide2954.github.io/human-genome/');
   assert.equal(await meta('meta[property="og:image"]'), 'https://collide2954.github.io/human-genome/og.png');
@@ -1060,19 +1055,11 @@ test('the footer says AI helped and that a person reviewed the work', async () =
   await page.close();
 });
 
-test('the reading guide names the weekly sources and the fixed values from papers', async () => {
+test('the notes name the weekly sources and the fixed values from papers', async () => {
   const { page } = await open();
   const guide = await page.textContent('#readme');
   assert.match(guide, /ClinGen/);
   assert.match(guide, /Fixed values/);
   assert.doesNotMatch(await page.textContent('#stamp'), /from NCBI, UCSC, GENCODE and EBI files/);
-  await page.close();
-});
-
-test('figures animate in when scrolled into view', async () => {
-  const { page } = await open({ motion: 'no-preference' });
-  assert.equal(await page.locator('#t2t .fig.in').count(), 0);
-  await page.locator('#t2t-chart').scrollIntoViewIfNeeded();
-  await page.waitForSelector('#t2t .fig.in');
   await page.close();
 });

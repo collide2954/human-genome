@@ -4,7 +4,7 @@ import {
   ZOONOMIA, DE_NOVO, ARCHAIC_GENOMES, ARCHAIC_ANCESTRY, APE_GENOMES,
 } from './facts.js';
 import {
-  exact, cell, compact, bases, coords, signed, identify, matches, LENSES, readLens, inLens, lensSearch, toCsv, pct, longDate, information, GENETIC_CODE, AMINO_ACIDS, AA3, codonOf, perLitre, CHANNELS, SUBSTITUTIONS, wordy,
+  exact, cell, compact, bases, coords, signed, identify, matches, LENSES, readLens, inLens, lensSearch, toCsv, pct, longDate, dataDates, information, GENETIC_CODE, AMINO_ACIDS, AA3, codonOf, perLiter, CHANNELS, SUBSTITUTIONS, wordy,
 } from './lib.js';
 import {
   pearson, linearFit, linearEdges, summary,
@@ -13,10 +13,10 @@ import {
   FILES, TRIAL_MODALITIES, assemblyPage, gdcSsmPage, comparaFile, ensemblSpeciesFile, eukaryotePage, primatePage,
 } from './queries.js';
 import {
-  findings, assemblyNumbers, sequenceNumbers, codingCounts, geneDensity, senseCodons, gtexTissues, plasmaLevel, proteomeResidues, proteinLabel, trnaPairs, titv,
+  findings, assemblyNumbers, sequenceNumbers, codingCounts, geneDensity, senseCodons, gtexTissues, plasmaLevel, proteomeResidues, proteinLabel, trnaPairs,
 } from './findings.js';
 import {
-  ideogram, hbars, dotplot, strips, matrix, rampLegend, treemap, stackedArea, waffle, columns, histo, scatter, dotmap, dotRows, manhattan, logo, codonTable, heatmap, genomeMap, dumbbell, grid as shareGrid, lollipop as lollipopChart, spectrum, ranges, intervals, lines, observeFigures, countUp, tipLines, measureWidths, forgetWidths,
+  ideogram, hbars, dotplot, strips, matrix, rampLegend, treemap, stackedArea, waffle, columns, histo, scatter, dotmap, dotRows, manhattan, logo, codonTable, heatmap, genomeMap, dumbbell, grid as shareGrid, lollipop as lollipopChart, spectrum, ranges, intervals, lines, tip, tipLines, measureWidths, forgetWidths,
 } from './charts.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -36,6 +36,7 @@ const h = (tag, props = {}, ...kids) => {
   return node;
 };
 
+const lower = (s) => (/^[A-Z][a-z]/.test(s) ? `${s[0].toLowerCase()}${s.slice(1)}` : s);
 const ext = (href, text, props = {}) => h('a', { href, target: '_blank', rel: 'noopener', ...props }, text);
 const fill = (sel, ...nodes) => $(sel).replaceChildren(...nodes);
 const CAT = ['var(--s1)', 'var(--s2)', 'var(--s3)', 'var(--s4)', 'var(--s5)', 'var(--data)', 'var(--data-2)'];
@@ -49,19 +50,43 @@ const N = assemblyNumbers(snapshot);
 const NUCLEAR = A.grch38.chromosomes.filter((c) => c.chrom !== 'MT');
 
 const state = { query: '', lens: 'all' };
+const figures = new Map();
+const searching = () => state.query.trim() !== '';
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+const NOT_COUNTS = new Set(['Year', 'Start year', 'First approval', 'Tax ID']);
+const shownCell = (v, head) => {
+  if (v === null || v === undefined || v === '') return '—';
+  if (typeof v === 'number') return NOT_COUNTS.has(head) ? String(v) : cell(v);
+  return DAY.test(v) ? longDate(v) : v;
+};
+
+const filterFigure = (fig) => {
+  fig.found = searching() ? fig.texts.filter((text) => matches(text, state.query)).length : 0;
+  fig.summary.textContent = fig.found ? `Table, ${exact(fig.found)} ${fig.found === 1 ? 'match' : 'matches'}` : 'Table';
+  if (!fig.body) return;
+  [...fig.body.children].forEach((tr, i) => { tr.hidden = searching() && !matches(fig.texts[i], state.query); });
+  fig.none.hidden = !searching() || fig.found > 0;
+};
 
 const attachData = (mountSel, name, heads, rows) => {
   const caption = $(mountSel).closest('.fig').querySelector('figcaption');
   caption.querySelectorAll('.figdata').forEach((n) => n.remove());
   const scroll = h('div', { class: 'scroll' });
-  const details = h('details', { class: 'data' }, h('summary', {}, 'Table'), scroll);
+  const label = h('summary', {}, 'Table');
+  const details = h('details', { class: 'data' }, label, scroll);
+  const fig = { section: caption.closest('section').id, texts: rows.map((r) => r.map((v, i) => shownCell(v, heads[i])).join(' ')), summary: label };
+  figures.set(mountSel, fig);
   details.addEventListener('toggle', () => {
     if (!details.open || scroll.firstChild) return;
-    scroll.append(h('table', { class: 'data' },
-      h('thead', {}, h('tr', {}, heads.map((c) => h('th', { scope: 'col' }, c)))),
-      h('tbody', {}, rows.map((r) => h('tr', { 'data-search': r.join(' '), hidden: !matches(r.join(' '), state.query) }, r.map((v) => h('td', { class: typeof v === 'number' ? 'n' : null }, v === null ? '—' : typeof v === 'number' ? cell(v) : v)))))));
+    fig.body = h('tbody', {}, rows.map((r) => h('tr', {}, r.map((v, i) => {
+      const text = shownCell(v, heads[i]);
+      return h('td', { class: typeof v === 'number' ? 'n' : null, 'data-th': heads[i], 'data-empty': text === '—' }, text);
+    }))));
+    fig.none = h('p', { hidden: true }, 'No matches');
+    scroll.append(h('table', { class: 'data stack' }, h('thead', {}, h('tr', {}, heads.map((c) => h('th', { scope: 'col' }, c)))), fig.body), fig.none);
+    filterFigure(fig);
   });
-  const csv = h('a', { class: 'csv figdata', download: `${name}.csv`, href: '#' }, 'CSV');
+  const csv = h('a', { class: 'csv', download: `${name}.csv`, href: '#' }, 'CSV');
   let written = false;
   const write = () => {
     if (written) return;
@@ -69,31 +94,27 @@ const attachData = (mountSel, name, heads, rows) => {
     csv.setAttribute('href', `data:text/csv;charset=utf-8,${encodeURIComponent(toCsv(heads, rows))}`);
   };
   for (const type of ['pointerdown', 'focus', 'click']) csv.addEventListener(type, write);
-  caption.append(h('span', { class: 'figdata' }, ' ', details), csv);
+  caption.append(h('span', { class: 'figdata' }, ' ', csv, ' ', details));
 };
 
-const day = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-
 const renderHead = () => {
-  $('#stamp').textContent = `Data as of ${day(snapshot.generated)}. Rebuilt every Sunday from public genome and clinical files.`;
-  for (const node of $$('[data-finding]')) node.textContent = F[node.dataset.finding];
+  $('#stamp').textContent = dataDates(snapshot);
+  for (const node of $$('[data-finding]')) node.textContent = `${F[node.dataset.finding]}.`;
 };
 
 const renderLede = () => {
-  countUp($('[data-hero="bases"]'), N.t2tLength);
-  const b = (text) => h('b', {}, text);
-  fill('#lede-text',
-    'That is T2T-CHM13v2.0, the first gapless assembly. GRCh38.p14, the reference the databases annotate, spans ', b(`${exact(N.grch38Length)} bases`),
-    ' across chromosomes 1 to 22, X and Y, and ', b(`${exact(N.grch38N)} of them are N`), ': sequence it could not read.');
-  const items = [
-    ['GRCh38 contig N50', bases(A.grch38.total.contigN50)],
-    ['GRCh38 scaffold N50', bases(A.grch38.total.scaffoldN50)],
-    ['Alternate loci', exact(A.grch38.roles.find((r) => r.role === 'alt-scaffold').count)],
-    ['Patches in GRCh38.p14', exact(N.patches)],
-    ['Giemsa bands', exact(A.bands.length)],
-    ['Gaps in T2T-CHM13', exact(A.t2t.total.totalGapLength ?? 0)],
-  ];
-  fill('#ticker', ...items.map(([label, value]) => h('div', {}, h('dt', {}, label), h('dd', {}, value))));
+  const totals = {
+    t2t: exact(N.t2tLength),
+    grch38: exact(N.grch38Length),
+    n: exact(N.grch38N),
+    contig: bases(A.grch38.total.contigN50),
+    scaffold: bases(A.grch38.total.scaffoldN50),
+    bands: exact(A.bands.length),
+    alt: exact(A.grch38.roles.find((r) => r.role === 'alt-scaffold').count),
+    patches: exact(N.patches),
+    t2tgaps: exact(A.t2t.total.totalGapLength ?? 0),
+  };
+  for (const node of $$('[data-stat]')) node.textContent = totals[node.dataset.stat];
 };
 
 const STAINS = {
@@ -103,7 +124,7 @@ const STAINS = {
 
 const renderChromosomes = () => {
   const acro = [...new Set(A.bands.filter((b) => b.stain === 'stalk').map((b) => b.chrom))];
-  $('#chromosomes-dek').textContent = `${exact(A.bands.length)} bands at the 850-band level, from 1p36.33 to Yq12. Chromosomes ${acro.slice(0, -1).join(', ')} and ${acro.at(-1)} are acrocentric: their short arms are stalks and satellites holding the ribosomal RNA genes.`;
+  $('#chromosomes-dek').textContent = `${exact(A.bands.length)} bands are shown at the 850-band level, from 1p36.33 to Yq12. Chromosomes ${acro.slice(0, -1).join(', ')} and ${acro.at(-1)} are acrocentric, and their short arms are stalks and satellites that hold the ribosomal RNA genes.`;
   ideogram({
     mount: $('#ideogram-chart'),
     chromosomes: NUCLEAR,
@@ -128,7 +149,7 @@ const renderGaps = () => {
     key: c.chrom, label: c.chrom, values: Object.fromEntries(types.map((t) => [t.type, A.gaps[c.chrom]?.[t.type]?.bp ?? 0])),
   }));
   const top = rows.reduce((a, r) => (Object.values(r.values).reduce((x, y) => x + y, 0) > Object.values(a.values).reduce((x, y) => x + y, 0) ? r : a));
-  $('#gaps-dek').textContent = `The ${exact(N.grch38N)} N bases fall in ${exact(Object.values(A.gaps).reduce((n, t) => n + Object.values(t).reduce((m, g) => m + g.count, 0), 0))} gaps. ${GAP_LABELS[types[0].type][0].toUpperCase()}${GAP_LABELS[types[0].type].slice(1)} accounts for ${exact(types[0].bp)} bases; chromosome ${top.key} holds the most Ns.`;
+  $('#gaps-dek').textContent = `The ${exact(N.grch38N)} N bases are in ${exact(Object.values(A.gaps).reduce((n, t) => n + Object.values(t).reduce((m, g) => m + g.count, 0), 0))} gaps. Gaps of the type "${GAP_LABELS[types[0].type] ?? types[0].type}" account for ${exact(types[0].bp)} bases. Chromosome ${top.key} has the most N bases.`;
   hbars({
     mount: $('#gaps-chart'),
     rows,
@@ -137,11 +158,11 @@ const renderGaps = () => {
     describe: (r) => {
       const total = Object.values(r.values).reduce((a, b) => a + b, 0);
       return tipLines(`${exact(total)} N`, `chromosome ${r.key}`,
-        ...types.filter((t) => r.values[t.type]).map((t) => `${GAP_LABELS[t.type] ?? t.type}: ${exact(r.values[t.type])} in ${A.gaps[r.key][t.type].count} gaps`));
+        ...types.filter((t) => r.values[t.type]).map((t) => `${GAP_LABELS[t.type] ?? t.type} ${exact(r.values[t.type])} in ${exact(A.gaps[r.key][t.type].count)} ${A.gaps[r.key][t.type].count === 1 ? 'gap' : 'gaps'}`));
     },
   });
   attachData('#gaps-chart', 'gaps', ['Chromosome', 'Gap type', 'Gaps', 'Bases'],
-    NUCLEAR.flatMap((c) => Object.entries(A.gaps[c.chrom] ?? {}).map(([type, g]) => [c.chrom, type, g.count, g.bp])));
+    NUCLEAR.flatMap((c) => Object.entries(A.gaps[c.chrom] ?? {}).map(([type, g]) => [c.chrom, GAP_LABELS[type] ?? type, g.count, g.bp])));
   const ROLE_LABELS = {
     'assembled-molecule': 'Chromosomes', 'unlocalized-scaffold': 'Unlocalized scaffolds', 'unplaced-scaffold': 'Unplaced scaffolds',
     'alt-scaffold': 'Alternate loci', 'fix-patch': 'Fix patches', 'novel-patch': 'Novel patches',
@@ -162,7 +183,8 @@ const renderGaps = () => {
 const renderT2t = () => {
   const rows = N.perChrom.map((p) => ({ key: p.chrom, label: p.chrom, values: { d: p.bases } }));
   const acro = ['13', '14', '15', '21', '22'].reduce((n, c) => n + N.perChrom.find((p) => p.chrom === c).bases, 0);
-  $('#t2t-dek').textContent = `Chromosomes 13, 14, 15, 21 and 22, whose short arms GRCh38 left blank, gain ${exact(acro)} bases between them. Chromosome X is the one that shrinks, by ${exact(-Math.min(...N.perChrom.map((p) => p.bases)))} bases.`;
+  const shorter = N.perChrom.filter((p) => p.bases < 0).map((p) => `Chromosome ${p.chrom} has ${exact(-p.bases)} fewer bases in T2T-CHM13 than in GRCh38.`);
+  $('#t2t-dek').textContent = [`GRCh38 has no sequence for the short arms of chromosomes 13, 14, 15, 21 and 22, and T2T-CHM13 adds ${exact(acro)} bases to these five.`, ...shorter].join(' ');
   hbars({
     mount: $('#t2t-chart'),
     rows,
@@ -172,7 +194,7 @@ const renderT2t = () => {
     describe: (r) => {
       const t = A.t2t.chromosomes.find((c) => c.chrom === r.key);
       const g = A.grch38.chromosomes.find((c) => c.chrom === r.key);
-      return tipLines(`${signed(r.values.d)} bases`, `chromosome ${r.key}`, `T2T-CHM13 ${exact(t.length)} bp, no gaps`, `GRCh38 ${exact(g.length)} bp, ${exact(g.ungapped)} sequenced`);
+      return tipLines(`${signed(r.values.d)} bases`, `chromosome ${r.key}`, `T2T-CHM13 ${exact(t.length)} bp without gaps`, `GRCh38 ${exact(g.length)} bp, ${exact(g.ungapped)} sequenced`);
     },
   });
   attachData('#t2t-chart', 't2t-vs-grch38', ['Chromosome', 'T2T-CHM13 bases', 'GRCh38 bases', 'GRCh38 sequenced bases', 'Difference'],
@@ -195,7 +217,7 @@ const renderComposition = () => {
   const poor = cells.reduce((a, b) => (b.v < a.v ? b : a));
   const masked = nuclear.reduce((n, c) => n + c.masked, 0);
   const binOf = (b) => coords(b.chrom, b.j * 1e6 + 1, Math.min((b.j + 1) * 1e6, S.chromosomes.find((c) => c.chrom === b.chrom).length));
-  $('#composition-dek').textContent = `Of ${exact(SN.acgt)} sequenced bases, ${pct(masked / SN.acgt)} are soft-masked as repeats. The richest megabase, ${binOf(rich)}, is ${gcPct(rich.v)} GC; the poorest, ${binOf(poor)}, is ${gcPct(poor.v)}.`;
+  $('#composition-dek').textContent = `Of ${exact(SN.acgt)} sequenced bases, ${pct(masked / SN.acgt)} are soft-masked as repeats. The megabase with the highest GC content is ${binOf(rich)}, with ${gcPct(rich.v)}. The lowest is ${binOf(poor)}, with ${gcPct(poor.v)}.`;
   const lo = Math.min(...cells.map((b) => b.v));
   const hi = Math.max(...cells.map((b) => b.v));
   strips({
@@ -205,7 +227,7 @@ const renderComposition = () => {
     hi,
     legend: rampLegend(lo, hi, gcPct),
     aria: 'GC content of each megabase of each chromosome',
-    describe: (b) => tipLines(`${gcPct(b.value)} GC`, binOf({ chrom: b.row.key, j: b.index }), `chromosome ${b.row.key}: ${b.row.right}`),
+    describe: (b) => tipLines(`${gcPct(b.value)} GC`, binOf({ chrom: b.row.key, j: b.index }), `${b.row.right} for chromosome ${b.row.key}`),
   });
   attachData('#gc-chart', 'gc-per-megabase', ['Chromosome', 'Start', 'End', 'GC'],
     nuclear.flatMap((c) => S.bins[c.chrom].map((v, j) => [c.chrom, j * 1e6 + 1, Math.min((j + 1) * 1e6, c.length), v])));
@@ -219,7 +241,7 @@ const renderComposition = () => {
     values: [0, 1, 2, 3].map((i) => [0, 1, 2, 3].map((j) => oe(i, j))),
     format: (v) => v.toFixed(2),
     aria: 'Dinucleotide observed over expected ratios',
-    describe: (i, j) => tipLines(`${oe(i, j).toFixed(2)} observed/expected`, `${ACGT[i]}p${ACGT[j]}: ${ACGT[i]} followed by ${ACGT[j]}`,
+    describe: (i, j) => tipLines(`${oe(i, j).toFixed(2)} observed/expected`, `${ACGT[i]}p${ACGT[j]}, which is ${ACGT[i]} followed by ${ACGT[j]}`,
       `${exact(S.dinucs[i * 4 + j])} in GRCh38`, `${exact(freq[i] * freq[j] * pairs)} expected from base frequencies`),
   });
   attachData('#dinuc-chart', 'dinucleotides', ['Dinucleotide', 'Observed', 'Expected', 'Ratio'],
@@ -274,7 +296,7 @@ const renderTransposons = () => {
       f: { cls: `${rest.length} families`, family: 'Other', count: rest.reduce((n, f) => n + f.count, 0), bp: rest.reduce((n, f) => n + f.bp, 0) },
     },
   ];
-  $('#transposons-dek').textContent = `${rmsk.classes.slice(0, 5).map((c) => `${CLASS_NAMES[c.cls] ?? c.cls} ${pct(c.bp / SN.acgt)}`).join(', ')}. ${exact(rmsk.total.count)} annotations in ${exact(rmsk.families.length)} families.`;
+  $('#transposons-dek').textContent = `The five largest classes are ${andList(rmsk.classes.slice(0, 5).map((c) => `${CLASS_NAMES[c.cls] ?? c.cls} (${pct(c.bp / SN.acgt)})`))}. RepeatMasker lists ${exact(rmsk.total.count)} annotations in ${exact(rmsk.families.length)} families.`;
   treemap({
     mount: $('#repeat-chart'),
     items,
@@ -288,13 +310,13 @@ const renderLandscape = () => {
   const { landscape, alu: subs } = R.rmsk;
   const years = landscape.edges.slice(0, -1);
   const peakOf = (cls) => landscape.bp[cls].indexOf(Math.max(...landscape.bp[cls]));
-  $('#landscape-dek').textContent = `SINE bases peak at ${peakOf('SINE')}–${peakOf('SINE') + 1}% divergence, the Alu expansion; LINE bases at ${peakOf('LINE')}–${peakOf('LINE') + 1}%, DNA transposons at ${peakOf('DNA')}–${peakOf('DNA') + 1}%. Copies under 2% divergence are the recent, sometimes still active, L1 and Alu.`;
+  $('#landscape-dek').textContent = `The divergence with the most bases is ${peakOf('SINE')}% to ${peakOf('SINE') + 1}% for SINEs, ${peakOf('LINE')}% to ${peakOf('LINE') + 1}% for LINEs and ${peakOf('DNA')}% to ${peakOf('DNA') + 1}% for DNA transposons. Copies under 2% divergence are recent L1 and Alu copies, and some of them are still active.`;
   stackedArea({
     mount: $('#landscape-chart'),
     years,
     series: landscape.classes.map((cls) => ({ key: cls, label: CLASS_NAMES[cls], color: CLASS_COLORS[cls], values: landscape.bp[cls] })),
     format: bases,
-    xFormat: (v) => `${v}–${v + 1}% divergence`,
+    xFormat: (v) => `${v}% to ${v + 1}% divergence`,
     xTick: (v) => `${v}%`,
     aria: 'Transposon bases by divergence from consensus',
   });
@@ -310,10 +332,9 @@ const renderSegdups = () => {
   const { edges, counts } = superDups.identity;
   const rows = counts.map((count, i) => ({ lo: edges[i], hi: edges[i + 1], count }));
   const high = rows.filter((r) => r.lo >= 0.99).reduce((n, r) => n + r.count, 0);
-  const covered = Object.values(superDups.covered).reduce((a, b) => a + b, 0);
   const share = (c) => (superDups.covered[c.chrom] ?? 0) / acgtOf(S.chromosomes.find((x) => x.chrom === c.chrom));
   const most = NUCLEAR.reduce((a, b) => (share(b) > share(a) ? b : a));
-  $('#segdups-dek').textContent = `${exact(high)} of the ${exact(superDups.pairs)} pairs are at least 99% identical. ${exact(superDups.kinds.intra)} pairs sit on one chromosome. Chromosome ${most.chrom} has the largest share in duplications, ${pct(share(most))} of its sequenced bases; ${bases(covered)} are duplicated across the genome.`;
+  $('#segdups-dek').textContent = `${exact(high)} of the ${exact(superDups.pairs)} pairs are at least 99% identical. In ${exact(superDups.kinds.intra)} pairs, both blocks are on the same chromosome. Chromosome ${most.chrom} has the largest share of duplicated bases, ${pct(share(most))} of its sequenced bases.`;
   const pctLabel = (v) => `${(v * 100).toFixed(1)}`;
   columns({
     mount: $('#segdup-chart'),
@@ -324,7 +345,7 @@ const renderSegdups = () => {
     label: (r) => pctLabel(r.lo),
     height: 220,
     aria: 'Segmental duplication pairs by identity',
-    describe: (r) => tipLines(`${exact(r.count)} pairs`, `${pctLabel(r.lo)}–${pctLabel(r.hi)}% identity`),
+    describe: (r) => tipLines(`${exact(r.count)} pairs`, `${pctLabel(r.lo)}% to ${pctLabel(r.hi)}% identity`),
   });
   attachData('#segdup-chart', 'segdup-identity', ['Identity from', 'Identity to', 'Pairs'], rows.map((r) => [r.lo, r.hi, r.count]));
   hbars({
@@ -342,7 +363,7 @@ const renderTandem = () => {
   const { units, motifs: top } = R.tandem;
   const unitLabel = (u) => `${u} bp`;
   const micro = units.slice(0, 6).reduce((n, u) => n + u.count, 0);
-  $('#tandem-dek').textContent = `${exact(micro)} calls have units of 1 to 6 bases, the microsatellites; ${exact(units.at(-1).count)} have units over 50 bases. (AC)n alone is called ${exact(top.find((m) => m.motif === 'AC').count)} times.`;
+  $('#tandem-dek').textContent = `Units of 1 to 6 bases are microsatellites, and ${exact(micro)} calls have such units. ${exact(units.at(-1).count)} calls have units over 50 bases.`;
   hbars({
     mount: $('#tandem-chart'),
     rows: units.map((u) => ({ key: u.unit, label: unitLabel(u.unit), values: { count: u.count } })),
@@ -388,7 +409,7 @@ const renderGenecount = () => {
     HGNC: 'approved symbols in the protein-coding locus group',
     'MANE Select': `release ${CAT2.mane.release}, one transcript per gene`,
   };
-  $('#genecount-dek').textContent = `GENCODE ${G.release.gencode} (Ensembl ${G.release.ensembl}, ${longDate(G.release.date)}) lists ${exact(G.genes.total)} genes and ${exact(G.transcripts.total)} transcripts on the chromosomes and the mitochondrial genome. NCBI Gene also keeps ${exact(CAT2.geneInfo.types['biological-region'] ?? 0)} records for regions that are not genes, and ${exact(CAT2.geneInfo.uncharacterized)} of its records are described as uncharacterized.`;
+  $('#genecount-dek').textContent = `GENCODE ${G.release.gencode} (Ensembl ${G.release.ensembl}, ${longDate(G.release.date)}) lists ${exact(G.genes.total)} genes and ${exact(G.transcripts.total)} transcripts on the chromosomes and the mitochondrial genome. NCBI Gene also has ${exact(CAT2.geneInfo.types['biological-region'] ?? 0)} records for regions that are not genes. ${exact(CAT2.geneInfo.uncharacterized)} of its records are described as uncharacterized.`;
   dotplot({
     mount: $('#source-count-chart'),
     rows: counts.map((c) => ({ key: c.source, label: c.source, value: c.n, hi: c.source === 'GENCODE' })),
@@ -405,7 +426,7 @@ const renderGenecount = () => {
     aria: 'GENCODE genes by biotype',
     describe: (r) => tipLines(exact(r.value), `${r.label} genes`, `${exact(G.transcripts.byType[r.key] ?? 0)} transcripts of this type`),
   });
-  attachData('#biotype-chart', 'gene-biotypes', ['Biotype', 'Genes', 'Transcripts of the same type'], Object.entries(G.genes.byType).map(([t, n]) => [t, n, G.transcripts.byType[t] ?? 0]));
+  attachData('#biotype-chart', 'gene-biotypes', ['Biotype', 'Genes', 'Transcripts of the same type'], Object.entries(G.genes.byType).map(([t, n]) => [typeLabel(t), n, G.transcripts.byType[t] ?? 0]));
 };
 
 const renderDensity = () => {
@@ -419,7 +440,7 @@ const renderDensity = () => {
     hi: max,
     legend: rampLegend(0, max, (v) => String(Math.round(v))),
     aria: 'Protein-coding genes per megabase',
-    describe: (b) => tipLines(`${b.value} protein-coding genes`, megabase(b.row.key, b.index), `chromosome ${b.row.key}: ${b.row.right} per sequenced megabase`),
+    describe: (b) => tipLines(`${b.value} protein-coding ${b.value === 1 ? 'gene' : 'genes'}`, megabase(b.row.key, b.index), `${b.row.right} per sequenced megabase on chromosome ${b.row.key}`),
   });
   attachData('#density-chart', 'genes-per-megabase', ['Chromosome', 'Start', 'End', 'Protein-coding genes'],
     NUCLEAR.flatMap((c) => (bins[c.chrom] ?? []).map((n, j) => [c.chrom, j * 1e6 + 1, Math.min((j + 1) * 1e6, lengthOfChrom(c.chrom)), n])));
@@ -430,7 +451,7 @@ const renderDensity = () => {
   const r = pearson(points.map((p) => p.x), points.map((p) => p.y));
   const top = points.reduce((a, b) => (b.y > a.y ? b : a));
   top.hi = true;
-  $('#density-dek').textContent = `Across ${exact(points.length)} megabases, gene count and GC content correlate with Pearson r = ${r.toFixed(2)}; each extra point of GC goes with ${fit.slope.toFixed(1)} more protein-coding genes per megabase. The densest megabase, ${megabase(top.chrom, top.j)}, holds ${top.y}.`;
+  $('#density-dek').textContent = `Across ${exact(points.length)} megabases, the Pearson correlation of gene count and GC content is ${r.toFixed(2)}. Each additional percentage point of GC corresponds to ${fit.slope.toFixed(1)} more protein-coding genes per megabase. The megabase with the most genes is ${megabase(top.chrom, top.j)}, with ${top.y}.`;
   scatter({
     mount: $('#density-gc-chart'),
     points,
@@ -440,7 +461,7 @@ const renderDensity = () => {
     yLabel: 'Protein-coding genes',
     trend: fit,
     aria: 'Genes per megabase against GC content',
-    describe: (p) => tipLines(`${p.y} protein-coding genes`, megabase(p.chrom, p.j), `${p.x.toFixed(1)}% GC`),
+    describe: (p) => tipLines(`${p.y} protein-coding ${p.y === 1 ? 'gene' : 'genes'}`, megabase(p.chrom, p.j), `${p.x.toFixed(1)}% GC`),
   });
   attachData('#density-gc-chart', 'genes-and-gc-per-megabase', ['Chromosome', 'Start', 'GC percent', 'Protein-coding genes'], points.map((p) => [p.chrom, p.j * 1e6 + 1, p.x, p.y]));
 };
@@ -451,7 +472,7 @@ const renderGenesize = () => {
   const lncShare = shares(lnc.counts);
   const bins = binsOf(pc.edges);
   const overMb = bins.reduce((n, b, i) => n + (b.lo >= 1e6 ? pc.counts[i] : 0), 0);
-  $('#genesize-dek').textContent = `Quartiles: ${exact(pc.summary.q1)}, ${exact(pc.summary.median)} and ${exact(pc.summary.q3)} bp for protein-coding genes; ${exact(lnc.summary.q1)}, ${exact(lnc.summary.median)} and ${exact(lnc.summary.q3)} bp for lncRNA genes. ${exact(overMb)} protein-coding genes span a megabase or more.`;
+  $('#genesize-dek').textContent = `Half of the protein-coding genes span between ${exact(pc.summary.q1)} and ${exact(pc.summary.q3)} bp. The median lncRNA gene spans ${exact(lnc.summary.median)} bp, and half of the lncRNA genes span between ${exact(lnc.summary.q1)} and ${exact(lnc.summary.q3)} bp. ${exact(overMb)} protein-coding genes span 1 Mb or more.`;
   histo({
     mount: $('#span-chart'),
     bins,
@@ -460,7 +481,7 @@ const renderGenesize = () => {
     tickLabel: (b) => shortBases(b.lo),
     aria: 'Gene spans of protein-coding and lncRNA genes',
     describe: (i) => tipLines(`${bases(bins[i].lo)} to ${bases(bins[i].hi)}`, 'genomic span',
-      `Protein-coding: ${exact(pc.counts[i])} genes, ${pcShare[i].toFixed(1)}%`, `lncRNA: ${exact(lnc.counts[i])} genes, ${lncShare[i].toFixed(1)}%`),
+      `${exact(pc.counts[i])} protein-coding genes, ${pcShare[i].toFixed(1)}%`, `${exact(lnc.counts[i])} lncRNA genes, ${lncShare[i].toFixed(1)}%`),
   });
   attachData('#span-chart', 'gene-spans', ['Span from', 'Span to', 'Protein-coding genes', 'lncRNA genes'], bins.map((b, i) => [Math.round(b.lo), Math.round(b.hi), pc.counts[i], lnc.counts[i]]));
   dotplot({
@@ -480,7 +501,7 @@ const renderGenesize = () => {
 const renderStructure = () => {
   const m = G.mane;
   const ex = m.exons;
-  $('#structure-dek').textContent = `Introns have a median length of ${exact(m.introns.summary.median)} bp and exons ${exact(m.exonLengths.summary.median)} bp. The longest MANE intron, in ${m.introns.longest.name}, runs ${exact(m.introns.longest.length)} bp. Median untranslated regions: ${exact(m.utr5.summary.median)} bp before the coding sequence and ${exact(m.utr3.summary.median)} bp after it.`;
+  $('#structure-dek').textContent = `The median length is ${exact(m.introns.summary.median)} bp for introns and ${exact(m.exonLengths.summary.median)} bp for exons. The longest MANE intron is in ${m.introns.longest.name}, with ${exact(m.introns.longest.length)} bp. The median 5′ untranslated region has ${exact(m.utr5.summary.median)} bp, and the median 3′ untranslated region has ${exact(m.utr3.summary.median)} bp.`;
   const exonBins = ex.counts.map((n, i) => ({ n: i + 1 }));
   histo({
     mount: $('#exon-count-chart'),
@@ -505,7 +526,7 @@ const renderStructure = () => {
     yFormat: (v) => `${v}%`,
     tickLabel: (b) => shortBases(b.lo),
     aria: 'Lengths of MANE Select exons and introns',
-    describe: (i) => tipLines(`${bases(grid[i].lo)} to ${bases(grid[i].hi)}`, 'length', `Exons: ${exact(exonCounts[i])}, ${exonShare[i].toFixed(1)}%`, `Introns: ${exact(intronCounts[i])}, ${intronShare[i].toFixed(1)}%`),
+    describe: (i) => tipLines(`${bases(grid[i].lo)} to ${bases(grid[i].hi)}`, 'length', `${exact(exonCounts[i])} exons, ${exonShare[i].toFixed(1)}%`, `${exact(intronCounts[i])} introns, ${intronShare[i].toFixed(1)}%`),
   });
   attachData('#intron-chart', 'exon-and-intron-lengths', ['Length from', 'Length to', 'Exons', 'Introns'], grid.map((b, i) => [Math.round(b.lo), Math.round(b.hi), exonCounts[i], intronCounts[i]]));
   const t = G.territory;
@@ -524,7 +545,7 @@ const renderStructure = () => {
 const renderIsoforms = () => {
   const iso = G.isoforms;
   const tx = G.transcripts.byType;
-  $('#isoforms-dek').textContent = `${exact(tx.nonsense_mediated_decay ?? 0)} transcripts are annotated for nonsense-mediated decay and ${exact(tx.retained_intron ?? 0)} retain an intron. Most transcripts per gene: ${iso.top.slice(0, 3).map((g) => `${g.name} ${exact(g.n)}`).join(', ')}.`;
+  $('#isoforms-dek').textContent = `${exact(tx.nonsense_mediated_decay ?? 0)} transcripts are annotated for nonsense-mediated decay and ${exact(tx.retained_intron ?? 0)} retain an intron. The next genes by number of transcripts are ${iso.top.slice(1, 3).map((g) => `${g.name} (${exact(g.n)})`).join(' and ')}.`;
   histo({
     mount: $('#isoform-chart'),
     bins: iso.counts.map((n, i) => ({ n: i + 1 })),
@@ -543,13 +564,13 @@ const renderIsoforms = () => {
     aria: 'GENCODE transcripts by biotype',
     describe: (r) => tipLines(exact(r.value), `${r.label} transcripts`),
   });
-  attachData('#tx-biotype-chart', 'transcript-biotypes', ['Biotype', 'Transcripts'], Object.entries(tx));
+  attachData('#tx-biotype-chart', 'transcript-biotypes', ['Biotype', 'Transcripts'], Object.entries(tx).map(([t, n]) => [typeLabel(t), n]));
 };
 
 const renderNames = () => {
   const H = CAT2.hgnc;
   const first = H.perYear.approved[0];
-  $('#names-dek').textContent = `${exact(H.placeholders.orf)} genes still carry open-reading-frame placeholders such as C1orf112, ${exact(H.placeholders.fam)} are FAM family names and ${exact(H.placeholders.kiaa)} keep a KIAA clone number. The spreadsheet renames include ${H.spreadsheet.examples.slice(0, 3).join(', ')}. ${exact(first[1])} of today’s symbols date from ${first[0]}.`;
+  $('#names-dek').textContent = `${exact(H.placeholders.orf)} genes still have open-reading-frame placeholders such as C1orf112, ${exact(H.placeholders.fam)} have FAM family names and ${exact(H.placeholders.kiaa)} have a KIAA clone number. The spreadsheet renames include ${andList(H.spreadsheet.examples.slice(0, 3))}. ${exact(first[1])} of the current symbols are from ${first[0]}.`;
   const yearly = (sel, name, list, what) => {
     columns({
       mount: $(sel),
@@ -582,15 +603,16 @@ const renderPseudogenes = () => {
   const types = Object.entries(G.genes.byType).filter(([t]) => /pseudogene$/.test(t));
   const total = types.reduce((n, [, v]) => n + v, 0);
   const processed = G.genes.byType.processed_pseudogene ?? 0;
-  $('#pseudogenes-dek').textContent = `GENCODE annotates ${exact(total)} pseudogenes; ${pct(processed / total)} are processed copies of mRNA. HGNC names copies after their parent gene, and ribosomal protein genes dominate the list.`;
+  const parents = CAT2.hgnc.pseudoParents;
+  const ribosomal = parents.filter((p) => /^RP[LS]/.test(p.parent)).length;
+  $('#pseudogenes-dek').textContent = `GENCODE annotates ${exact(total)} pseudogenes, and ${pct(processed / total)} of them are processed copies of mRNA. HGNC names copies after their parent gene. ${exact(ribosomal)} of the ${exact(parents.length)} parent genes with the most pseudogenes encode ribosomal proteins (RPL or RPS).`;
   dotplot({
     mount: $('#pseudotype-chart'),
     rows: types.map(([t, n], i) => ({ key: t, label: typeLabel(t).replace(/ pseudogene$/, ''), value: n, hi: i === 0 })),
     aria: 'GENCODE pseudogenes by type',
     describe: (r) => tipLines(exact(r.value), `${typeLabel(r.key)}s`),
   });
-  attachData('#pseudotype-chart', 'pseudogene-types', ['Type', 'Pseudogenes'], types);
-  const parents = CAT2.hgnc.pseudoParents;
+  attachData('#pseudotype-chart', 'pseudogene-types', ['Type', 'Pseudogenes'], types.map(([t, n]) => [typeLabel(t), n]));
   dotplot({
     mount: $('#parents-chart'),
     rows: parents.map((p, i) => ({ key: p.parent, label: p.parent, value: p.n, hi: i === 0 })),
@@ -605,7 +627,7 @@ const LOCI = ['IGH', 'IGK', 'IGL', 'TRA', 'TRB', 'TRG', 'TRD'];
 
 const renderImmune = () => {
   const im = G.immune;
-  $('#immune-dek').textContent = `Light chains pair one V and one J: ${im.IGK.V} × ${im.IGK.J} = ${exact(im.IGK.V * im.IGK.J)} kappa and ${im.IGL.V} × ${im.IGL.J} = ${exact(im.IGL.V * im.IGL.J)} lambda combinations. T-cell receptors: ${im.TRA.V} × ${im.TRA.J} = ${exact(im.TRA.V * im.TRA.J)} alpha and ${im.TRB.V} × ${im.TRB.D} × ${im.TRB.J} = ${exact(im.TRB.V * Math.max(1, im.TRB.D) * im.TRB.J)} beta. GENCODE’s counts include open reading frames that IMGT may class apart.`;
+  $('#immune-dek').textContent = `Light chains pair one V and one J segment, which allows ${exact(im.IGK.V * im.IGK.J)} kappa (${im.IGK.V} × ${im.IGK.J}) and ${exact(im.IGL.V * im.IGL.J)} lambda (${im.IGL.V} × ${im.IGL.J}) combinations. T-cell receptors have ${exact(im.TRA.V * im.TRA.J)} alpha (${im.TRA.V} × ${im.TRA.J}) and ${exact(im.TRB.V * im.TRB.D * im.TRB.J)} beta (${im.TRB.V} × ${im.TRB.D} × ${im.TRB.J}) combinations. GENCODE's counts include open reading frames that IMGT may put in a separate class.`;
   hbars({
     mount: $('#immune-chart'),
     rows: LOCI.map((l) => ({ key: l, label: l, values: im[l] })),
@@ -637,7 +659,8 @@ const drawLogo = (sel, name, counts, labels, split, aria) => {
 const renderSplicing = () => {
   const c = MN.classes;
   const donor = information(MN.donor);
-  $('#splicing-dek').textContent = `${exact(MN.introns)} introns from ${exact(MN.transcripts)} MANE Select transcripts. The intron’s first G and T are fixed in ${pct(MN.donor[3][2] / donor[3].n)} and ${pct(MN.donor[4][3] / donor[4].n)} of them; the acceptor’s A and G in ${pct(MN.acceptor[18][0] / information(MN.acceptor)[18].n)} and ${pct(MN.acceptor[19][2] / information(MN.acceptor)[19].n)}. ${exact(c.other)} introns use other pairs.`;
+  const acceptor = information(MN.acceptor);
+  $('#splicing-dek').textContent = `The logos use ${exact(MN.introns)} introns from ${exact(MN.transcripts)} MANE Select transcripts. The first base is G in ${pct(MN.donor[3][2] / donor[3].n)} of the introns, and the second is T in ${pct(MN.donor[4][3] / donor[4].n)}. The last two bases are A in ${pct(MN.acceptor[18][0] / acceptor[18].n)} and G in ${pct(MN.acceptor[19][2] / acceptor[19].n)}. ${exact(c.other)} introns use other pairs.`;
   drawLogo('#donor-chart', 'splice-donor', MN.donor, [-3, -2, -1, 1, 2, 3, 4, 5, 6].map(signedPos), 3, '5 prime splice site logo');
   drawLogo('#acceptor-chart', 'splice-acceptor', MN.acceptor, [...Array.from({ length: 20 }, (_, i) => i - 20), 1, 2, 3].map(signedPos), 20, '3 prime splice site logo');
   const classes = Object.entries(c);
@@ -647,13 +670,13 @@ const renderSplicing = () => {
     aria: 'Introns by terminal dinucleotides',
     describe: (r) => tipLines(`${exact(r.value)} introns`, r.label, pct(r.value / MN.introns)),
   });
-  attachData('#intron-class-chart', 'intron-classes', ['Ends', 'Introns'], classes);
+  attachData('#intron-class-chart', 'intron-classes', ['Ends', 'Introns'], classes.map(([k, n]) => [k === 'other' ? 'Other' : k, n]));
 };
 
 const renderTranslation = () => {
   const k = information(MN.kozak);
   const [a, , g] = MN.kozak[3];
-  $('#translation-dek').textContent = `At −3, A in ${pct(a / k[3].n)} and G in ${pct(g / k[3].n)}; at +4, G in ${pct(MN.kozak[9][2] / k[9].n)}. ${exact(MN.nonAtg)} MANE coding sequences start with a codon other than ATG, and ${exact(MN.broken)} could not be read as a whole number of codons ending in a stop.`;
+  $('#translation-dek').textContent = `The base at −3 is A in ${pct(a / k[3].n)} of the sequences and G in ${pct(g / k[3].n)}. The base at +4 is G in ${pct(MN.kozak[9][2] / k[9].n)}. ${exact(MN.nonAtg)} MANE coding sequences start with a codon other than ATG, and ${exact(MN.broken)} do not have a whole number of codons that ends with a stop codon.`;
   drawLogo('#kozak-chart', 'kozak-context', MN.kozak, [-6, -5, -4, -3, -2, -1, 1, 2, 3, 4].map(signedPos), 6, 'Start codon context logo');
   const parts = [['TGA', 'var(--s1)'], ['TAA', 'var(--s2)'], ['TAG', 'var(--s3)']].map(([codon, color]) => ({ label: codon, value: MN.stops[codon], color }));
   waffle({ mount: $('#stop-chart'), parts, aria: 'Stop codons of MANE coding sequences' });
@@ -674,8 +697,8 @@ const renderCodons = () => {
   const arg = Object.entries(GENETIC_CODE).filter(([, aa]) => aa === 'R').map(([codon]) => [codon, cells[codon].share]).sort((x, y) => y[1] - x[1]);
   const rarest = [...sense].sort((x, y) => x.n - y.n);
   const cgRun = rarest.findIndex((c) => !c.codon.includes('CG'));
-  const cgNote = cgRun >= 2 ? ` The ${cgRun} least used codons, ${rarest.slice(0, cgRun).map((c) => c.codon).join(', ')}, all contain CG.` : '';
-  $('#codons-dek').textContent = `${exact(total)} sense codons from ${exact(MN.coding)} coding sequences. ${leu[0][0]} carries ${pct(leu[0][1])} of leucines and ${leu.at(-1)[0]} ${pct(leu.at(-1)[1])}; among arginine codons, ${arg[0][0]} ${pct(arg[0][1])} and ${arg.at(-1)[0]} ${pct(arg.at(-1)[1])}.${cgNote}`;
+  const cgNote = cgRun >= 2 ? ` The ${cgRun} least used codons (${rarest.slice(0, cgRun).map((c) => c.codon).join(', ')}) contain CG.` : '';
+  $('#codons-dek').textContent = `The table counts ${exact(total)} sense codons from ${exact(MN.coding)} coding sequences. ${leu[0][0]} codes for ${pct(leu[0][1])} of leucines and ${leu.at(-1)[0]} for ${pct(leu.at(-1)[1])}. ${arg[0][0]} codes for ${pct(arg[0][1])} of arginines and ${arg.at(-1)[0]} for ${pct(arg.at(-1)[1])}.${cgNote}`;
   codonTable({
     mount: $('#codon-chart'),
     cells,
@@ -709,7 +732,7 @@ const HPA = snapshot.expression.hpa;
 const GT = snapshot.expression.gtex;
 const uniprotEntry = (acc) => `https://www.uniprot.org/uniprotkb/${acc}/entry`;
 const proteinName = proteinLabel;
-const genesOf = (p) => (String(p.gene).includes(';') ? `Genes: ${p.gene}` : null);
+const genesOf = (p) => (String(p.gene).includes(';') ? `Genes ${String(p.gene).split(/;\s*/).filter(Boolean).join(', ')}` : null);
 const sumOf = (list) => list.reduce((a, b) => a + b, 0);
 const capped = (i, last, unit) => (i === last ? `${i + 1} or more ${unit}` : `${i + 1} ${unit}`);
 
@@ -718,7 +741,7 @@ const EXISTENCE = ['Evidence at protein level', 'Evidence at transcript level', 
 const renderProteome = () => {
   const { summary: s, edges, counts } = P.lengths;
   const [short] = P.shortest;
-  $('#proteome-dek').textContent = `Quartiles: ${exact(s.q1)}, ${exact(s.median)} and ${exact(s.q3)} amino acids; the mean is ${exact(s.mean)}. ${pct(P.existence['Evidence at protein level'] / P.count)} of entries have evidence at protein level and ${exact(P.existence.Uncertain ?? 0)} are flagged uncertain. The shortest, ${proteinName(short)}, has ${short.length}.`;
+  $('#proteome-dek').textContent = `Half of the proteins have between ${exact(s.q1)} and ${exact(s.q3)} amino acids, and the mean is ${exact(s.mean)}. The shortest, ${proteinName(short)}, has ${short.length}. ${pct(P.existence['Evidence at protein level'] / P.count)} of entries have evidence at protein level, and ${exact(P.existence.Uncertain ?? 0)} are marked as uncertain.`;
   const bins = binsOf(edges);
   const last = bins.length - 1;
   const span = (i) => (i === 0 ? `fewer than ${exact(bins[0].hi)} amino acids` : i === last ? `${exact(bins[i].lo)} or more amino acids` : `${exact(bins[i].lo)} to ${exact(bins[i].hi)} amino acids`);
@@ -757,7 +780,7 @@ const renderStructures = () => {
   const { counts, top, withAny } = P.pdb;
   const tail = counts.slice(1);
   const last = tail.length - 1;
-  $('#structures-dek').textContent = `${exact(counts[0])} reviewed proteins have no PDB entry. Of the ${exact(withAny)} that do, ${exact(counts[1])} appear in one entry and ${exact(counts.at(-1))} in 50 or more.`;
+  $('#structures-dek').textContent = `${exact(counts[0])} reviewed proteins have no PDB entry. Of the ${exact(withAny)} proteins with an entry, ${exact(counts[1])} are in one entry and ${exact(counts.at(-1))} are in 50 or more.`;
   histo({
     mount: $('#pdb-count-chart'),
     bins: tail.map((n, i) => ({ n: i + 1 })),
@@ -786,7 +809,7 @@ const renderMembrane = () => {
   const spans = tm.slice(1);
   const last = spans.length - 1;
   const [nuc] = HPA.locations;
-  $('#membrane-dek').textContent = `${exact(tm[1])} proteins have one transmembrane segment and ${exact(sumOf(tm.slice(2)))} have two or more; ${exact(tm[7])} have exactly seven. ${exact(P.signal)} carry an N-terminal signal peptide. By immunofluorescence, HPA finds ${exact(nuc.n)} proteins mainly in the ${nuc.name.toLowerCase()}.`;
+  $('#membrane-dek').textContent = `${exact(sumOf(tm.slice(2)))} proteins have two or more transmembrane segments. The most common location in the HPA immunofluorescence data is "${nuc.name}", with ${exact(nuc.n)} proteins.`;
   histo({
     mount: $('#tm-chart'),
     bins: spans.map((n, i) => ({ n: i + 1 })),
@@ -816,7 +839,7 @@ const renderMembrane = () => {
 const renderDomains = () => {
   const { top, perProtein } = P.pfam;
   const last = perProtein.length - 1;
-  $('#domains-dek').textContent = `${exact(perProtein[0])} reviewed proteins carry no Pfam domain, ${exact(perProtein[1])} carry one family and ${exact(sumOf(perProtein.slice(5)))} carry five or more. The next most common after ${top[0].short} are ${top.slice(1, 4).map((p) => `${p.short} (${exact(p.n)})`).join(', ')}.`;
+  $('#domains-dek').textContent = `${exact(perProtein[0])} reviewed proteins have no Pfam domain, ${exact(perProtein[1])} have one family and ${exact(sumOf(perProtein.slice(5)))} have five or more. The next most common families are ${andList(top.slice(1, 4).map((p) => `${p.short} (${exact(p.n)})`))}.`;
   dotplot({
     mount: $('#pfam-chart'),
     rows: top.map((p, i) => ({ key: p.id, label: p.name ?? p.id, value: p.n, hi: i === 0 })),
@@ -828,7 +851,7 @@ const renderDomains = () => {
     linkText: () => 'Open in InterPro',
     describe: (r) => {
       const p = top.find((x) => x.id === r.key);
-      return tipLines(`${exact(p.n)} proteins`, `${p.id} · ${p.short ?? ''}`, p.name);
+      return tipLines(`${exact(p.n)} proteins`, [p.id, p.short].filter(Boolean).join(', '), p.name);
     },
   });
   attachData('#pfam-chart', 'pfam-families', ['Pfam', 'Short name', 'Name', 'Proteins'], top.map((p) => [p.id, p.short, p.name, p.n]));
@@ -852,7 +875,7 @@ const PTMS = [
 
 const renderModifications = () => {
   const { share, proteins } = P.disorder;
-  $('#modifications-dek').textContent = `${exact(P.disorder.residues)} of ${exact(proteomeResidues(snapshot))} residues, in ${exact(proteins)} proteins, fall in disordered regions; ${exact(share.at(-1))} proteins are disordered over 90% or more of their length. N-linked glycans are annotated at ${exact(P.ptm.nGlyco)} sites and O-linked at ${exact(P.ptm.oGlyco)}; ${exact(P.ptm.sumo)} lysines carry a SUMO cross-link.`;
+  $('#modifications-dek').textContent = `${exact(P.disorder.residues)} of ${exact(proteomeResidues(snapshot))} residues are in disordered regions, across ${exact(proteins)} proteins. ${exact(share.at(-1))} proteins are disordered over 90% or more of their length. UniProt annotates N-linked glycans at ${exact(P.ptm.nGlyco)} sites, O-linked glycans at ${exact(P.ptm.oGlyco)} and SUMO cross-links at ${exact(P.ptm.sumo)}.`;
   histo({
     mount: $('#disorder-chart'),
     bins: share.map((n, i) => ({ lo: i / 10 })),
@@ -895,7 +918,7 @@ const renderTargets = () => {
   const kin = fam('Kinase');
   const gpcr = fam('GPCR');
   const olf = fam('oGPCR');
-  $('#targets-dek').textContent = `${pct(levels.Tclin / count)} of human proteins are approved-drug targets and ${pct(levels.Tchem / count)} have potent ligands without one. ${exact(kin.Tclin)} of ${exact(famTotal(kin))} kinases and ${exact(gpcr.Tclin)} of ${exact(famTotal(gpcr))} non-olfactory GPCRs are Tclin; ${exact(olf.Tdark)} of ${exact(famTotal(olf))} olfactory receptors are Tdark.`;
+  $('#targets-dek').textContent = `${pct(levels.Tclin / count)} of human proteins are targets of an approved drug. ${pct(levels.Tchem / count)} have potent ligands but no approved drug (Tchem). ${exact(kin.Tclin)} of ${exact(famTotal(kin))} kinases and ${exact(gpcr.Tclin)} of ${exact(famTotal(gpcr))} non-olfactory GPCRs are Tclin. ${exact(olf.Tdark)} of ${exact(famTotal(olf))} olfactory receptors are Tdark.`;
   const parts = LEVELS.map(([l, color]) => ({ label: l, value: levels[l], color }));
   waffle({ mount: $('#tdl-chart'), parts, aria: 'Human proteins by target development level' });
   attachData('#tdl-chart', 'target-development-levels', ['Level', 'Targets'], parts.map((p) => [p.label, p.value]));
@@ -911,7 +934,7 @@ const renderTargets = () => {
     tickFormat: (t) => `${t}%`,
     valueText: (r) => `${exact(famTotal(r.f))} targets`,
     aria: 'Target development level by protein family, as shares',
-    describe: (r) => tipLines(`${exact(famTotal(r.f))} targets`, r.key, ...LEVELS.map(([l]) => `${l}: ${exact(r.f[l])}, ${pct(r.f[l] / famTotal(r.f))}`)),
+    describe: (r) => tipLines(`${exact(famTotal(r.f))} targets`, r.key, ...LEVELS.map(([l]) => `${l} ${exact(r.f[l])}, ${pct(r.f[l] / famTotal(r.f))}`)),
   });
   attachData('#family-chart', 'target-levels-by-family', ['Family', 'Tclin', 'Tchem', 'Tbio', 'Tdark'], families.map((f) => [f.family, f.Tclin, f.Tchem, f.Tbio, f.Tdark]));
   halfBins('#pubmed-score-chart', 'pharos-pubmed-score', TG.pubmed, 'Targets by log PubMed score', 'log PubMed score');
@@ -923,7 +946,7 @@ const KINDS = [['enriched', 'Enriched', 'var(--s1)'], ['group', 'Group enriched'
 
 const renderSpecificity = () => {
   const c = HPA.contexts;
-  $('#specificity-dek').textContent = `The single cell type section calls ${exact(c.singleCell.enriched)} genes cell type enriched and the brain section ${exact(c.brain.enriched)} region enriched. ${exact(c.tissue.none)} genes are not detected in any tissue, and ${exact(c.blood.none)} in no immune cell type. The most cell-type-enriched genes belong to ${HPA.cellTypes[0].cell.toLowerCase()} (${exact(HPA.cellTypes[0].n)}).`;
+  $('#specificity-dek').textContent = `The single cell type section calls ${exact(c.singleCell.enriched)} genes cell type enriched, and the brain section calls ${exact(c.brain.enriched)} region enriched. ${exact(c.tissue.none)} genes are not detected in any tissue, and ${exact(c.blood.none)} are not detected in any immune cell type. The cell type with the most enriched genes is ${lower(HPA.cellTypes[0].cell)}, with ${exact(HPA.cellTypes[0].n)}.`;
   hbars({
     mount: $('#contexts-chart'),
     rows: CONTEXTS.map(([key, label]) => ({ key, label, values: c[key] })),
@@ -931,7 +954,7 @@ const renderSpecificity = () => {
     aria: 'Genes by specificity call in six HPA sections',
     describe: (r) => {
       const total = sumOf(Object.values(r.values));
-      return tipLines(`${exact(total)} genes`, r.label, ...KINDS.map(([k, label]) => `${label}: ${exact(r.values[k])}, ${pct(r.values[k] / total)}`));
+      return tipLines(`${exact(total)} genes`, r.label, ...KINDS.map(([k, label]) => `${label} ${exact(r.values[k])}, ${pct(r.values[k] / total)}`));
     },
   });
   attachData('#contexts-chart', 'hpa-specificity', ['Section', ...KINDS.map(([, label]) => label)], CONTEXTS.map(([key, label]) => [label, ...KINDS.map(([k]) => c[key][k])]));
@@ -958,7 +981,7 @@ const renderGtex = () => {
   const bySpecific = [...tissues].sort((a, b) => b.specific - a.specific);
   const eq = tissues.filter((t) => t.eGenes && t.samples);
   const r = pearson(eq.map((t) => t.samples), eq.map((t) => t.eGenes));
-  $('#gtex-dek').textContent = `${exact(GT.genes)} genes in the median expression table, ${exact(GT.correlated)} of them at 1 TPM in at least one tissue. ${exact(bySpecific[0].specific)} genes are at least five times higher in ${bySpecific[0].name.toLowerCase()} than in any other tissue; ${bySpecific[1].name.toLowerCase()} is next with ${exact(bySpecific[1].specific)}. Across ${eq.length} tissues with eQTL results, eGene count and sample size correlate with r = ${r.toFixed(2)}.`;
+  $('#gtex-dek').textContent = `The median expression table has ${exact(GT.genes)} genes, and ${exact(GT.correlated)} of them reach 1 TPM in at least one tissue. ${exact(bySpecific[0].specific)} genes are at least five times higher in ${bySpecific[0].name} than in any other tissue, and ${exact(bySpecific[1].specific)} are in ${bySpecific[1].name}. Across ${eq.length} tissues with eQTL results, the correlation of eGene count and sample size is r = ${r.toFixed(2)}.`;
   const names = tissues.map((t) => shortTissue(t.name));
   const off = GT.correlation.flatMap((row, i) => row.filter((_, j) => j !== i)).sort((a, b) => a - b);
   const lo = off[Math.floor(off.length * 0.02)];
@@ -1012,7 +1035,7 @@ const SECRETOME_ORDER = (a, b) => b[1] - a[1];
 const renderPlasma = () => {
   const { blood } = HPA;
   const bins = binsOf(blood.edges);
-  $('#plasma-dek').textContent = `${exact(blood.im.count)} proteins have an immunoassay level and ${exact(blood.ms.count)} a mass spectrometry level; ${exact(blood.im.count + blood.ms.count - blood.proteins)} have both. ${exact(HPA.secretome['Secreted to blood'] ?? 0)} genes are classed as secreted to blood.`;
+  $('#plasma-dek').textContent = `${exact(blood.im.count)} proteins have an immunoassay level, ${exact(blood.ms.count)} have a mass spectrometry level and ${exact(blood.im.count + blood.ms.count - blood.proteins)} have both. HPA classes ${exact(HPA.secretome['Secreted to blood'] ?? 0)} genes as secreted to blood.`;
   histo({
     mount: $('#plasma-chart'),
     bins,
@@ -1021,20 +1044,20 @@ const renderPlasma = () => {
       { key: 'ms', label: 'Mass spectrometry', color: 'var(--s2)', values: blood.ms.counts },
     ],
     tickEvery: 1,
-    tickLabel: (b, i) => (i % 3 === 0 ? perLitre(b.lo) : null),
+    tickLabel: (b, i) => (i % 3 === 0 ? perLiter(b.lo) : null),
     aria: 'Proteins by plasma concentration and method',
-    describe: (i) => tipLines(`${perLitre(bins[i].lo)} to ${perLitre(bins[i].hi)}`, 'plasma concentration', `Immunoassay: ${exact(blood.im.counts[i])} proteins`, `Mass spectrometry: ${exact(blood.ms.counts[i])} proteins`),
+    describe: (i) => tipLines(`${perLiter(bins[i].lo)} to ${perLiter(bins[i].hi)}`, 'plasma concentration', `${exact(blood.im.counts[i])} proteins by immunoassay`, `${exact(blood.ms.counts[i])} proteins by mass spectrometry`),
   });
   attachData('#plasma-chart', 'plasma-concentrations', ['From pg per L', 'To pg per L', 'Immunoassay', 'Mass spectrometry'], bins.map((b, i) => [b.lo, b.hi, blood.im.counts[i], blood.ms.counts[i]]));
   dotplot({
     mount: $('#plasma-top-chart'),
     rows: blood.top.map((p, i) => ({ key: p.gene, label: p.gene, value: plasmaLevel(p), hi: i === 0 })),
-    format: perLitre,
-    tickFormat: perLitre,
+    format: perLiter,
+    tickFormat: perLiter,
     aria: 'Proteins with the highest plasma concentration',
     describe: (r) => {
       const p = blood.top.find((x) => x.gene === r.key);
-      return tipLines(perLitre(r.value), p.gene, p.im ? `Immunoassay: ${perLitre(p.im)}` : 'No immunoassay level', p.ms ? `Mass spectrometry: ${perLitre(p.ms)}` : 'No mass spectrometry level');
+      return tipLines(perLiter(r.value), p.gene, p.im ? `${perLiter(p.im)} by immunoassay` : 'No immunoassay level', p.ms ? `${perLiter(p.ms)} by mass spectrometry` : 'No mass spectrometry level');
     },
   });
   attachData('#plasma-top-chart', 'plasma-top-proteins', ['Gene', 'Immunoassay pg per L', 'Mass spectrometry pg per L'], blood.top.map((p) => [p.gene, p.im, p.ms]));
@@ -1062,14 +1085,14 @@ const wholeRange = (b, unit) => {
 };
 
 const CHANNEL_NAMES = {
-  textmining: 'Text mining', coexpression: 'Co-expression', experimental: 'Experiments', database: 'Curated databases', neighborhood: 'Gene neighbourhood', cooccurence: 'Co-occurrence', fusion: 'Gene fusion',
+  textmining: 'Text mining', coexpression: 'Co-expression', experimental: 'Experiments', database: 'Curated databases', neighborhood: 'Gene neighborhood', cooccurence: 'Co-occurrence', fusion: 'Gene fusion',
 };
 
 const renderInteractions = () => {
   const { degree, edges, physical } = NET;
   const counts = trimmed(degree.counts);
   const bins = binsOf(degree.edges).slice(0, counts.length);
-  $('#interactions-dek').textContent = `${exact(edges.all)} human protein pairs carry a STRING score; ${exact(edges.medium)} reach 0.4 and ${exact(edges.highest)} reach 0.9. At 0.7 the median protein has ${exact(degree.summary.median)} partners and ${exact(degree.counts[0])} have one. The physical subnetwork, limited to evidence that proteins bind, holds ${exact(physical.edges.high)} links at 0.7 among ${exact(physical.proteins.high)} proteins.`;
+  $('#interactions-dek').textContent = `${exact(edges.all)} human protein pairs have a STRING score. ${exact(edges.medium)} reach 0.4 and ${exact(edges.highest)} reach 0.9. At 0.7, the median protein has ${exact(degree.summary.median)} partners, and ${exact(degree.counts[0])} proteins have one. The physical subnetwork uses only evidence that proteins bind. It has ${exact(physical.edges.high)} links at 0.7 among ${exact(physical.proteins.high)} proteins.`;
   histo({
     mount: $('#degree-chart'),
     bins,
@@ -1098,9 +1121,9 @@ const renderInteractions = () => {
     segments: [{ key: 'only', label: 'This channel only', color: 'var(--s1)' }, { key: 'shared', label: 'With other channels', color: 'var(--data-2)' }],
     labelShare: 0.3,
     aria: 'High-confidence links by evidence channel',
-    describe: (r) => tipLines(`${exact(NET.channels[r.key])} links`, r.label, `${exact(NET.only[r.key])} rest on this channel alone`, pct(NET.channels[r.key] / edges.high)),
+    describe: (r) => tipLines(`${exact(NET.channels[r.key])} links`, r.label, `${exact(NET.only[r.key])} have only this channel`, pct(NET.channels[r.key] / edges.high)),
   });
-  attachData('#channel-chart', 'string-channels', ['Channel', 'Links at 0.7 with this channel', 'Links on this channel alone'], channels.map((c) => [CHANNEL_NAMES[c], NET.channels[c], NET.only[c]]));
+  attachData('#channel-chart', 'string-channels', ['Channel', 'Links at 0.7 with this channel', 'Links with only this channel'], channels.map((c) => [CHANNEL_NAMES[c], NET.channels[c], NET.only[c]]));
   const scoreBins = binsOf(NET.scores.edges);
   const CUTS = [150, 400, 700, 900];
   histo({
@@ -1121,7 +1144,7 @@ const reactomeLink = (id) => `https://reactome.org/PathwayBrowser/#/${id}`;
 const renderPathways = () => {
   const tops = RX.topLevel;
   const ev = RX.evidence;
-  $('#pathways-dek').textContent = `The hierarchy runs ${RX.depth.length} levels deep, from ${exact(RX.depth[0])} top-level pathways down. ${exact(RX.breadth[1])} proteins sit under a single top-level pathway and ${exact(sumOf(RX.breadth.slice(5)))} under five or more. ${pct((ev.TAS ?? 0) / sumOf(Object.values(ev)))} of the human mappings are curated (TAS); the rest are inferred from other species (IEA).`;
+  $('#pathways-dek').textContent = `The hierarchy has ${RX.depth.length} levels. ${exact(RX.breadth[1])} proteins are in one top-level pathway and ${exact(sumOf(RX.breadth.slice(5)))} are in five or more. ${pct((ev.TAS ?? 0) / sumOf(Object.values(ev)))} of the human mappings are curated (TAS). The others are inferred from other species (IEA).`;
   dotplot({
     mount: $('#toplevel-chart'),
     rows: tops.map((t, i) => ({ key: t.id, label: t.name, value: t.proteins, hi: i === 0 })),
@@ -1133,7 +1156,7 @@ const renderPathways = () => {
     linkText: () => 'Open in Reactome',
     describe: (r) => {
       const t = tops.find((x) => x.id === r.key);
-      return tipLines(`${exact(t.proteins)} proteins`, t.name, `${exact(t.pathways)} pathways, itself included`);
+      return tipLines(`${exact(t.proteins)} proteins`, t.name, `${exact(t.pathways)} pathways, including itself`);
     },
   });
   attachData('#toplevel-chart', 'reactome-top-level', ['Pathway', 'Reactome ID', 'Proteins', 'Pathways below and including'], tops.map((t) => [t.name, t.id, t.proteins, t.pathways]));
@@ -1200,7 +1223,7 @@ const renderOntology = () => {
   const ns = GO.namespaces;
   const others = Object.entries(GO.types).filter(([t]) => t !== 'protein');
   const rnas = sumOf(others.filter(([t]) => /RNA/.test(t)).map(([, n]) => n));
-  $('#ontology-dek').textContent = `The ontology (release ${GO.release}) holds ${exact(ns.biological_process)} biological process, ${exact(ns.molecular_function)} molecular function and ${exact(ns.cellular_component)} cellular component terms, plus ${exact(GO.obsolete)} obsolete ones. Besides proteins, the human file annotates ${exact(rnas)} RNAs and ${exact(GO.types.protein_complex ?? 0)} protein complexes. ${exact(GO.not)} annotations say a product does NOT have a function. The most used evidence code is ${GO.codes[0].code}, ${exact(GO.codes[0].n)} times.`;
+  $('#ontology-dek').textContent = `The ontology (release ${GO.release}) holds ${exact(ns.biological_process)} biological process, ${exact(ns.molecular_function)} molecular function and ${exact(ns.cellular_component)} cellular component terms, and ${exact(GO.obsolete)} obsolete terms. The human file also annotates ${exact(rnas)} RNAs and ${exact(GO.types.protein_complex ?? 0)} protein complexes. ${exact(GO.not)} annotations have the NOT qualifier, which means that the product does not have the function. The most used evidence code is ${GO.codes[0].code}, with ${exact(GO.codes[0].n)} annotations.`;
   hbars({
     mount: $('#go-evidence-chart'),
     rows: ASPECT_NAMES.map(([key, label]) => ({ key, label, values: GO.byAspect[key] })),
@@ -1209,7 +1232,7 @@ const renderOntology = () => {
     aria: 'GO annotations by aspect and evidence',
     describe: (r) => {
       const total = sumOf(Object.values(r.values));
-      return tipLines(`${exact(total)} annotations`, r.label, ...GO_GROUPS.map(([k, label]) => `${label}: ${exact(r.values[k])}, ${pct(r.values[k] / total)}`));
+      return tipLines(`${exact(total)} annotations`, r.label, ...GO_GROUPS.map(([k, label]) => `${label} ${exact(r.values[k])}, ${pct(r.values[k] / total)}`));
     },
   });
   attachData('#go-evidence-chart', 'go-evidence', ['Aspect', ...GO_GROUPS.map(([, label]) => label)], ASPECT_NAMES.map(([key, label]) => [label, ...GO_GROUPS.map(([k]) => GO.byAspect[key][k])]));
@@ -1280,7 +1303,7 @@ const renderCcres = () => {
   const extra = Object.keys(classes).filter((k) => !CCRE_CLASSES.some(([key]) => key === k)).map((k) => [k, k, 'var(--muted)']);
   const list = [...known, ...extra];
   const bp = sumOf(Object.values(classes).map((c) => c.bp));
-  $('#ccres-dek').textContent = `Together they span ${bases(bp)}. Every element is ${widths.summary.min} to ${widths.summary.max} bp wide, median ${exact(widths.summary.median)}. ${exact(classes.PLS?.count ?? 0)} are promoter-like, and ${exact(classes['CA-CTCF']?.count ?? 0)} are accessible sites whose only other mark is CTCF binding.`;
+  $('#ccres-dek').textContent = `The elements span ${bases(bp)} in total. They are ${widths.summary.min} to ${widths.summary.max} bp wide, with a median of ${exact(widths.summary.median)} bp. ${exact(classes.PLS?.count ?? 0)} are promoter-like, and ${exact(classes['CA-CTCF']?.count ?? 0)} are accessible sites whose only other mark is CTCF binding.`;
   dotplot({
     mount: $('#ccre-class-chart'),
     rows: list.map(([key, label], i) => ({ key, label, value: classes[key].count, hi: i === 2 })),
@@ -1318,7 +1341,7 @@ const renderCcres = () => {
     labelShare: 0.05,
     rowH: 18,
     aria: 'cCREs per sequenced megabase by chromosome and class',
-    describe: (r) => tipLines(`${exact(sumOf(Object.values(r.values)))} cCREs per Mb`, `chromosome ${r.key}`, ...list.map(([k, label]) => `${label}: ${r.values[k].toFixed(1)}`)),
+    describe: (r) => tipLines(`${exact(sumOf(Object.values(r.values)))} cCREs per Mb`, `chromosome ${r.key}`, ...list.map(([k, label]) => `${label} ${r.values[k].toFixed(1)}`)),
   });
   attachData('#ccre-density-chart', 'ccre-density', ['Chromosome', ...list.map(([k]) => `${k} per Mb`)], rows.map((r) => [r.key, ...list.map(([k]) => Number(r.values[k].toFixed(2)))]));
 };
@@ -1330,7 +1353,9 @@ const renderCpgIslands = () => {
   const rows = [['all', 'All MANE Select', { genes: p.tss, inIsland: p.inIsland }], ...cats.map(([k, v]) => [k, k, v])];
   const low = p.bySpecificity['Low tissue specificity'];
   const enriched = p.bySpecificity['Tissue enriched'];
-  $('#cpgislands-dek').textContent = `Islands have a median length of ${exact(cpg.lengths.summary.median)} bp; the longest runs ${exact(cpg.lengths.summary.max)}.${low && enriched ? ` ${pct(low.inIsland / low.genes)} of genes with low tissue specificity start in an island, against ${pct(enriched.inIsland / enriched.genes)} of tissue-enriched genes.` : ''} Chromosome 19 carries ${(cpg.byChrom['19'] / sequencedMb('19')).toFixed(1)} islands per sequenced megabase.`;
+  const dens = NUCLEAR.filter((c) => cpg.byChrom[c.chrom] && sequencedMb(c.chrom)).map((c) => ({ chrom: c.chrom, n: cpg.byChrom[c.chrom], perMb: cpg.byChrom[c.chrom] / sequencedMb(c.chrom) }));
+  const top = dens.reduce((x, y) => (y.perMb > x.perMb ? y : x));
+  $('#cpgislands-dek').textContent = `The median length of the islands is ${exact(cpg.lengths.summary.median)} bp, and the longest has ${exact(cpg.lengths.summary.max)} bp.${low && enriched ? ` ${pct(low.inIsland / low.genes)} of genes with low tissue specificity start in an island. For tissue-enriched genes, the share is ${pct(enriched.inIsland / enriched.genes)}.` : ''} Chromosome ${top.chrom} has the most islands per sequenced megabase, ${top.perMb.toFixed(1)}.`;
   hbars({
     mount: $('#cpg-promoter-chart'),
     rows: rows.map(([key, label, v]) => ({
@@ -1359,8 +1384,6 @@ const renderCpgIslands = () => {
     describe: (i) => tipLines(`${exact(lCounts[i])} islands`, `${exact(lBins[i].lo)} to ${exact(lBins[i].hi)} bp`),
   });
   attachData('#cpg-length-chart', 'cpg-island-lengths', ['Length from', 'Length to', 'Islands'], lBins.map((bin, i) => [Math.round(bin.lo), Math.round(bin.hi), lCounts[i]]));
-  const dens = NUCLEAR.filter((c) => cpg.byChrom[c.chrom] && sequencedMb(c.chrom)).map((c) => ({ chrom: c.chrom, n: cpg.byChrom[c.chrom], perMb: cpg.byChrom[c.chrom] / sequencedMb(c.chrom) }));
-  const top = dens.reduce((x, y) => (y.perMb > x.perMb ? y : x));
   dotplot({
     mount: $('#cpg-density-chart'),
     rows: dens.map((d) => ({
@@ -1409,7 +1432,7 @@ const renderTrna = () => {
   const r = pearson(pairs.map((x) => x.perK), pairs.map((x) => x.copies));
   const zero = pairs.filter((x) => !x.copies);
   const [first, second] = Object.entries(TR.byChrom).sort((x, y) => y[1] - x[1]);
-  $('#trna-dek').textContent = `Across the 61 sense codons, codon use and exact-match tRNA gene copies correlate with Pearson r = ${r.toFixed(2)}. The codons without an exact match are ${zero.map((x) => x.codon).join(', ')}. Chromosome ${first[0]} carries ${exact(first[1])} of the genes and chromosome ${second[0]} ${exact(second[1])}.`;
+  $('#trna-dek').textContent = `Across the ${pairs.length} sense codons, the Pearson correlation of codon use and exact-match tRNA gene copies is ${r.toFixed(2)}. The codons without an exact match are ${andList(zero.map((x) => x.codon))}. Chromosome ${first[0]} has ${exact(first[1])} of the genes, and chromosome ${second[0]} has ${exact(second[1])}.`;
   scatter({
     mount: $('#trna-codon-chart'),
     points: pairs.map((x) => ({ ...x, key: x.codon, x: Number(x.perK.toFixed(2)), y: x.copies, hi: !x.copies })),
@@ -1419,7 +1442,7 @@ const renderTrna = () => {
     yLabel: 'tRNA genes with the pairing anticodon',
     trend: fit,
     aria: 'tRNA gene copies against codon usage',
-    describe: (pt) => tipLines(`${pt.copies} tRNA genes`, `${pt.codon}, ${pt.aa}; anticodon ${pt.anticodon}`, `${pt.perK.toFixed(1)} per thousand codons`),
+    describe: (pt) => tipLines(`${pt.copies} tRNA ${pt.copies === 1 ? 'gene' : 'genes'}`, `${pt.codon} (${pt.aa}) with anticodon ${pt.anticodon}`, `${pt.perK.toFixed(1)} per thousand codons`),
   });
   attachData('#trna-codon-chart', 'trna-codons', ['Codon', 'Amino acid', 'Anticodon', 'Per thousand codons', 'tRNA genes'], pairs.map((x) => [x.codon, x.aa, x.anticodon, Number(x.perK.toFixed(3)), x.copies]));
   const iso = Object.entries(TR.isotypes).sort((x, y) => y[1] - x[1]);
@@ -1450,7 +1473,7 @@ const renderTrna = () => {
 
 const renderEncode = () => {
   const share = (list, name) => (list.find((x) => x.name === name)?.n ?? 0) / ENC.total;
-  $('#encode-dek').textContent = `${pct(share(ENC.biosamples, 'cell line'))} of the experiments use cell lines and ${pct(share(ENC.biosamples, 'tissue'))} tissues. The fourth phase, ENCODE4, released ${exact(ENC.phases.find((x) => x.name === 'ENCODE4')?.n ?? 0)} of them. Histone and transcription factor ChIP-seq together account for ${exact(sumOf(ENC.assays.filter((x) => /^(TF|Histone) ChIP-seq$/.test(x.name)).map((x) => x.n)))}.`;
+  $('#encode-dek').textContent = `${pct(share(ENC.biosamples, 'cell line'))} of the experiments use cell lines, and ${pct(share(ENC.biosamples, 'tissue'))} use tissues. The fourth phase, ENCODE4, released ${exact(ENC.phases.find((x) => x.name === 'ENCODE4')?.n ?? 0)} experiments. Histone and transcription factor ChIP-seq account for ${exact(sumOf(ENC.assays.filter((x) => /^(TF|Histone) ChIP-seq$/.test(x.name)).map((x) => x.n)))} experiments in total.`;
   const ranked = (sel, name, list, aria, scale, labelShare) => {
     dotplot({
       mount: $(sel),
@@ -1486,7 +1509,7 @@ const renderMito = () => {
   const loop = dloop.map(([start, end]) => ({
     key: 'D-loop', name: 'D-loop', start, end, kind: 'dloop', strand: '+', product: 'control region', label: end - start > 400 ? 'D-loop' : null,
   }));
-  $('#mito-dek').textContent = `The sequence is ${gcPct((mt.C + mt.G) / acgtOf(mt))} G and C. ${minus.length} genes, ${minus.map((g) => g.name).join(', ')}, lie on the minus strand of the reference; the rest on the plus strand. gnomAD v3.1 calls ${exact(v.variants)} variants across ${exact(v.samples)} samples; ${exact(v.homoplasmic)} are seen homoplasmic in someone and ${exact(v.heteroplasmicOnly)} only as heteroplasmy.`;
+  $('#mito-dek').textContent = `The GC content of the sequence is ${gcPct((mt.C + mt.G) / acgtOf(mt))}. ${minus.length} genes (${minus.map((g) => g.name).join(', ')}) are on the minus strand of the reference, and the others are on the plus strand. gnomAD v3.1 calls ${exact(v.variants)} variants across ${exact(v.samples)} samples. ${exact(v.homoplasmic)} of them are homoplasmic in at least one sample, and ${exact(v.heteroplasmicOnly)} are seen only as heteroplasmy.`;
   genomeMap({
     mount: $('#mito-map-chart'),
     length,
@@ -1494,9 +1517,9 @@ const renderMito = () => {
     lanes: [{ key: '+', label: '+', features: [...features('+'), ...loop] }, { key: '-', label: '−', features: features('-') }],
     kinds: MT_KINDS,
     aria: 'Map of the mitochondrial genome',
-    describe: (f) => tipLines(f.name, f.product ?? f.kind, `positions ${exact(f.start)} to ${exact(f.end)}, ${exact(f.end - f.start + 1)} bp`, `${f.strand === '-' ? 'minus' : 'plus'} strand of the reference`, f.kind === 'dloop' ? null : { href: `https://www.ncbi.nlm.nih.gov/gene/?term=MT-${f.name}`, text: 'Search NCBI Gene' }),
+    describe: (f) => tipLines(f.name, f.product ?? f.kind, `positions ${exact(f.start)} to ${exact(f.end)}, ${exact(f.end - f.start + 1)} bp`, `${f.strand === '-' ? 'minus' : 'plus'} strand of the reference`, f.kind === 'dloop' ? null : { href: `https://www.ncbi.nlm.nih.gov/gene/?term=${encodeURIComponent(`${f.name}[gene] AND human[orgn]`)}`, text: 'Search NCBI Gene' }),
   });
-  attachData('#mito-map-chart', 'mitochondrial-genes', ['Gene', 'Kind', 'Product', 'Start', 'End', 'Strand'], [...genes.map((g) => [g.name, g.kind, g.product, g.start, g.end, g.strand]), ...loop.map((l) => [l.name, 'control region', l.product, l.start, l.end, '+'])]);
+  attachData('#mito-map-chart', 'mitochondrial-genes', ['Gene', 'Kind', 'Product', 'Start', 'End', 'Strand'], [...genes.map((g) => [g.name, MT_KINDS.find((k) => k.key === g.kind)?.label ?? g.kind, g.product, g.start, g.end, g.strand]), ...loop.map((l) => [l.name, 'D-loop', l.product, l.start, l.end, '+'])]);
   const totals = v.bins.map((b) => b.hom + b.het);
   histo({
     mount: $('#mito-variant-chart'),
@@ -1506,9 +1529,9 @@ const renderMito = () => {
     tickEvery: 20,
     tickLabel: (b) => shortBases(b.lo),
     aria: 'gnomAD mitochondrial variants per 100 bp',
-    describe: (i) => tipLines(`${exact(totals[i])} variants`, `positions ${exact(i * 100 + 1)} to ${exact(Math.min((i + 1) * 100, length))}`, `${exact(v.bins[i].hom)} seen homoplasmic`, `${exact(v.bins[i].het)} only heteroplasmic`),
+    describe: (i) => tipLines(`${exact(totals[i])} variants`, `positions ${exact(i * 100 + 1)} to ${exact(Math.min((i + 1) * 100, length))}`, `${exact(v.bins[i].hom)} homoplasmic in at least one sample`, `${exact(v.bins[i].het)} only heteroplasmic`),
   });
-  attachData('#mito-variant-chart', 'mitochondrial-variants-per-100bp', ['From', 'To', 'Homoplasmic in someone', 'Only heteroplasmic'], v.bins.map((b, i) => [i * 100 + 1, Math.min((i + 1) * 100, length), b.hom, b.het]));
+  attachData('#mito-variant-chart', 'mitochondrial-variants-per-100bp', ['From', 'To', 'Homoplasmic in at least one sample', 'Only heteroplasmic'], v.bins.map((b, i) => [i * 100 + 1, Math.min((i + 1) * 100, length), b.hom, b.het]));
   const name = (t) => `m.${t.pos}${t.ref}>${t.alt}`;
   dotplot({
     mount: $('#mito-top-chart'),
@@ -1560,7 +1583,8 @@ const renderCensat = () => {
   const t2tLength = A.t2t.chromosomes.filter((c) => c.chrom !== 'MT').reduce((n, c) => n + c.length, 0);
   const all = satGroups(classes);
   const hor = [...ST.censat.arrays.hor].sort((a, b) => b.bp - a.bp);
-  $('#censat-dek').textContent = `Satellites make up ${pct(total / t2tLength)} of T2T-CHM13, and the transition regions between arrays another ${bases(transition)}. Active HOR arrays run from ${bases(hor.at(-1).bp)} on chromosome ${hor.at(-1).chrom} to ${bases(hor[0].bp)} on chromosome ${hor[0].chrom}. HSat3 is the largest family after α-satellite HORs, ${bases(all.hsat3)}.`;
+  const groups = SAT_GROUPS.filter(([key]) => all[key] > 0).sort((a, b) => all[b[0]] - all[a[0]]);
+  $('#censat-dek').textContent = `Satellites make up ${pct(total / t2tLength)} of T2T-CHM13, and the transition regions between arrays have another ${bases(transition)}. The smallest active HOR array is on chromosome ${hor.at(-1).chrom}, with ${bases(hor.at(-1).bp)}. The two largest families are ${groups.slice(0, 2).map(([key, label]) => `${label} (${bases(all[key])})`).join(' and ')}.`;
   const chroms = A.t2t.chromosomes.filter((c) => c.chrom !== 'MT');
   hbars({
     mount: $('#censat-chart'),
@@ -1571,13 +1595,12 @@ const renderCensat = () => {
     format: (v) => `${v.toFixed(1)} Mb`,
     tickFormat: (t) => `${t} Mb`,
     aria: 'Satellite arrays per T2T-CHM13 chromosome by family',
-    describe: (r) => tipLines(`${sumOf(Object.values(r.values)).toFixed(2)} Mb of satellites`, `chromosome ${r.key}`, ...SAT_GROUPS.filter(([key]) => r.values[key] > 0).map(([key, label]) => `${label}: ${r.values[key].toFixed(2)} Mb`)),
+    describe: (r) => tipLines(`${sumOf(Object.values(r.values)).toFixed(2)} Mb of satellites`, `chromosome ${r.key}`, ...SAT_GROUPS.filter(([key]) => r.values[key] > 0).map(([key, label]) => `${label} ${r.values[key].toFixed(2)} Mb`)),
   });
-  attachData('#censat-chart', 'satellites-by-chromosome', ['Chromosome', ...SAT_GROUPS.map(([key]) => `${key} bp`)], chroms.map((c) => {
+  attachData('#censat-chart', 'satellites-by-chromosome', ['Chromosome', ...SAT_GROUPS.map(([, label]) => `${label} (bp)`)], chroms.map((c) => {
     const g = satGroups(byChrom[c.chrom]);
     return [c.chrom, ...SAT_GROUPS.map(([key]) => g[key])];
   }));
-  const groups = SAT_GROUPS.filter(([key]) => all[key] > 0).sort((a, b) => all[b[0]] - all[a[0]]);
   dotplot({
     mount: $('#censat-class-chart'),
     rows: groups.map(([key, label], i) => ({ key, label, value: all[key], hi: i === 0 })),
@@ -1599,7 +1622,7 @@ const renderCensat = () => {
     valueText: (r) => `${(r.a / 1000).toFixed(1)} and ${(r.b / 1000).toFixed(1)} kb`,
     tickFormat: (t) => `${t / 1000} kb`,
     aria: 'Telomere lengths at both ends of each chromosome',
-    describe: (r) => tipLines(`p ${exact(r.a)} bp, q ${exact(r.b)} bp`, `chromosome ${r.key} telomeres`),
+    describe: (r) => tipLines(`${exact(r.a)} bp on the p arm, ${exact(r.b)} bp on the q arm`, `telomeres of chromosome ${r.key}`),
   });
   attachData('#telomere-chart', 't2t-telomeres', ['Chromosome', 'p-arm telomere bp', 'q-arm telomere bp'], ST.telomeres.map((t) => [t.chrom, t.p, t.q]));
 };
@@ -1638,7 +1661,7 @@ const renderSexchrom = () => {
   const y2 = A.t2t.chromosomes.find((c) => c.chrom === 'Y').length;
   const par1 = PARS[0].x[1] - PARS[0].x[0] + 1;
   const par2 = PARS[1].x[1] - PARS[1].x[0] + 1;
-  $('#sexchrom-dek').textContent = `PAR1 spans ${bases(par1)} at the tips of Xp and Yp and PAR2 ${bases(par2)} at the tips of Xq and Yq. Y is ${bases(xy[1].length)} long in GRCh38 and ${bases(y2)} in T2T-CHM13, which resolves its heterochromatin as ${bases(ySat.hsat3)} of HSat3 and ${bases(ySat.hsat1)} of HSat1. X carries ${exact(rows[0].values.protein)} protein-coding genes against an autosome mean of ${exact(mean.protein)}.`;
+  $('#sexchrom-dek').textContent = `PAR1 spans ${bases(par1)} at the tips of Xp and Yp, and PAR2 spans ${bases(par2)} at the tips of Xq and Yq. Chromosome Y has ${bases(xy[1].length)} in GRCh38 and ${bases(y2)} in T2T-CHM13. Its heterochromatin in T2T-CHM13 has ${bases(ySat.hsat3)} of HSat3 and ${bases(ySat.hsat1)} of HSat1. An autosome has ${exact(mean.protein)} protein-coding genes on average.`;
   ideogram({
     mount: $('#par-chart'),
     chromosomes: xy,
@@ -1655,7 +1678,7 @@ const renderSexchrom = () => {
     labelShare: 0.26,
     format: (v) => exact(v),
     aria: 'Genes on X, Y and an average autosome by type',
-    describe: (r) => tipLines(`${exact(sumOf(Object.values(r.values)))} genes`, r.label, ...BIOTYPE_GROUPS.map(([key, label]) => `${label}: ${exact(r.values[key])}`)),
+    describe: (r) => tipLines(`${exact(sumOf(Object.values(r.values)))} genes`, r.label, ...BIOTYPE_GROUPS.map(([key, label]) => `${label} ${exact(r.values[key])}`)),
   });
   attachData('#xy-genes-chart', 'x-y-genes', ['Chromosome', ...BIOTYPE_GROUPS.map(([, label]) => label)], rows.map((r) => [r.label, ...BIOTYPE_GROUPS.map(([key]) => Math.round(r.values[key]))]));
   const satTotal = sumOf(Object.values(ySat));
@@ -1677,7 +1700,7 @@ const renderDbsnp = () => {
   const d = VR.dbsnp;
   const rows = NUCLEAR.filter((c) => d.byChrom[c.chrom] && sequencedMb(c.chrom)).map((c) => ({ chrom: c.chrom, n: d.byChrom[c.chrom], perKb: d.byChrom[c.chrom] / (sequencedMb(c.chrom) * 1000) }));
   const mt = sequencedMb('MT');
-  $('#dbsnp-dek').textContent = `Chromosome Y has ${(rows.find((r) => r.chrom === 'Y')?.perKb ?? 0).toFixed(1)} records per sequenced kilobase and the mitochondrial genome ${mt ? (d.byChrom.MT / (mt * 1000)).toFixed(0) : '—'}. ${exact(d.other.PAR ?? 0)} records sit in the pseudoautosomal regions and ${exact(d.other['Not On'] ?? 0)} on no assembled sequence.`;
+  $('#dbsnp-dek').textContent = `Chromosome Y has ${(rows.find((r) => r.chrom === 'Y')?.perKb ?? 0).toFixed(1)} records per sequenced kilobase${mt ? `, and the mitochondrial genome has ${(d.byChrom.MT / (mt * 1000)).toFixed(0)}` : ''}. ${exact(d.other.PAR ?? 0)} records are in the pseudoautosomal regions, and ${exact(d.other['Not On'] ?? 0)} are on no assembled sequence.`;
   const top = rows.reduce((a, b) => (b.perKb > a.perKb ? b : a));
   dotplot({
     mount: $('#dbsnp-density-chart'),
@@ -1706,7 +1729,8 @@ const renderDbsnp = () => {
   attachData('#dbsnp-status-chart', 'dbsnp-status', ['Status', 'Records'], status);
 };
 
-const CLINICAL = [['pathogenic', 'Pathogenic or likely'], ['benign', 'Benign or likely'], ['uncertain', 'Uncertain'], ['conflicting', 'Conflicting'], ['other', 'Other assertions']];
+const andList = (list) => (list.length > 1 ? `${list.slice(0, -1).join(', ')} and ${list.at(-1)}` : String(list[0] ?? ''));
+const CLINICAL = [['pathogenic', 'Pathogenic or likely pathogenic'], ['benign', 'Benign or likely benign'], ['uncertain', 'Uncertain'], ['conflicting', 'Conflicting'], ['other', 'Other assertions']];
 
 const renderSv = () => {
   const s = VR.sv;
@@ -1715,9 +1739,8 @@ const renderSv = () => {
   const edges = s.sizes[sized[0][0]].edges;
   const bins = binsOf(edges);
   const gaps = SV_CLASSES.map(([k, label]) => [label, NUCLEAR.filter((c) => s.byChrom[c.chrom] && !s.byChrom[c.chrom][k]).map((c) => c.chrom)]).filter(([, list]) => list.length);
-  const listed = (list) => (list.length > 1 ? `${list.slice(0, -1).join(', ')} and ${list.at(-1)}` : list[0]);
-  const gapNote = gaps.map(([label, list]) => ` The published ${label.toLowerCase()} set has no records on chromosome${list.length > 1 ? 's' : ''} ${listed(list)}.`).join('');
-  $('#sv-dek').textContent = `Median lengths: ${sized.map(([k, label]) => `${label.toLowerCase()} ${bases(s.sizes[k].summary.median)}`).join(', ')}. ${exact(s.mobile.Alu.insertion)} SVs are typed as Alu insertions and ${exact(s.mobile.L1.insertion)} as L1 insertions. ${exact(s.clinical.pathogenic)} carry a pathogenic or likely pathogenic assertion, ${pct(s.clinical.pathogenic / total)} of the ${exact(total)}.${gapNote}`;
+  const gapNote = gaps.map(([label, list]) => ` The published set of ${lower(label)} has no records on chromosome${list.length > 1 ? 's' : ''} ${andList(list)}.`).join('');
+  $('#sv-dek').textContent = `The median length is ${andList(sized.map(([k, label]) => `${bases(s.sizes[k].summary.median)} for ${lower(label)}`))}. ${exact(s.mobile.Alu.insertion)} SVs are typed as Alu insertions and ${exact(s.mobile.L1.insertion)} as L1 insertions. ${exact(s.clinical.pathogenic)} of the ${exact(total)} SVs (${pct(s.clinical.pathogenic / total)}) have a pathogenic or likely pathogenic assertion.${gapNote}`;
   histo({
     mount: $('#sv-size-chart'),
     bins,
@@ -1726,7 +1749,7 @@ const renderSv = () => {
     tickEvery: 2,
     tickLabel: (b) => shortBases(b.lo),
     aria: 'Structural variants by length and class, log scale',
-    describe: (i) => tipLines(`${bases(bins[i].lo)} to ${bases(bins[i].hi)}`, 'length', ...sized.map(([k, label]) => `${label}: ${exact(s.sizes[k].counts[i])}`)),
+    describe: (i) => tipLines(`${bases(bins[i].lo)} to ${bases(bins[i].hi)}`, 'length', ...sized.map(([k, label]) => `${label} ${exact(s.sizes[k].counts[i])}`)),
   });
   attachData('#sv-size-chart', 'sv-lengths', ['Length from', 'Length to', ...sized.map(([, label]) => label)], bins.map((b, i) => [Math.round(b.lo), Math.round(b.hi), ...sized.map(([k]) => s.sizes[k].counts[i])]));
   const rows = NUCLEAR.filter((c) => s.byChrom[c.chrom] && sequencedMb(c.chrom)).map((c) => ({
@@ -1739,9 +1762,9 @@ const renderSv = () => {
     labelShare: 0.05,
     rowH: 18,
     aria: 'Structural variants per sequenced megabase by chromosome and class',
-    describe: (r) => tipLines(`${exact(sumOf(Object.values(r.values)))} SVs per Mb`, `chromosome ${r.key}`, ...SV_CLASSES.map(([k, label]) => `${label}: ${r.values[k].toFixed(0)}`)),
+    describe: (r) => tipLines(`${exact(sumOf(Object.values(r.values)))} SVs per Mb`, `chromosome ${r.key}`, ...SV_CLASSES.map(([k, label]) => `${label} ${exact(r.values[k])}`)),
   });
-  attachData('#sv-chrom-chart', 'sv-by-chromosome', ['Chromosome', ...SV_CLASSES.map(([k]) => k)], rows.map((r) => [r.key, ...SV_CLASSES.map(([k]) => s.byChrom[r.key][k] ?? 0)]));
+  attachData('#sv-chrom-chart', 'sv-by-chromosome', ['Chromosome', ...SV_CLASSES.map(([, label]) => label)], rows.map((r) => [r.key, ...SV_CLASSES.map(([k]) => s.byChrom[r.key][k] ?? 0)]));
   const mobile = Object.entries(s.mobile);
   hbars({
     mount: $('#sv-mobile-chart'),
@@ -1779,7 +1802,7 @@ const renderConstraint = () => {
   const share = (counts, n) => counts.map((c) => (c / n) * 100);
   const hiShare = share(sufficient.counts, sufficient.n);
   const otherShare = share(other.counts, other.n);
-  $('#constraint-dek').textContent = `${exact(g.genes)} genes have a MANE Select LOEUF; the quartiles are ${g.loeuf.summary.q1.toFixed(2)}, ${g.loeuf.summary.median.toFixed(2)} and ${g.loeuf.summary.q3.toFixed(2)}. ${exact(g.pli09)} have a pLI of 0.9 or more. The ${exact(sufficient.n)} genes ClinGen finds haploinsufficient have a median LOEUF of ${sufficient.median.toFixed(2)}, against ${other.median.toFixed(2)} for the rest.`;
+  $('#constraint-dek').textContent = `The median LOEUF is ${g.loeuf.summary.median.toFixed(2)} for all genes and ${other.median.toFixed(2)} for the genes outside the ClinGen haploinsufficient set, which has ${exact(sufficient.n)} genes. Half of all genes are between ${g.loeuf.summary.q1.toFixed(2)} and ${g.loeuf.summary.q3.toFixed(2)}. ${exact(g.pli09)} genes have a pLI of 0.9 or more.`;
   histo({
     mount: $('#loeuf-chart'),
     bins,
@@ -1791,7 +1814,7 @@ const renderConstraint = () => {
     tickEvery: 4,
     tickLabel: (b) => b.lo.toFixed(1),
     aria: 'LOEUF of haploinsufficient genes and all other genes',
-    describe: (i) => tipLines(`LOEUF ${bins[i].lo.toFixed(2)} to ${bins[i].hi.toFixed(2)}`, 'share of each group', `Haploinsufficient: ${hiShare[i].toFixed(1)}%, ${exact(sufficient.counts[i])} genes`, `Others: ${otherShare[i].toFixed(1)}%, ${exact(other.counts[i])} genes`),
+    describe: (i) => tipLines(`LOEUF ${bins[i].lo.toFixed(2)} to ${bins[i].hi.toFixed(2)}`, 'share of each group', `Haploinsufficient ${hiShare[i].toFixed(1)}%, ${exact(sufficient.counts[i])} genes`, `Others ${otherShare[i].toFixed(1)}%, ${exact(other.counts[i])} genes`),
   });
   attachData('#loeuf-chart', 'loeuf', ['LOEUF from', 'LOEUF to', 'Haploinsufficient genes', 'Other genes', 'All genes'], bins.map((b, i) => [b.lo, b.hi, sufficient.counts[i], other.counts[i], g.loeuf.counts[i]]));
   const zBins = binsOf(g.misZ.edges);
@@ -1802,7 +1825,7 @@ const renderConstraint = () => {
     tickEvery: 4,
     tickLabel: (b) => signed(b.lo, String),
     aria: 'Genes by missense Z score',
-    describe: (i) => tipLines(`${exact(g.misZ.counts[i])} genes`, `missense Z ${zBins[i].lo} to ${zBins[i].hi}`),
+    describe: (i) => tipLines(`${exact(g.misZ.counts[i])} genes`, i === 0 ? `missense Z below ${signed(zBins[i].hi, String)}` : i === zBins.length - 1 ? `missense Z of ${signed(zBins[i].lo, String)} or more` : `missense Z ${signed(zBins[i].lo, String)} to ${signed(zBins[i].hi, String)}`),
   });
   attachData('#misz-chart', 'missense-z', ['Z from', 'Z to', 'Genes'], zBins.map((b, i) => [b.lo, b.hi, g.misZ.counts[i]]));
   dotplot({
@@ -1830,15 +1853,15 @@ const renderDosage = () => {
   const total = (x) => sumOf(Object.values(x));
   const m = /(\d{1,2}) (\w{3})\w*,\s*(\d{4})/.exec(date ?? '');
   const month = m ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'].indexOf(m[2]) + 1 : 0;
-  const listed = month ? ` of ${day(`${m[3]}-${String(month).padStart(2, '0')}-${m[1].padStart(2, '0')}T00:00:00Z`)}` : '';
-  $('#dosage-dek').textContent = `${exact(total(hi))} genes have a haploinsufficiency score and ${exact(total(ts))} a triplosensitivity score in the list${listed}. ${exact(hi['30'] ?? 0)} are scored 30, genes tied to a recessive disease, and ${exact(hi['40'] ?? 0)} are scored 40, dosage sensitivity unlikely.`;
+  const when = month ? ` of ${longDate(`${m[3]}-${month}-${m[1]}`)}` : '';
+  $('#dosage-dek').textContent = `In the list${when}, ${exact(total(hi))} genes have a haploinsufficiency score and ${exact(total(ts))} have a triplosensitivity score. ${exact(hi['30'] ?? 0)} genes have the haploinsufficiency score 30, for a gene with a recessive disease, and ${exact(hi['40'] ?? 0)} have the score 40, for unlikely dosage sensitivity.`;
   hbars({
     mount: $('#dosage-chart'),
     rows: [{ key: 'hi', label: 'Haploinsufficiency', values: hi }, { key: 'ts', label: 'Triplosensitivity', values: ts }],
     segments: DOSAGE_SCORES.map(([key, label, color]) => ({ key, label, color })),
     labelShare: 0.3,
     aria: 'ClinGen dosage scores',
-    describe: (r) => tipLines(`${exact(total(r.values))} genes`, r.label, ...DOSAGE_SCORES.filter(([k]) => r.values[k]).map(([k, label]) => `${label}: ${exact(r.values[k])}`)),
+    describe: (r) => tipLines(`${exact(total(r.values))} genes`, r.label, ...DOSAGE_SCORES.filter(([k]) => r.values[k]).map(([k, label]) => `${label} ${exact(r.values[k])}`)),
   });
   attachData('#dosage-chart', 'clingen-dosage', ['Curation', ...DOSAGE_SCORES.map(([, label]) => label)], [['Haploinsufficiency', ...DOSAGE_SCORES.map(([k]) => hi[k] ?? 0)], ['Triplosensitivity', ...DOSAGE_SCORES.map(([k]) => ts[k] ?? 0)]]);
 };
@@ -1891,7 +1914,7 @@ const renderAncestry = () => {
   const low = large.reduce((a, b) => (eu(b) < eu(a) ? b : a), large[0]);
   const high = large.reduce((a, b) => (eu(b) > eu(a) ? b : a), large[0]);
   const last = years.length - 1;
-  $('#ancestry-dek').textContent = `${exact(ANC.studies)} studies list ${wordy(ANC.participants)} participant entries; a cohort counts again in every study that uses it. At replication, ${pctOf(replication.values.European)} are listed as European and ${pctOf(replication.values.NR)} have no ancestry reported. Among years with a million or more entries, the European share of discovery participants ranged from ${pctOf(eu(low))} in ${years[low]} to ${pctOf(eu(high))} in ${years[high]}; it is ${pctOf(eu(last))} for studies published in ${years[last]}.`;
+  $('#ancestry-dek').textContent = `${exact(ANC.studies)} studies list ${wordy(ANC.participants)} participant entries, and a cohort counts again in every study that uses it. At replication, ${pctOf(replication.values.European)} are listed as European and ${pctOf(replication.values.NR)} have no reported ancestry. In years with a million or more entries, the European share of discovery participants was between ${pctOf(eu(low))} (${years[low]}) and ${pctOf(eu(high))} (${years[high]}). For studies published in ${years[last]}, it is ${pctOf(eu(last))}.`;
   stackedArea({
     mount: $('#ancestry-years-chart'),
     years,
@@ -1901,7 +1924,7 @@ const renderAncestry = () => {
     max: 100,
     format: pctOf,
     yFormat: (v) => `${v}%`,
-    head: (i) => `${years[i]}: ${exact(ANC.studiesByYear[years[i]] ?? 0)} studies, ${compact(totals[i])} entries`,
+    head: (i) => `${years[i]}, ${exact(ANC.studiesByYear[years[i]] ?? 0)} studies, ${compact(totals[i])} entries`,
     aria: 'Share of GWAS discovery participants by broad ancestral category and publication year',
   });
   const ranked = (tables) => {
@@ -1920,7 +1943,7 @@ const renderAncestry = () => {
     valueText: (r) => compact(r.n),
     labelShare: 0.2,
     aria: 'Share of GWAS participant entries by broad ancestral category at discovery and replication',
-    describe: (r) => tipLines(`${exact(r.n)} participant entries`, `${r.label} stage`, ...ANCESTRY.map(([k, label]) => `${label}: ${pctOf(r.values[k])}`)),
+    describe: (r) => tipLines(`${exact(r.n)} participant entries`, `${r.label} stage`, ...ANCESTRY.map(([k, label]) => `${label} ${pctOf(r.values[k])}`)),
   });
   const stageCats = ranked(stages.map((r) => ANC.stages[r.key]));
   attachData('#ancestry-stages-chart', 'gwas-ancestry-by-stage', ['Stage', ...stageCats], stages.map((r) => [r.label, ...stageCats.map((c) => ANC.stages[r.key][c] ?? 0)]));
@@ -1938,11 +1961,11 @@ const renderAncestry = () => {
 };
 
 const binRange = (edges, i, unit, format = exact) => {
-  if (i === 0) return `under ${format(edges[1])} ${unit}`;
+  if (i === 0) return `fewer than ${format(edges[1])} ${unit}`;
   if (i === edges.length - 2) return `${format(edges[i])} ${unit} or more`;
   return `${format(edges[i])} to ${format(edges[i + 1])} ${unit}`;
 };
-const cellSpan = (v, size, pos, neg) => (v >= 0 ? `${v}–${v + size}°${pos}` : `${-v - size}–${-v}°${neg}`);
+const cellSpan = (v, size, pos, neg) => (v >= 0 ? `${v}° to ${v + size}°${pos}` : `${-v - size}° to ${-v}°${neg}`);
 const cellName = (c) => `${cellSpan(c.lat, 2, 'N', 'S')}, ${cellSpan(c.lon, 2, 'E', 'W')}`;
 
 const renderAncient = () => {
@@ -1952,7 +1975,7 @@ const renderAncient = () => {
   const old = sumOf(ages.counts.filter((_, i) => ages.edges[i] >= 1e4));
   const densest = grid.reduce((a, b) => (b.n > a.n ? b : a));
   const release = AAD.released ? ` of ${longDate(AAD.released)}` : '';
-  $('#ancient-dek').textContent = `Ages are mean dates in years before 1950 CE; the median is ${exact(ages.median)}, and ${exact(old)} individuals date to 10,000 or more years before present. ${exact(dataTypes.Capture ?? 0)} were genotyped by targeted capture, ${exact(dataTypes.Shotgun ?? 0)} by shotgun sequencing and ${exact(dataTypes['Capture and shotgun'] ?? 0)} by both. Molecular sex: ${exact(sex.M ?? 0)} male, ${exact(sex.F ?? 0)} female, ${exact(sex.U ?? 0)} not determined. The densest 2° cell, ${cellName(densest)}, holds ${exact(densest.n)}. Release ${AAD.version}${release} also lists ${exact(AAD.present)} present-day people, left out here.`;
+  $('#ancient-dek').textContent = `Ages are mean dates in years before 1950 CE. The median is ${exact(ages.median)} years, and ${exact(old)} individuals are dated to 10,000 or more years before present. ${exact(dataTypes.Capture ?? 0)} were genotyped by targeted capture, ${exact(dataTypes.Shotgun ?? 0)} by shotgun sequencing and ${exact(dataTypes['Capture and shotgun'] ?? 0)} by both. The molecular sex is male for ${exact(sex.M ?? 0)}, female for ${exact(sex.F ?? 0)} and not determined for ${exact(sex.U ?? 0)}. The 2° cell with the most individuals is ${cellName(densest)}, with ${exact(densest.n)}. Release ${AAD.version}${release} also lists ${exact(AAD.present)} present-day people, who are not counted here.`;
   histo({
     mount: $('#ancient-ages-chart'),
     bins: ages.counts.map((_, i) => i),
@@ -1979,7 +2002,7 @@ const renderAncient = () => {
     value: (r) => r.n,
     height: 200,
     aria: 'Ancient individuals by the year they were first published',
-    describe: (r) => tipLines(`${exact(r.n)} individuals`, `first published in ${r.year}${r.partial ? `, up to the release${release}` : ''}`),
+    describe: (r) => tipLines(`${exact(r.n)} individuals`, `first published in ${r.year}${r.partial ? ', to the release date' : ''}`),
   });
   attachData('#ancient-published-chart', 'aadr-first-published', ['Year', 'Individuals'], published.map((r) => [r.year, r.n]));
   dotmap({
@@ -2046,7 +2069,7 @@ const renderPanels = () => {
     key: p.code, label: `${p.name} (${p.code})`, values: { [sp]: p.n }, pop: p,
   })));
   const bySuper = (sp) => sumOf(panel.populations.filter((p) => p.superpopulation === sp).map((p) => p.n));
-  $('#panels-dek').textContent = `The 30x set has ${exact(panel.sex.M ?? 0)} male and ${exact(panel.sex.F ?? 0)} female samples: ${supers.map((sp) => `${exact(bySuper(sp))} ${sp}`).join(', ')}. IGSR holds ${exact(KG.total)} samples across ${exact(KG.collections.length)} data collections. gnomAD v4 pools exomes from ${exact(GNOMAD_V4.exomes)} people, ${exact(GNOMAD_V4.ukBiobank)} of them from UK Biobank, and genomes from ${exact(GNOMAD_V4.genomes)}; about ${exact(GNOMAD_V4.nonEuropean)} are of non-European genetic ancestry.`;
+  $('#panels-dek').textContent = `The 30x set has ${exact(panel.sex.M ?? 0)} male and ${exact(panel.sex.F ?? 0)} female samples. By superpopulation, it has ${andList(supers.map((sp) => `${exact(bySuper(sp))} ${sp}`))} samples. IGSR holds ${exact(KG.total)} samples across ${exact(KG.collections.length)} data collections. gnomAD v4 has exomes from ${exact(GNOMAD_V4.exomes)} people, ${exact(GNOMAD_V4.ukBiobank)} of them from UK Biobank, and genomes from ${exact(GNOMAD_V4.genomes)} people. About ${exact(GNOMAD_V4.nonEuropean)} of these people are of non-European genetic ancestry.`;
   hbars({
     mount: $('#panels-1kg-chart'),
     rows,
@@ -2087,7 +2110,7 @@ const renderAssemblies = () => {
   const [y0, y1] = [busy[0], busy.at(-1)];
   const over100 = ASM.n50.filter((p) => p[1] >= 1e8).length;
   const best = ASM.best;
-  $('#assemblies-dek').textContent = `By assembly level: ${Object.entries(ASM.levels).sort((a, b) => b[1] - a[1]).map(([l, n]) => `${l.toLowerCase()} ${exact(n)}`).join(', ')}. The median contig N50 was ${bases(summary(n50Of(y0)).median)} for assemblies released in ${y0} and ${bases(summary(n50Of(y1)).median)} for ${y1}. ${exact(over100)} have a contig N50 of 100 Mb or more; the longest is ${best.name} (${best.accession}) from ${best.submitter}.`;
+  $('#assemblies-dek').textContent = `${andList(Object.entries(ASM.levels).sort((a, b) => b[1] - a[1]).map(([l, n]) => `${exact(n)} are at the ${l.toLowerCase()} level`))}. The median contig N50 was ${bases(summary(n50Of(y0)).median)} for assemblies released in ${y0} and ${bases(summary(n50Of(y1)).median)} for assemblies released in ${y1}. ${exact(over100)} have a contig N50 of 100 Mb or more. The longest is ${best.name} (${best.accession}) from ${best.submitter}.`;
   const toDate = perYear.map((_, i) => Object.fromEntries(levels.map(([l]) => [l, sumOf(perYear.slice(0, i + 1).map((x) => x[l] ?? 0))])));
   stackedArea({
     mount: $('#assemblies-years-chart'),
@@ -2095,7 +2118,7 @@ const renderAssemblies = () => {
     series: levels.map(([l, color]) => ({
       key: l, label: l, color, values: toDate.map((x) => x[l]),
     })),
-    head: (i) => `${years[i]}: ${exact(sumOf(Object.values(toDate[i])))} by year end, ${exact(sumOf(Object.values(perYear[i])))} released that year`,
+    head: (i) => `${years[i]}, ${exact(sumOf(Object.values(toDate[i])))} by the end of the year, ${exact(sumOf(Object.values(perYear[i])))} released in the year`,
     aria: 'Human genome assemblies at NCBI released by the end of each year, by assembly level',
   });
   attachData('#assemblies-years-chart', 'assemblies-by-year', ['Year', ...levels.map(([l]) => `${l} released`), 'All released by year end'], years.map((y, i) => [y, ...levels.map(([l]) => perYear[i][l] ?? 0), sumOf(Object.values(toDate[i]))]));
@@ -2133,6 +2156,7 @@ const renderAssemblies = () => {
 const CV = snapshot.clinvar;
 const CT = snapshot.clinvarTable;
 const CLASS_KEYS = ['Pathogenic', 'Pathogenic/Likely pathogenic', 'Likely pathogenic', 'Uncertain significance', 'Likely benign', 'Benign/Likely benign', 'Benign', 'Conflicting', 'Other'];
+const CLASS_TEXT = ['pathogenic', 'pathogenic/likely pathogenic', 'likely pathogenic', 'of uncertain significance', 'likely benign', 'benign/likely benign', 'benign', 'conflicting', 'in another class'];
 const CLASS_SHORT = ['P', 'P/LP', 'LP', 'VUS', 'LB', 'B/LB', 'B', 'Confl.', 'Other'];
 const GROUPS = [
   ['P/LP', 'Pathogenic or likely pathogenic', 'var(--accent)'],
@@ -2155,7 +2179,7 @@ const renderClinvar = () => {
     const i = cons.indexOf(k);
     return sumOf(CLASS_KEYS.map((c, j) => (GROUP_OF[c] === group ? counts[i][j] : 0))) / totals[i];
   };
-  $('#clinvar-dek').textContent = `${pct(rowShare('nonsense', 'P/LP'))} of nonsense and ${pct(rowShare('frameshift', 'P/LP'))} of frameshift variants are pathogenic or likely pathogenic, against ${pct(rowShare('missense', 'P/LP'))} of the ${exact(totals[cons.indexOf('missense')])} missense variants, ${pct(rowShare('missense', 'VUS'))} of which are of uncertain significance. ${exact(CV.classes.none)} records carry no aggregate germline classification and are left out.`;
+  $('#clinvar-dek').textContent = `${pct(rowShare('nonsense', 'P/LP'))} of nonsense and ${pct(rowShare('frameshift', 'P/LP'))} of frameshift variants are pathogenic or likely pathogenic. Of the ${exact(totals[cons.indexOf('missense')])} missense variants, ${pct(rowShare('missense', 'P/LP'))} are pathogenic or likely pathogenic, and ${pct(rowShare('missense', 'VUS'))} are of uncertain significance. ${exact(CV.classes.none)} records have no aggregate germline classification and are not counted here.`;
   shareGrid({
     mount: $('#clinvar-grid-chart'),
     rows: cons,
@@ -2163,7 +2187,7 @@ const renderClinvar = () => {
     values: rowShares,
     totals,
     aria: 'ClinVar germline classes as a share of each molecular consequence',
-    describe: (i, j) => tipLines(pct(rowShares[i][j]), `of ${cons[i]} variants are ${CLASS_KEYS[j].toLowerCase()}`, `${exact(counts[i][j])} of ${exact(totals[i])}`),
+    describe: (i, j) => tipLines(pct(rowShares[i][j]), `of ${cons[i]} variants are ${CLASS_TEXT[j]}`, `${exact(counts[i][j])} of ${exact(totals[i])}`),
   });
   attachData('#clinvar-grid-chart', 'clinvar-classes-by-consequence', ['Consequence', ...CLASS_KEYS, 'Total'], cons.map((k, i) => [k, ...counts[i], totals[i]]));
   const types = Object.entries(CT.types).sort((a, b) => b[1] - a[1]);
@@ -2183,7 +2207,7 @@ const renderClinvar = () => {
       key: g.gene, label: g.gene, a: g.plp, b: g.vus,
     })),
     years: ['P/LP alleles', 'VUS alleles'],
-    valueText: (r) => `${exact(r.a)} · ${exact(r.b)}`,
+    valueText: (r) => `${exact(r.a)} and ${exact(r.b)}`,
     aria: 'Protein-coding genes with the most pathogenic or likely pathogenic ClinVar alleles, with their VUS, log scale',
     describe: (r) => {
       const g = GN.top.find((x) => x.gene === r.key);
@@ -2199,7 +2223,7 @@ const renderClinvar = () => {
     yFormat: (v) => `${v}%`,
     labelW: 84,
     aria: 'Cumulative share of P/LP alleles held by the genes with the most',
-    describe: (x) => tipLines(`${(GN.lorenz[x] * 100).toFixed(1)}%`, `of P/LP alleles sit in the top ${x}% of the ${exact(GN.withPlp)} genes with any`),
+    describe: (x) => tipLines(`${(GN.lorenz[x] * 100).toFixed(1)}%`, `of P/LP alleles are in the top ${x}% of the ${exact(GN.withPlp)} genes with at least one`),
   });
   attachData('#clinvar-lorenz-chart', 'clinvar-lorenz', ['Top share of genes (%)', 'Share of P/LP alleles (%)'], GN.lorenz.map((v, x) => [x, Number((v * 100).toFixed(2))]));
 };
@@ -2219,7 +2243,7 @@ const renderReview = () => {
   const several = (g) => 1 - sub[g][0] / sumOf(sub[g]);
   const O = CV.organizations;
   const lead = O.top[0];
-  $('#review-dek').textContent = `Practice guidelines cover ${exact(sumOf(Object.values(CV.stars).map((s) => s[4])))} variants. ${pct(several('P/LP'))} of P/LP variants have two or more submitters, against ${pct(several('VUS'))} of VUS. ${exact(O.organizations)} organizations have made ${exact(O.submissions)} submissions; ${lead.name.split(';')[0]} alone made ${exact(lead.submissions)}, ${pct(lead.submissions / O.submissions)}.`;
+  $('#review-dek').textContent = `Practice guidelines cover ${exact(sumOf(Object.values(CV.stars).map((s) => s[4])))} variants. ${pct(several('P/LP'))} of P/LP variants and ${pct(several('VUS'))} of VUS have two or more submitters. ${exact(O.organizations)} organizations have made ${exact(O.submissions)} submissions. ${lead.name.split(';')[0]} made the most, ${exact(lead.submissions)} (${pct(lead.submissions / O.submissions)}).`;
   hbars({
     mount: $('#review-stars-chart'),
     rows,
@@ -2229,7 +2253,7 @@ const renderReview = () => {
     valueText: (r) => compact(r.n),
     labelShare: 0.1,
     aria: 'ClinVar review stars as a share of each germline class',
-    describe: (r) => tipLines(`${exact(r.n)} variants`, r.key, ...r.counts.map((v, k) => `${STARS[k][0]}: ${exact(v)}, ${r.n ? pct(v / r.n) : '0%'}`)),
+    describe: (r) => tipLines(`${exact(r.n)} variants`, r.key, ...r.counts.map((v, k) => `${STARS[k][0]} ${exact(v)}, ${r.n ? pct(v / r.n) : '0%'}`)),
   });
   attachData('#review-stars-chart', 'clinvar-stars', ['Class', ...STARS.map(([label]) => label)], rows.map((r) => [r.key, ...r.counts]));
   const share = (g) => sub[g].map((v) => (v / sumOf(sub[g])) * 100);
@@ -2244,7 +2268,7 @@ const renderReview = () => {
     tickLabel: (b) => b,
     yFormat: (v) => `${v}%`,
     aria: 'Submitters per ClinVar variant, as a share of each group',
-    describe: (i) => tipLines(`${sub.bins[i]} submitter${sub.bins[i] === '1' ? '' : 's'}`, 'share of each group', ...groupNames.map((g) => `${g}: ${share(g)[i].toFixed(1)}%, ${exact(sub[g][i])}`)),
+    describe: (i) => tipLines(`${sub.bins[i]} submitter${sub.bins[i] === '1' ? '' : 's'}`, 'share of each group', ...groupNames.map((g) => `${g} ${share(g)[i].toFixed(1)}%, ${exact(sub[g][i])}`)),
   });
   attachData('#review-submitters-chart', 'clinvar-submitters', ['Submitters', ...groupNames], sub.bins.map((b, i) => [b, ...groupNames.map((g) => sub[g][i])]));
   const years = new Map();
@@ -2262,7 +2286,7 @@ const renderReview = () => {
     value: (r) => r.value,
     label: (r) => r.label,
     aria: 'ClinVar classified variants by the year their classification was last evaluated',
-    describe: (r) => tipLines(`${exact(r.value)} variants`, r.key === 'early' ? 'last evaluated before 2005' : `last evaluated in ${r.label}${r.key === last ? ', to date' : ''}`, `${exact(undated)} have no date`),
+    describe: (r) => tipLines(`${exact(r.value)} variants`, r.key === 'early' ? 'last evaluated before 2005' : `last evaluated in ${r.label}${r.key === last ? ', to the date of the file' : ''}`, `${exact(undated)} have no date`),
   });
   attachData('#review-evaluated-chart', 'clinvar-last-evaluated', ['Year', ...groupNames], [['before 2005', ...groupNames.map((g) => sumOf(Object.entries(CT.evaluated[g]).filter(([y]) => y !== 'none' && Number(y) < 2005).map(([, n]) => n)))], ...evalRows.slice(1).map((r) => [r.label, ...groupNames.map((g) => CT.evaluated[g][r.label] ?? 0)]), ['no date', ...groupNames.map((g) => CT.evaluated[g].none ?? 0)]]);
   dotplot({
@@ -2287,7 +2311,7 @@ const renderReview = () => {
     aria: 'ClinVar submissions by type of organization, log scale',
     describe: (r) => {
       const t = O.types.find((x) => x.type === r.key);
-      return tipLines(`${exact(t.submissions)} submissions`, `${t.type}: ${exact(t.orgs)} organizations`, pct(t.submissions / O.submissions));
+      return tipLines(`${exact(t.submissions)} submissions`, `${exact(t.orgs)} organizations of the type ${t.type}`, pct(t.submissions / O.submissions));
     },
   });
   attachData('#review-types-chart', 'clinvar-submitter-types', ['Type', 'Organizations', 'Submissions'], O.types.map((t) => [t.type, t.orgs, t.submissions]));
@@ -2300,7 +2324,7 @@ const renderGrowth = () => {
   const first = points[0];
   const last = points.at(-1);
   const share = (p, g) => byGroup(p.classes)[g] / sumOf(Object.values(byGroup(p.classes)));
-  $('#growth-dek').textContent = `Counts of the first GRCh38 VCF in each year’s archive folder, written in the last days of the year before, and the current file of ${longDate(last.release)}. The share of uncertain significance went from ${pct(share(first, 'VUS'))} to ${pct(share(last, 'VUS'))}; pathogenic or likely pathogenic from ${pct(share(first, 'P/LP'))} to ${pct(share(last, 'P/LP'))}.`;
+  $('#growth-dek').textContent = `The counts come from the first GRCh38 VCF in the archive folder of each year, written in the last days of the year before, and from the current file of ${longDate(last.release)}. The share of uncertain significance changed from ${pct(share(first, 'VUS'))} to ${pct(share(last, 'VUS'))}, and the share of pathogenic or likely pathogenic changed from ${pct(share(first, 'P/LP'))} to ${pct(share(last, 'P/LP'))}.`;
   stackedArea({
     mount: $('#growth-chart'),
     years: xs,
@@ -2323,7 +2347,7 @@ const VARIANT_KINDS = [
   { key: 'synonymous', label: 'Synonymous', color: 'var(--data-2)' },
   { key: 'other', label: 'Start or stop codon', color: 'var(--s5)' },
 ];
-const KIND_LABEL = Object.fromEntries(VARIANT_KINDS.map((k) => [k.key, k.label.toLowerCase()]));
+const KIND_LABEL = Object.fromEntries(VARIANT_KINDS.map((k) => [k.key, lower(k.label)]));
 const AA3_TO_1 = Object.fromEntries(Object.entries(AA3).map(([one, three]) => [three, one]));
 
 const sitesOf = (lollipop) => {
@@ -2356,7 +2380,7 @@ const shortDomain = (name) => name.replace(/^Zinc finger, C3HC4 type \(RING fing
 const renderLollipops = () => {
   const genes = ['TP53', 'BRCA1', 'CFTR', 'MYH7'];
   const placed = (list) => sumOf(list.map((r) => r[2]));
-  $('#lollipops-dek').textContent = `${genes.map((g) => `${g} ${exact(placed(CT.lollipops[g].up))} P/LP and ${exact(placed(CT.lollipops[g].down))} B/LB`).join('; ')}, placed on ${genes.map((g) => CT.lollipops[g].transcript).join(', ')}. Large deletions, deep intronic and untranslated variants have no residue and are left out.`;
+  $('#lollipops-dek').textContent = `${genes.map((g) => `${g} has ${exact(placed(CT.lollipops[g].up))} P/LP and ${exact(placed(CT.lollipops[g].down))} B/LB variants on ${CT.lollipops[g].transcript}.`).join(' ')} Large deletions, deep intronic variants and untranslated variants have no residue and are not in the charts.`;
   for (const gene of genes) {
     const l = CT.lollipops[gene];
     const p = snapshot.domains[gene];
@@ -2372,12 +2396,12 @@ const renderLollipops = () => {
       sites,
       kinds: VARIANT_KINDS,
       labels,
-      sideLabel: `P/LP above, ${exact(placed(l.up))} · B/LB below, ${exact(placed(l.down))}`,
+      sideLabel: `${exact(placed(l.up))} P/LP above, ${exact(placed(l.down))} B/LB below`,
       aria: `${gene} protein with ClinVar P/LP variants above and B/LB variants below, by residue`,
-      describe: (s) => tipLines(`${s.aa ? `${s.aa}${s.pos}` : `codon ${s.pos}`}: ${exact(s.n)} variant${s.n === 1 ? '' : 's'}`, `${gene}, ${s.side === 'up' ? 'pathogenic or likely pathogenic' : 'benign or likely benign'}`, ...Object.entries(s.kinds).map(([k, n]) => `${KIND_LABEL[k]}: ${exact(n)}`)),
+      describe: (s) => tipLines(`${exact(s.n)} variant${s.n === 1 ? '' : 's'} at ${s.aa ? `${s.aa}${s.pos}` : `codon ${s.pos}`}`, `${gene}, ${s.side === 'up' ? 'pathogenic or likely pathogenic' : 'benign or likely benign'}`, ...Object.entries(s.kinds).map(([k, n]) => `${KIND_LABEL[k]} ${exact(n)}`)),
       describeDomain: (d) => tipLines(d.name, `${d.id}, residues ${exact(d.start)} to ${exact(d.end)}`, { href: `https://www.ebi.ac.uk/interpro/entry/pfam/${d.id}/`, text: 'Open in InterPro' }),
     });
-    attachData(`#lollipop-${gene}-chart`, `lollipop-${gene.toLowerCase()}`, ['Side', 'Residue', 'Amino acid', 'Kind', 'Variants'], [...l.up.map((r) => ['P/LP', r[0], r[3] || null, r[1], r[2]]), ...l.down.map((r) => ['B/LB', r[0], r[3] || null, r[1], r[2]])]);
+    attachData(`#lollipop-${gene}-chart`, `lollipop-${gene.toLowerCase()}`, ['Side', 'Residue', 'Amino acid', 'Kind', 'Variants'], [['P/LP', l.up], ['B/LB', l.down]].flatMap(([side, list]) => list.map(([pos, kind, n, aa]) => [side, pos, aa || null, VARIANT_KINDS.find((k) => k.key === kind)?.label ?? kind, n])));
   }
 };
 
@@ -2390,7 +2414,7 @@ const renderSpectrum = () => {
   const up = s.plp.map((v) => (v / nUp) * 100);
   const down = s.blb.map((v) => (v / nDown) * 100);
   const cpg = (list) => sumOf([2, 6, 10, 14].map((k) => list[32 + k])) / sumOf(list);
-  $('#spectrum-dek').textContent = `${exact(nUp)} P/LP and ${exact(nDown)} B/LB single-nucleotide variants, each read with its two neighbours from the hg38 sequence and turned to the pyrimidine strand. C>T at CpG makes up ${pct(cpg(s.plp))} of P/LP and ${pct(cpg(s.blb))} of B/LB SNVs; transitions per transversion are ${titv(s.plp).toFixed(2)} and ${titv(s.blb).toFixed(2)}. ${s.mismatches ? `${exact(s.mismatches)} reference alleles disagree with hg38.` : 'Every reference allele matches hg38.'}`;
+  $('#spectrum-dek').textContent = `The charts have ${exact(nUp)} P/LP and ${exact(nDown)} B/LB single-nucleotide variants. Each one is read with its two neighbors from the hg38 sequence and is written on the pyrimidine strand. C>T at CpG is ${pct(cpg(s.plp))} of the P/LP and ${pct(cpg(s.blb))} of the B/LB SNVs. ${s.mismatches ? `${exact(s.mismatches)} reference alleles do not match hg38.` : 'Every reference allele matches hg38.'}`;
   spectrum({
     mount: $('#spectrum-chart'),
     channels: CHANNELS,
@@ -2401,7 +2425,7 @@ const renderSpectrum = () => {
     upLabel: `P/LP, ${exact(nUp)} SNVs`,
     downLabel: `B/LB, ${exact(nDown)} SNVs`,
     aria: 'Trinucleotide substitution profile of P/LP SNVs above and B/LB SNVs below',
-    describe: (i) => tipLines(CHANNELS[i], `${SUBSTITUTIONS[Math.floor(i / 16)]} with ${CHANNELS[i][0]} before and ${CHANNELS[i][6]} after`, `P/LP: ${up[i].toFixed(2)}%, ${exact(s.plp[i])}`, `B/LB: ${down[i].toFixed(2)}%, ${exact(s.blb[i])}`),
+    describe: (i) => tipLines(CHANNELS[i], `${SUBSTITUTIONS[Math.floor(i / 16)]} with ${CHANNELS[i][0]} before and ${CHANNELS[i][6]} after`, `P/LP ${up[i].toFixed(2)}%, ${exact(s.plp[i])}`, `B/LB ${down[i].toFixed(2)}%, ${exact(s.blb[i])}`),
   });
   attachData('#spectrum-chart', 'clinvar-snv-spectrum', ['Channel', 'P/LP SNVs', 'B/LB SNVs'], CHANNELS.map((c, i) => [c, s.plp[i], s.blb[i]]));
   const sixUp = SUBSTITUTIONS.map((_, g) => sumOf(up.slice(g * 16, g * 16 + 16)));
@@ -2419,7 +2443,7 @@ const renderSpectrum = () => {
     yFormat: (v) => `${v}%`,
     height: 200,
     aria: 'Six substitution classes as a share of P/LP and B/LB SNVs',
-    describe: (i) => tipLines(SUBSTITUTIONS[i], 'share of SNVs', `P/LP: ${sixUp[i].toFixed(1)}%`, `B/LB: ${sixDown[i].toFixed(1)}%`),
+    describe: (i) => tipLines(SUBSTITUTIONS[i], 'share of SNVs', `P/LP ${sixUp[i].toFixed(1)}%`, `B/LB ${sixDown[i].toFixed(1)}%`),
   });
   attachData('#spectrum-classes-chart', 'clinvar-substitution-classes', ['Substitution', 'P/LP share (%)', 'B/LB share (%)'], SUBSTITUTIONS.map((x, i) => [x, Number(sixUp[i].toFixed(2)), Number(sixDown[i].toFixed(2))]));
 };
@@ -2433,14 +2457,14 @@ const renderValidity = () => {
   const V = snapshot.validity;
   const mois = Object.keys(V.byMoi).sort((a, b) => sumOf(Object.values(V.byMoi[b])) - sumOf(Object.values(V.byMoi[a])));
   const { AD, AR } = V.loeufByMoi;
-  $('#validity-dek').textContent = `${exact(V.diseases)} diseases, as MONDO terms, from the curation file of ${longDate(V.date)}. Genes with a definitive, strong or moderate dominant link have a median LOEUF of ${AD.median.toFixed(2)}, recessive ones ${AR.median.toFixed(2)}. Of the ${V.gceps.length} expert panels, the ${V.gceps[0].name.replace(/ Gene Curation Expert Panel$/, '')} panel has made the most curations, ${exact(V.gceps[0].n)}.`;
+  $('#validity-dek').textContent = `The curation file of ${longDate(V.date)} has ${exact(V.diseases)} diseases, as MONDO terms. Genes with a definitive, strong or moderate link have a median LOEUF of ${AD.median.toFixed(2)} for dominant diseases and ${AR.median.toFixed(2)} for recessive diseases. Of the ${V.gceps.length} expert panels, the ${V.gceps[0].name.replace(/ Gene Curation Expert Panel$/, '')} panel has made the most curations, ${exact(V.gceps[0].n)}.`;
   hbars({
     mount: $('#validity-chart'),
     rows: mois.map((m) => ({ key: m, label: m, values: V.byMoi[m] })),
     segments: VALIDITY.map(([key, color]) => ({ key, label: key, color })),
     labelShare: 0.08,
     aria: 'ClinGen gene-disease curations by mode of inheritance and classification',
-    describe: (r) => tipLines(`${exact(sumOf(Object.values(r.values)))} curations`, `${r.key}, ${MOI[r.key] ?? r.key}`, ...VALIDITY.filter(([k]) => r.values[k]).map(([k]) => `${k}: ${exact(r.values[k])}`)),
+    describe: (r) => tipLines(`${exact(sumOf(Object.values(r.values)))} curations`, `${r.key}, ${MOI[r.key] ?? r.key}`, ...VALIDITY.filter(([k]) => r.values[k]).map(([k]) => `${k} ${exact(r.values[k])}`)),
   });
   attachData('#validity-chart', 'clingen-validity', ['Inheritance', ...VALIDITY.map(([k]) => k)], mois.map((m) => [m, ...VALIDITY.map(([k]) => V.byMoi[m][k] ?? 0)]));
   const years = Object.keys(V.byYear).map(Number).sort((a, b) => a - b);
@@ -2467,7 +2491,7 @@ const renderValidity = () => {
     yFormat: (v) => `${v}%`,
     height: 200,
     aria: 'LOEUF of genes with a supported dominant or recessive disease link',
-    describe: (i) => tipLines(`LOEUF ${bins[i].lo.toFixed(2)} to ${bins[i].hi.toFixed(2)}`, 'share of each group', `Dominant: ${share(AD)[i].toFixed(1)}%, ${exact(AD.counts[i])}`, `Recessive: ${share(AR)[i].toFixed(1)}%, ${exact(AR.counts[i])}`),
+    describe: (i) => tipLines(`LOEUF ${bins[i].lo.toFixed(2)} to ${bins[i].hi.toFixed(2)}`, 'share of each group', `Dominant ${share(AD)[i].toFixed(1)}%, ${exact(AD.counts[i])}`, `Recessive ${share(AR)[i].toFixed(1)}%, ${exact(AR.counts[i])}`),
   });
   attachData('#validity-loeuf-chart', 'clingen-validity-loeuf', ['LOEUF from', 'LOEUF to', 'Dominant genes', 'Recessive genes'], bins.map((b, i) => [b.lo, b.hi, AD.counts[i], AR.counts[i]]));
   const top = V.gceps.slice(0, 12);
@@ -2488,7 +2512,7 @@ const renderCnvRegions = () => {
   const RG = snapshot.regions;
   const sizes = RG.sensitive.map((r) => r.end - r.start + 1);
   const both = RG.sensitive.filter((r) => r.hi === 3 && r.ts === 3).length;
-  $('#cnvregions-dek').textContent = `${exact(RG.sensitive.length)} regions have sufficient evidence for at least one direction, ${exact(both)} for both a loss and a gain; ${exact(RG.sensitive.filter((r) => r.recurrent).length)} carry ClinGen’s recurrent region name. They span ${bases(Math.min(...sizes))} to ${bases(Math.max(...sizes))}. ${exact(RG.hi[40] ?? 0)} regions are scored as unlikely to be haploinsufficient.`;
+  $('#cnvregions-dek').textContent = `${exact(both)} of the ${exact(RG.sensitive.length)} regions have sufficient evidence for both a loss and a gain. ClinGen names ${exact(RG.sensitive.filter((r) => r.recurrent).length)} of them recurrent regions. Their sizes are between ${bases(Math.min(...sizes))} and ${bases(Math.max(...sizes))}. ${exact(RG.hi[40] ?? 0)} other regions are scored as unlikely to be haploinsufficient.`;
   ideogram({
     mount: $('#regions-ideogram-chart'),
     chromosomes: NUCLEAR,
@@ -2544,7 +2568,7 @@ const renderExpansions = () => {
   const shrink = ranged.filter(contracts);
   const lows = grows[0];
   const highs = grows.at(-1);
-  $('#expansions-dek').textContent = `${exact(ranged.length)} loci with definitive or strong evidence, from STRchive’s data${E.updated ? ` of ${longDate(E.updated)}` : ''}. Pathogenic expansions start at ${exact(lows.pathogenic[0])} repeats in ${lows.gene} and at ${exact(highs.pathogenic[0])} in ${highs.gene}${shrink.length ? `; at ${shrink.map((l) => l.gene).join(' and ')} the pathogenic allele is shorter than the benign one` : ''}. ${exact(E.loci.filter((l) => l.location === 'coding exon').length)} of the ${exact(E.loci.length)} loci sit in coding exons, ${exact(E.loci.filter((l) => l.location === 'intron').length)} in introns.`;
+  $('#expansions-dek').textContent = `The STRchive data${E.updated ? ` of ${longDate(E.updated)}` : ''} have ${exact(ranged.length)} loci with definitive or strong evidence. Pathogenic expansions start at ${exact(lows.pathogenic[0])} repeats in ${lows.gene} and at ${exact(highs.pathogenic[0])} in ${highs.gene}.${shrink.length ? ` In ${andList(shrink.map((l) => l.gene))}, the pathogenic allele is shorter than the benign one.` : ''} Of all ${exact(E.loci.length)} loci, ${exact(E.loci.filter((l) => l.location === 'coding exon').length)} are in coding exons and ${exact(E.loci.filter((l) => l.location === 'intron').length)} are in introns.`;
   ranges({
     mount: $('#expansions-chart'),
     rows,
@@ -2553,7 +2577,7 @@ const renderExpansions = () => {
     aria: 'Benign, intermediate and pathogenic repeat counts at each locus, log scale',
     describe: (r) => {
       const l = r.locus;
-      return tipLines(`${l.gene} ${l.motif ?? ''}`, `${l.name} (${l.disease}), ${l.inheritance}`, ...r.segments.map((s) => `${s.kind}: ${exact(s.lo)} to ${exact(s.hi)} repeats`), l.onset ? `Typical onset at ${l.onset[0]} to ${l.onset[1]} years` : null, l.year ? `Found in ${l.year}` : null, l.genereviews ? { href: `https://www.ncbi.nlm.nih.gov/books/${l.genereviews}/`, text: 'GeneReviews chapter' } : null);
+      return tipLines(`${l.gene} ${l.motif ?? ''}`, `${l.name} (${l.disease}), ${l.inheritance}`, ...r.segments.map((s) => `${s.kind} ${exact(s.lo)} to ${exact(s.hi)} repeats`), l.onset ? `Typical onset at ${l.onset[0]} to ${l.onset[1]} years` : null, l.year ? `Found in ${l.year}` : null, l.genereviews ? { href: `https://www.ncbi.nlm.nih.gov/books/${l.genereviews}/`, text: 'Open in GeneReviews' } : null);
     },
   });
   attachData('#expansions-chart', 'repeat-expansion-ranges', ['Locus', 'Gene', 'Motif', 'Disease', 'Inheritance', 'Benign from', 'Benign to', 'Intermediate from', 'Intermediate to', 'Pathogenic from', 'Pathogenic to', 'Year'], ranged.map((l) => [l.id, l.gene, l.motif, l.name, l.inheritance, l.benign?.[0] ?? null, l.benign?.[1] ?? null, l.intermediate?.[0] ?? null, l.intermediate?.[1] ?? null, l.pathogenic[0], l.pathogenic[1], l.year]));
@@ -2566,7 +2590,7 @@ const renderExpansions = () => {
     series: present.map(([key, label, color]) => ({
       key, label, color, values: years.map((y) => dated.filter((l) => l.location === key && l.year <= y).length),
     })),
-    aria: 'Repeat expansion loci found by each year, by where they sit in the gene',
+    aria: 'Repeat expansion loci found by the end of each year, by location in the gene',
   });
   attachData('#expansions-years-chart', 'repeat-expansion-years', ['Year', ...present.map(([, label]) => label)], years.map((y) => [y, ...present.map(([key]) => dated.filter((l) => l.location === key && l.year === y).length)]));
 };
@@ -2579,7 +2603,7 @@ const systemName = (name) => {
 const renderHpo = () => {
   const H = snapshot.hpo;
   const { genes } = H;
-  $('#hpo-dek').textContent = `${exact(H.sources.OMIM ?? 0)} OMIM, ${exact(H.sources.ORPHA ?? 0)} Orphanet and ${exact(H.sources.DECIPHER ?? 0)} DECIPHER diseases carry ${exact(H.annotations)} phenotype annotations in the release of ${longDate(H.version)}; ${pct((H.evidence.IEA ?? 0) / H.annotations)} are inferred electronically. ${exact(genes.genes)} genes have a Mendelian link to ${exact(genes.diseases)} diseases; ${genes.top[0].gene} has the most, ${exact(genes.top[0].diseases)}.`;
+  $('#hpo-dek').textContent = `${exact(H.sources.OMIM ?? 0)} OMIM, ${exact(H.sources.ORPHA ?? 0)} Orphanet and ${exact(H.sources.DECIPHER ?? 0)} DECIPHER diseases have ${exact(H.annotations)} phenotype annotations in the release of ${longDate(H.version)}. ${pct((H.evidence.IEA ?? 0) / H.annotations)} of the annotations are inferred electronically. ${exact(genes.genes)} genes have a Mendelian link to ${exact(genes.diseases)} diseases. ${genes.top[0].gene} has the most diseases, ${exact(genes.top[0].diseases)}.`;
   dotplot({
     mount: $('#hpo-systems-chart'),
     rows: H.systems.map((s, i) => ({
@@ -2605,7 +2629,7 @@ const renderHpo = () => {
   });
   attachData('#hpo-terms-chart', 'hpo-top-terms', ['HPO term', 'Name', 'Diseases'], H.topTerms.map((t) => [t.id, t.name, t.diseases]));
   const edges = H.perDisease.edges;
-  const label = (i) => (edges[i + 1] - edges[i] === 1 ? String(edges[i]) : `${exact(edges[i])}–${exact(edges[i + 1] - 1)}`);
+  const label = (i) => (edges[i + 1] - edges[i] === 1 ? String(edges[i]) : `${exact(edges[i])} to ${exact(edges[i + 1] - 1)}`);
   histo({
     mount: $('#hpo-perdisease-chart'),
     bins: H.perDisease.counts.map((_, i) => i),
@@ -2636,7 +2660,7 @@ const ordered = (counts, order) => [...order.filter((k) => k in counts), ...Obje
 
 const renderOrphanet = () => {
   const { genes, prevalence, ages } = snapshot.orphanet;
-  $('#orphanet-dek').textContent = `Orphadata products of ${longDate(prevalence.date)}, counted at the level of single disorders, not groups or subtypes. ${exact(genes.genes)} genes are tied to ${exact(genes.disorders)} disorders, ${pct(genes.perDisorder.counts[0] / genes.disorders)} of them to one gene. ${exact(ages.noOnset)} disorders give no age of onset and ${exact(ages.noInheritance)} no inheritance; one disorder can list several of each.`;
+  $('#orphanet-dek').textContent = prevalence.disorders ? `The Orphadata products of ${longDate(prevalence.date)} are counted at the level of single disorders, without groups and subtypes. ${exact(genes.genes)} genes are linked to ${exact(genes.disorders)} disorders, and ${pct(genes.perDisorder.counts[0] / genes.disorders)} of these disorders have one gene. ${exact(ages.noOnset)} disorders have no age of onset, and ${exact(ages.noInheritance)} have no inheritance. One disorder can list more than one of each.` : '';
   const plot = (sel, counts, order, aria, noun, name, head) => {
     const keys = ordered(counts, order);
     dotplot({
@@ -2662,7 +2686,8 @@ const renderGtr = () => {
   const dev = GTRS.development;
   const lab = dev['Test developed by laboratory (no manufacturer test name)'] ?? 0;
   const [first, second] = GTRS.countries;
-  $('#gtr-dek').textContent = `${exact(dev['FDA-reviewed (has FDA test name)'] ?? 0)} tests are FDA-reviewed and ${exact(lab)} were developed by the laboratory; ${exact(dev['not stated'] ?? 0)} do not say. ${first.country} hosts ${exact(first.tests)} tests from ${exact(first.labs)} laboratories, ${second.country} ${exact(second.tests)} from ${exact(second.labs)}.`;
+  const named = ({ country }) => (country.startsWith('United') ? `the ${country}` : country);
+  $('#gtr-dek').textContent = `${exact(dev['FDA-reviewed (has FDA test name)'] ?? 0)} tests are FDA-reviewed, ${exact(lab)} were developed by the laboratory, and ${exact(dev['not stated'] ?? 0)} do not state this. The country with the most tests is ${named(first)}, with ${exact(first.tests)} tests from ${exact(first.labs)} laboratories. The next is ${named(second)}, with ${exact(second.tests)} tests from ${exact(second.labs)} laboratories.`;
   const methods = GTRS.methods.slice(0, 15);
   dotplot({
     mount: $('#gtr-methods-chart'),
@@ -2725,7 +2750,7 @@ const renderTherapy = () => {
   const years = Array.from({ length: now - first + 1 }, (_, i) => first + i);
   const cart = T.trials.cart;
   const later = sumOf(Object.values(T.trials).map((t) => sumOf(Object.entries(t.byYear).filter(([y]) => Number(y) > now).map(([, n]) => n))));
-  $('#therapy-dek').textContent = `The ${exact(present.length)} products here are FDA’s gene therapies and gene-modified cells; the first approval year and vector of each were read from its package insert on ${longDate(GENE_THERAPIES_CHECKED)}. FDA’s list holds ${exact(others)} more: cord blood, tissue and cell products without genetic modification, and any approved since then. ${exact(cart.total)} interventional studies mention CAR T cells, ${exact(cart.recruiting)} of them recruiting.`;
+  $('#therapy-dek').textContent = `The year of first approval and the vector of each product were read from its package insert on ${longDate(GENE_THERAPIES_CHECKED)}. The FDA list has ${exact(others)} other products, which are cord blood, tissue and cell products without genetic modification and any products approved after that date. ${exact(cart.total)} interventional studies mention CAR T cells, and ${exact(cart.recruiting)} of them are recruiting.`;
   stackedArea({
     mount: $('#therapy-approvals-chart'),
     years,
@@ -2747,7 +2772,7 @@ const renderTherapy = () => {
     format: (v) => String(v),
     tickFormat: (t) => String(t),
     aria: 'FDA-approved gene therapies by vector or editing method',
-    describe: (r) => tipLines(`${exact(r.value)} products`, r.label, present.filter((g) => g.vector === r.key).map((g) => `${g.trade} ${g.year}, ${g.condition}`).join('; ')),
+    describe: (r) => tipLines(`${exact(r.value)} products`, r.label, ...present.filter((g) => g.vector === r.key).map((g) => `${g.trade} (${g.year}), ${g.condition}`)),
   });
   attachData('#therapy-vectors-chart', 'fda-gene-therapy-vectors', ['Vector', 'Products'], vectorRows);
   const startYears = Array.from({ length: now - 2000 + 1 }, (_, i) => 2000 + i);
@@ -2761,10 +2786,10 @@ const renderTherapy = () => {
     height: 320,
     labelW: 170,
     aria: 'Interventional studies starting each year, by the gene therapy modality their intervention names, log scale',
-    describe: (y) => tipLines(String(y), 'studies starting that year', ...TRIAL_MODALITIES.map((m) => `${m.label}: ${exact(T.trials[m.key].byYear[y] ?? 0)}`)),
+    describe: (y) => tipLines(String(y), 'studies that start in the year', ...TRIAL_MODALITIES.map((m) => `${m.label} ${exact(T.trials[m.key].byYear[y] ?? 0)}`)),
   });
   attachData('#therapy-trials-chart', 'trials-by-modality', ['Start year', ...TRIAL_MODALITIES.map((m) => m.label)], startYears.map((y) => [y, ...TRIAL_MODALITIES.map((m) => T.trials[m.key].byYear[y] ?? 0)]));
-  $('#therapy-trials-note').textContent = `${exact(later)} studies give a planned start after ${now} and are left out.`;
+  $('#therapy-trials-note').textContent = `Studies with a planned start after ${now} are not in the chart (${exact(later)} matches).`;
   hbars({
     mount: $('#therapy-phases-chart'),
     rows: TRIAL_MODALITIES.map((m) => {
@@ -2781,7 +2806,7 @@ const renderTherapy = () => {
     aria: 'Interventional studies by their highest phase, as a share of each modality',
     describe: (r) => {
       const t = T.trials[r.key];
-      return tipLines(`${exact(t.total)} studies`, r.label, ...PHASE_ORDER.filter(([p]) => t.phases[p]).map(([p]) => `${p}: ${exact(t.phases[p])}`), `${exact(t.recruiting)} recruiting`);
+      return tipLines(`${exact(t.total)} studies`, r.label, ...PHASE_ORDER.filter(([p]) => t.phases[p]).map(([p]) => `${p} ${exact(t.phases[p])}`), `${exact(t.recruiting)} recruiting`);
     },
   });
   attachData('#therapy-phases-chart', 'trials-by-phase', ['Modality', ...PHASE_ORDER.map(([p]) => p), 'Recruiting'], TRIAL_MODALITIES.map((m) => [m.label, ...PHASE_ORDER.map(([p]) => T.trials[m.key].phases[p] ?? 0), T.trials[m.key].recruiting]));
@@ -2793,10 +2818,10 @@ const SHORT_TEST = {
 };
 const shortTest = (test) => test.replace(/^(G-banded karyotype|Chromosomal microarray|Exome sequencing|Genome sequencing)/, (m) => SHORT_TEST[m]);
 const MEASURES = [{ key: 'diagnostic', label: 'Diagnostic yield', color: 'var(--accent)' }, { key: 'clinical', label: 'Changed clinical management', color: 'var(--s2)' }];
-const pctRange = (lo, hi) => `${lo}–${hi}%`;
+const pctRange = (lo, hi) => `${lo}% to ${hi}%`;
 
 const renderYield = () => {
-  $('#yield-dek').textContent = 'Clark and colleagues pooled 37 studies of 20,068 children; Miller and colleagues 33 studies of 21,698 people with developmental delay, intellectual disability, autism or congenital anomalies; Srivastava and colleagues 30 articles on neurodevelopmental disorders (NDD). The karyotype figure leaves out Down syndrome and other recognizable chromosomal syndromes.';
+  $('#yield-dek').textContent = 'Clark 2018 pooled 37 studies of 20,068 children. Miller 2010 pooled 33 studies of 21,698 people with developmental delay, intellectual disability, autism or congenital anomalies. Srivastava 2019 pooled 30 articles on neurodevelopmental disorders (NDD). The karyotype value does not include Down syndrome and other recognizable chromosomal syndromes.';
   intervals({
     mount: $('#yield-chart'),
     rows: DIAGNOSTIC_YIELD.map((y) => ({
@@ -2807,13 +2832,13 @@ const renderYield = () => {
     kinds: MEASURES,
     valueText: (r) => (r.value === null ? pctRange(r.lo, r.hi) : `${r.value}%${r.lo === null ? '' : ` (${pctRange(r.lo, r.hi)})`}`),
     aria: 'Diagnostic yield and clinical utility of genetic tests in meta-analyses, with 95% confidence intervals',
-    describe: (r) => tipLines(r.value === null ? pctRange(r.lo, r.hi) : `${r.value}%`, `${r.test}: ${r.measure === 'diagnostic' ? 'diagnostic yield' : 'changed clinical management'}`, r.lo !== null && r.value !== null ? `95% CI ${pctRange(r.lo, r.hi)}` : null, { href: SOURCES[r.source], text: STUDY[r.source] }),
+    describe: (r) => tipLines(r.value === null ? pctRange(r.lo, r.hi) : `${r.value}%`, `${r.measure === 'diagnostic' ? 'diagnostic yield' : 'changed clinical management'}, ${r.test}`, r.lo !== null && r.value !== null ? `95% CI ${pctRange(r.lo, r.hi)}` : null, { href: SOURCES[r.source], text: STUDY[r.source] }),
   });
   attachData('#yield-chart', 'diagnostic-yield', ['Test', 'Measure', 'Percent', 'Low', 'High', 'Source'], DIAGNOSTIC_YIELD.map((y) => [y.test, y.measure, y.value, y.lo, y.hi, STUDY[y.source]]));
 };
 
 const renderPrenatal = () => {
-  $('#prenatal-dek').textContent = `Gil and colleagues pooled 35 studies of singleton pregnancies. Each false-positive rate is shown beside its detection rate. ACMG’s 2021 guidance offers carrier screening to every pregnancy for conditions with a carrier frequency of at least ${CARRIER_TIER3.frequency}: ${exact(CARRIER_TIER3.genes)} autosomal recessive genes, ${exact(CARRIER_TIER3.definitive)} of them definitive in ClinGen when published, plus X-linked genes.`;
+  $('#prenatal-dek').textContent = `Gil 2017 pooled 35 studies of singleton pregnancies. The false-positive rate (FPR) is next to each detection rate. The ACMG guidance of 2021 offers carrier screening to every pregnancy for conditions with a carrier frequency of at least ${CARRIER_TIER3.frequency}. These conditions have ${exact(CARRIER_TIER3.genes)} autosomal recessive genes, ${exact(CARRIER_TIER3.definitive)} of them definitive in ClinGen at publication, and X-linked genes.`;
   intervals({
     mount: $('#prenatal-chart'),
     rows: CFDNA_SCREENING.map((s) => ({
@@ -2841,7 +2866,7 @@ const renderDrivers = () => {
   const nameOf = (code) => coh.names[code] ?? code;
   const byCancer = Object.fromEntries(coh.burden.map((b) => [b.cancer, { cohorts: b.cohorts.length, samples: sumOf(b.cohorts.map((c) => c.samples)) }]));
   const lead = drv.byType[0];
-  $('#drivers-dek').textContent = `IntOGen’s release of ${longDate(release)} covers ${exact(coh.cohorts)} cohorts and ${exact(coh.samples)} tumour samples. Of its ${exact(drv.genes)} driver genes, ${exact(drv.roles.Act ?? 0)} act mostly through activating mutations, ${exact(drv.roles.LoF ?? 0)} through loss of function, and ${exact(drv.roles.ambiguous ?? 0)} have no majority role. ${nameOf(lead.type)} has the most drivers, ${exact(lead.genes)}.`;
+  $('#drivers-dek').textContent = `The IntOGen release of ${longDate(release)} covers ${exact(coh.cohorts)} cohorts and ${exact(coh.samples)} tumor samples. ${exact(drv.roles.Act ?? 0)} driver genes act mostly through activating mutations, ${exact(drv.roles.LoF ?? 0)} act mostly through loss of function, and ${exact(drv.roles.ambiguous ?? 0)} have no majority role. ${nameOf(lead.type)} has the most drivers, ${exact(lead.genes)}.`;
   hbars({
     mount: $('#drivers-types-chart'),
     rows: drv.byType.slice(0, 30).map((t) => ({ key: t.type, label: nameOf(t.type), values: { d: t.genes } })),
@@ -2862,7 +2887,7 @@ const renderDrivers = () => {
     labelShare: 0.12,
     rowH: 18,
     aria: 'Genes that IntOGen calls drivers in the most cancer types, by role',
-    describe: (r) => tipLines(`${exact(r.gene.types)} cancer types`, r.gene.gene, ...DRIVER_ROLES.map(([key, label]) => `${label}: ${exact(r.gene[key])}`)),
+    describe: (r) => tipLines(`${exact(r.gene.types)} cancer types`, r.gene.gene, ...DRIVER_ROLES.map(([key, label]) => `${label} ${exact(r.gene[key])}`)),
   });
   attachData('#drivers-genes-chart', 'intogen-top-drivers', ['Gene', 'Cancer types', ...DRIVER_ROLES.map(([, label]) => label)], drv.top.map((g) => [g.gene, g.types, g.Act, g.LoF, g.ambiguous]));
 };
@@ -2875,14 +2900,14 @@ const renderTcga = () => {
   const values = genes.map((gene) => projects.map((p) => casesOf(gene, p) / p.tested));
   const tested = sumOf(projects.map((p) => p.tested));
   const across = (gene) => sumOf(projects.map((p) => casesOf(gene, p))) / tested;
-  $('#tcga-dek').textContent = `GDC Data Release ${gd.release} of ${longDate(gd.date)}: ${exact(tested)} cases in ${exact(projects.length)} TCGA projects have exome data. Across them, ${genes[0]} carries a somatic mutation in ${pct(across(genes[0]))} of cases and ${genes[1]} in ${pct(across(genes[1]))}. The rows are the ${exact(genes.length)} genes IntOGen calls drivers in the most cancer types.`;
+  $('#tcga-dek').textContent = `In GDC Data Release ${gd.release} of ${longDate(gd.date)}, ${exact(tested)} cases in ${exact(projects.length)} TCGA projects have exome data. ${genes[0]} has a somatic mutation in ${pct(across(genes[0]))} of these cases, and ${genes[1]} in ${pct(across(genes[1]))}. The rows are the ${exact(genes.length)} genes that IntOGen calls drivers in the most cancer types.`;
   shareGrid({
     mount: $('#tcga-chart'),
     rows: genes,
     cols: projects.map((p) => p.project.replace(/^TCGA-/, '')),
     values,
     aria: 'Share of TCGA cases with a somatic mutation in each driver gene, by project',
-    describe: (i, j) => tipLines(`${genes[i]}: ${pct(values[i][j])}`, `of ${projects[j].name} cases, ${projects[j].project}`, `${exact(casesOf(genes[i], projects[j]))} of ${exact(projects[j].tested)} cases with exome data`),
+    describe: (i, j) => tipLines(`${genes[i]} ${pct(values[i][j])}`, `of ${projects[j].name} cases, ${projects[j].project}`, `${exact(casesOf(genes[i], projects[j]))} of ${exact(projects[j].tested)} cases with exome data`),
   });
   attachData('#tcga-chart', 'tcga-driver-mutations', ['Gene', 'Project', 'Cases with a mutation', 'Cases with exome data'], genes.flatMap((gene) => projects.map((p) => [gene, p.project, casesOf(gene, p), p.tested])));
 };
@@ -2897,7 +2922,7 @@ const renderBurden = () => {
   }).filter(Boolean).sort((x, y) => y.median - x.median || x.label.localeCompare(y.label));
   const exomes = rowsFor('WXS');
   const genomes = rowsFor('WGS');
-  $('#burden-dek').textContent = `Each dot is one cohort’s mutations divided by its samples, and the bar marks the median cohort; rows run from the highest median down. Exome cohorts count coding mutations and genome cohorts count mutations anywhere in the genome, so the two are ranked apart: ${exact(exomes.length)} cancer types have exome cohorts and ${exact(genomes.length)} have genome cohorts. ${exact(coh.ages.Pediatric ?? 0)} of the ${exact(coh.cohorts)} cohorts are pediatric and ${exact(coh.kinds.Metastasis ?? 0)} are metastases.`;
+  $('#burden-dek').textContent = `Exome cohorts count coding mutations, and genome cohorts count mutations anywhere in the genome, so each has its own chart. ${exact(exomes.length)} cancer types have exome cohorts and ${exact(genomes.length)} have genome cohorts. ${exact(coh.ages.Pediatric ?? 0)} of the ${exact(coh.cohorts)} cohorts are pediatric, and ${exact(coh.kinds.Metastasis ?? 0)} are metastases.`;
   for (const [id, rows, platform, word] of [['exome', exomes, 'WXS', 'exome'], ['genome', genomes, 'WGS', 'genome']]) {
     dotRows({
       mount: $(`#burden-${id}-chart`),
@@ -2907,7 +2932,7 @@ const renderBurden = () => {
       labelMax: 420,
       rowH: 14,
       aria: `Mutations per sample in each IntOGen ${word} cohort, by cancer type, log scale`,
-      describe: (row, p) => tipLines(`${perSampleText(p.cohort.perSample)} mutations per sample`, p.cohort.cohort, `${row.label}; ${word}, ${exact(p.cohort.samples)} samples, ${p.cohort.age.toLowerCase()}`),
+      describe: (row, p) => tipLines(`${perSampleText(p.cohort.perSample)} mutations per sample`, p.cohort.cohort, row.label, `${exact(p.cohort.samples)} ${word} samples, ${p.cohort.age.toLowerCase()}`),
     });
     attachData(`#burden-${id}-chart`, `intogen-${word}-burden`, ['Cohort', 'Cancer type', 'Age group', 'Samples', 'Mutations per sample'], coh.burden.flatMap((b) => b.cohorts.filter((c) => c.platform === platform).map((c) => [c.cohort, b.name, c.age, c.samples, c.perSample])));
   }
@@ -2920,7 +2945,7 @@ const renderSomatic = () => {
   const onco = CV.oncogenicity;
   const impact = CV.clinicalImpact;
   const largest = gd.programs[0];
-  $('#somatic-dek').textContent = `GDC Data Release ${gd.release}: ${exact(gd.cases)} cases in ${exact(gd.projects)} projects from ${exact(gd.programs.length)} programs; ${largest.program} is the largest, with ${exact(largest.cases)}. In ClinVar, ${exact(CV.origin.somatic ?? 0)} variants have only a somatic origin. Its oncogenicity classes follow the ClinGen, CGC and VICC standard, and its somatic clinical impact uses the AMP/ASCO/CAP tiers; ${exact(impact['Tier I - Strong'] ?? 0)} variants reach Tier I.`;
+  $('#somatic-dek').textContent = `The projects in GDC Data Release ${gd.release} are from ${exact(gd.programs.length)} programs. The largest program is ${largest.program}, with ${exact(largest.cases)} cases. In ClinVar, ${exact(CV.origin.somatic ?? 0)} variants have only a somatic origin. The oncogenicity classes in ClinVar follow the ClinGen, CGC and VICC standard, and the somatic clinical impact uses the AMP/ASCO/CAP tiers. ${exact(impact['Tier I - Strong'] ?? 0)} variants are in Tier I.`;
   dotplot({
     mount: $('#somatic-programs-chart'),
     rows: gd.programs.map((p, i) => ({
@@ -2975,6 +3000,7 @@ const CPIC_LEVEL_COLORS = {
   A: 'var(--s1)', 'A/B': 'var(--s5)', B: 'var(--s3)', 'B/C': 'var(--s4)', C: 'var(--s2)', 'C/D': 'var(--data)', D: 'var(--data-2)', Retired: 'var(--ink-2)',
 };
 const CPIC_ORDER = Object.keys(CPIC_LEVEL_COLORS);
+const cpicLevel = (l) => (l === 'Retired' ? l : `Level ${l}`);
 const CLINPGX_ORDER = ['1A', '1B', '2A', '2B', '3', '4'];
 const CLINPGX_COLORS = {
   '1A': 'var(--s1)', '1B': 'var(--s5)', '2A': 'var(--s3)', '2B': 'var(--s4)', 3: 'var(--s2)', 4: 'var(--data-2)',
@@ -2986,30 +3012,30 @@ const TESTING_LEVELS = [['Testing Required', 'var(--s1)'], ['Testing Recommended
 const renderCpic = () => {
   const { pairs, alleles } = snapshot.cpic;
   const levels = ordered(pairs.levels, CPIC_ORDER);
-  $('#cpic-dek').textContent = `CPIC lists ${exact(pairs.pairs)} gene–drug pairs for ${exact(pairs.genes)} genes and ${exact(pairs.drugs)} drugs, not counting ${exact(pairs.removed)} removed pairs. At level A genotype should change prescribing and at level B it could; at levels C and D no prescribing action is recommended. FDA label annotations call testing required for ${exact(pairs.testing['Testing Required'] ?? 0)} of the pairs and recommended for ${exact(pairs.testing['Testing Recommended'] ?? 0)}. CPIC curates ${exact(alleles.alleles)} alleles in ${exact(alleles.genes.length)} genes.`;
+  $('#cpic-dek').textContent = `CPIC lists ${exact(pairs.pairs)} gene-drug pairs for ${exact(pairs.genes)} genes and ${exact(pairs.drugs)} drugs. ${exact(pairs.removed)} removed pairs are not counted. At level A, the genotype should change prescribing, and at level B, it could. At levels C and D, no prescribing action is recommended. The FDA label annotations call testing required for ${exact(pairs.testing['Testing Required'] ?? 0)} pairs and recommended for ${exact(pairs.testing['Testing Recommended'] ?? 0)} pairs. CPIC curates ${exact(alleles.alleles)} alleles in ${exact(alleles.genes.length)} genes.`;
   hbars({
     mount: $('#cpic-genes-chart'),
     rows: pairs.byGene.slice(0, 30).map((g) => ({
       key: g.gene, label: g.gene, values: g.levels, gene: g,
     })),
-    segments: levels.map((l) => ({ key: l, label: `Level ${l}`, color: CPIC_LEVEL_COLORS[l] ?? 'var(--data)' })),
+    segments: levels.map((l) => ({ key: l, label: cpicLevel(l), color: CPIC_LEVEL_COLORS[l] ?? 'var(--data)' })),
     labelShare: 0.12,
     rowH: 18,
-    aria: 'CPIC gene–drug pairs per gene by CPIC level',
-    describe: (r) => tipLines(`${exact(r.gene.total)} pairs`, r.gene.gene, ...levels.filter((l) => r.gene.levels[l]).map((l) => `Level ${l}: ${exact(r.gene.levels[l])}`)),
+    aria: 'CPIC gene-drug pairs per gene by CPIC level',
+    describe: (r) => tipLines(`${exact(r.gene.total)} pairs`, r.gene.gene, ...levels.filter((l) => r.gene.levels[l]).map((l) => `${cpicLevel(l)} ${exact(r.gene.levels[l])}`)),
   });
-  attachData('#cpic-genes-chart', 'cpic-pairs-by-gene', ['Gene', ...levels.map((l) => `Level ${l}`), 'Total'], pairs.byGene.map((g) => [g.gene, ...levels.map((l) => g.levels[l] ?? 0), g.total]));
+  attachData('#cpic-genes-chart', 'cpic-pairs-by-gene', ['Gene', ...levels.map(cpicLevel), 'Total'], pairs.byGene.map((g) => [g.gene, ...levels.map((l) => g.levels[l] ?? 0), g.total]));
   const cols = [...CLINPGX_ORDER, 'none'];
   const rowTotals = levels.map((l) => sumOf(Object.values(pairs.clinpgx[l] ?? {})));
   const counts = levels.map((l) => cols.map((c) => pairs.clinpgx[l]?.[c] ?? 0));
   shareGrid({
     mount: $('#cpic-levels-chart'),
-    rows: levels.map((l) => `Level ${l}`),
+    rows: levels.map(cpicLevel),
     cols: [...CLINPGX_ORDER, 'None'],
     values: counts.map((row, i) => row.map((n) => (rowTotals[i] ? n / rowTotals[i] : 0))),
     totals: rowTotals,
     aria: 'CPIC levels against ClinPGx levels of evidence, as a share of each CPIC level',
-    describe: (i, j) => tipLines(pct(rowTotals[i] ? counts[i][j] / rowTotals[i] : 0), `of level ${levels[i]} pairs have ${cols[j] === 'none' ? 'no ClinPGx level' : `ClinPGx level ${cols[j]}`}`, `${exact(counts[i][j])} of ${exact(rowTotals[i])}`),
+    describe: (i, j) => tipLines(pct(rowTotals[i] ? counts[i][j] / rowTotals[i] : 0), `of ${levels[i] === 'Retired' ? 'retired' : `level ${levels[i]}`} pairs have ${cols[j] === 'none' ? 'no ClinPGx level' : `ClinPGx level ${cols[j]}`}`, `${exact(counts[i][j])} of ${exact(rowTotals[i])}`),
   });
   attachData('#cpic-levels-chart', 'cpic-and-clinpgx-levels', ['CPIC level', ...cols.map((c) => (c === 'none' ? 'No ClinPGx level' : `ClinPGx ${c}`)), 'Pairs'], levels.map((l, i) => [l, ...counts[i], rowTotals[i]]));
   const fnKeys = FUNCTION_COLORS.filter(([f]) => alleles.genes.some((g) => g.functions[f]));
@@ -3022,17 +3048,17 @@ const renderCpic = () => {
     labelShare: 0.12,
     rowH: 18,
     aria: 'Alleles CPIC curates per gene, by clinical function',
-    describe: (r) => tipLines(`${exact(r.gene.total)} alleles`, r.gene.gene, ...fnKeys.filter(([f]) => r.gene.functions[f]).map(([f]) => `${f}: ${exact(r.gene.functions[f])}`), r.gene.classes.length ? `Gene-specific classes: ${r.gene.classes.join('; ')}` : null),
+    describe: (r) => tipLines(`${exact(r.gene.total)} alleles`, r.gene.gene, ...fnKeys.filter(([f]) => r.gene.functions[f]).map(([f]) => `${f} ${exact(r.gene.functions[f])}`), r.gene.classes.length ? `Gene-specific classes are ${andList(r.gene.classes)}` : null),
   });
-  attachData('#cpic-alleles-chart', 'cpic-alleles-by-function', ['Gene', ...fnKeys.map(([f]) => f), 'Gene-specific classes', 'Total'], alleles.genes.map((g) => [g.gene, ...fnKeys.map(([f]) => g.functions[f] ?? 0), g.classes.join('; '), g.total]));
+  attachData('#cpic-alleles-chart', 'cpic-alleles-by-function', ['Gene', ...fnKeys.map(([f]) => f), 'Gene-specific classes', 'Total'], alleles.genes.map((g) => [g.gene, ...fnKeys.map(([f]) => g.functions[f] ?? 0), g.classes.join(', '), g.total]));
 };
 
 const renderPhenotypes = () => {
   const { groups, genes } = snapshot.cpic.phenotypes;
   const values = groups.map((g) => genes.map((x) => x.shares[g] ?? null));
   const allHigh = genes.filter((x) => Object.values(x.shares).every((v) => v > 0.9));
-  const flagged = allHigh.map((x) => `${x.gene} is above 90% in every group listed; CPIC flags ${exact(x.highRisk.length)} of its ${exact(x.results)} phenotypes.`).join(' ');
-  $('#phenotypes-dek').textContent = `CPIC flags each predicted phenotype for electronic health records; each cell adds the frequencies of the phenotypes flagged as abnormal, priority or high risk. The ${exact(groups.length)} biogeographic groups are CPIC’s. ${flagged}${flagged ? ' ' : ''}Dashed cells have no frequency in CPIC’s tables.`;
+  const flagged = allHigh.map((x) => `${x.gene} is above 90% in every group with a frequency, because CPIC flags ${exact(x.highRisk.length)} of its ${exact(x.results)} phenotypes.`).join(' ');
+  $('#phenotypes-dek').textContent = `CPIC assigns a flag to each predicted phenotype for electronic health records. Each cell is the sum of the frequencies of the phenotypes with the flag abnormal, priority or high risk. CPIC defines the ${exact(groups.length)} biogeographic groups. ${flagged}${flagged ? ' ' : ''}Dashed cells have no frequency in the CPIC tables.`;
   shareGrid({
     mount: $('#phenotypes-chart'),
     rows: groups,
@@ -3043,7 +3069,7 @@ const renderPhenotypes = () => {
     describe: (i, j) => {
       const x = genes[j];
       const v = values[i][j];
-      return v === null ? tipLines(x.gene, `No ${groups[i]} frequency in CPIC’s tables`) : tipLines(`${x.gene}: ${pct(v)}`, `of ${groups[i]} people predicted high risk`, `Counted: ${x.highRisk.join(', ')}`);
+      return v === null ? tipLines(x.gene, `No ${groups[i]} frequency in the CPIC tables`) : tipLines(`${x.gene} ${pct(v)}`, `of ${groups[i]} people have a predicted high-risk phenotype`, `The high-risk phenotypes are ${andList(x.highRisk)}`);
     },
   });
   attachData('#phenotypes-chart', 'cpic-high-risk-phenotypes', ['Group', ...genes.map((x) => x.gene)], groups.map((g, i) => [g, ...values[i].map((v) => v ?? '')]));
@@ -3058,7 +3084,7 @@ const renderCyp2d6 = () => {
     const [group, v] = known(a.freqs).reduce((x, y) => (y[1] > x[1] ? y : x));
     return { name: a.name, group, v };
   }).sort((x, y) => y.v - x.v).slice(0, 3);
-  $('#cyp2d6-dek').textContent = `Each of the ${exact(cy.alleles)} CYP2D6 alleles in CPIC’s tables has a function and an activity value; a person’s activity score adds the values of both alleles and sets the predicted phenotype: 0 poor, 0.25 to 1 intermediate, 1.25 to 2.25 normal, above 2.25 ultrarapid. ${exact(cy.functions['No function'] ?? 0)} alleles have no function. ${peaks.map((p) => `${p.name} reaches ${pct(p.v)} in the ${p.group} group`).join('; ')}.`;
+  $('#cyp2d6-dek').textContent = `Each allele has a function and an activity value. The activity score of a person is the sum of the values of both alleles, and it sets the predicted phenotype. A score of 0 is a poor metabolizer, 0.25 to 1 is intermediate, 1.25 to 2.25 is normal, and above 2.25 is ultrarapid. ${exact(cy.functions['No function'] ?? 0)} alleles have no function. The highest frequency is ${andList(peaks.map((p) => `${pct(p.v)} for ${p.name} (${p.group})`))}.`;
   const alleleValues = groups.map((g) => cy.top.map((a) => a.freqs[g] ?? null));
   shareGrid({
     mount: $('#cyp2d6-alleles-chart'),
@@ -3068,11 +3094,11 @@ const renderCyp2d6 = () => {
     max: Math.max(...alleleValues.flat().filter((v) => v !== null)),
     colKeys: cy.top.map((a) => functionColor[a.function] ?? 'var(--data)'),
     legend: FUNCTION_COLORS.filter(([f]) => cy.top.some((a) => a.function === f)).map(([label, color]) => ({ label, color })),
-    aria: 'Frequency of the commonest CYP2D6 alleles in each CPIC biogeographic group',
+    aria: 'Frequency of the most common CYP2D6 alleles in each CPIC biogeographic group',
     describe: (i, j) => {
       const a = cy.top[j];
       const v = alleleValues[i][j];
-      return tipLines(`${a.name} in ${groups[i]}: ${v === null ? 'no frequency' : pct(v)}`, `${a.function}, activity value ${a.activity ?? 'n/a'}`);
+      return tipLines(v === null ? `${a.name} has no frequency` : `${a.name} ${pct(v)}`, `${groups[i]} group`, `${a.function}, ${a.activity === null || a.activity === undefined ? 'no activity value' : `activity value ${a.activity}`}`);
     },
   });
   attachData('#cyp2d6-alleles-chart', 'cyp2d6-allele-frequencies', ['Allele', 'Function', 'Activity value', ...groups], cy.top.map((a) => [a.name, a.function, a.activity ?? '', ...groups.map((g) => a.freqs[g] ?? '')]));
@@ -3086,7 +3112,7 @@ const renderCyp2d6 = () => {
     labelShare: 0.3,
     labelMax: 220,
     aria: 'Predicted CYP2D6 phenotypes in each CPIC biogeographic group',
-    describe: (r) => tipLines(r.key, 'predicted CYP2D6 phenotypes', ...METABOLIZERS.map(([m]) => `${m}: ${pctOf(r.values[m])}`)),
+    describe: (r) => tipLines(r.key, 'predicted CYP2D6 phenotypes', ...METABOLIZERS.map(([m]) => `${m} ${pctOf(r.values[m])}`)),
   });
   attachData('#cyp2d6-phenotypes-chart', 'cyp2d6-phenotypes', ['Group', ...METABOLIZERS.map(([m]) => m)], groups.map((g) => [g, ...METABOLIZERS.map(([m]) => cy.phenotypes[g]?.[m] ?? 0)]));
   const scoreValues = groups.map((g) => cy.scores.groups[g] ?? cy.scores.bins.map(() => null));
@@ -3108,11 +3134,11 @@ const renderCyp2d6 = () => {
     segments: mixKeys.map(([key, color]) => ({ key, label: key, color })),
     max: 100,
     tickFormat: (t) => `${t}%`,
-    valueText: (r) => `none ${pctOf(r.values['No function'] ?? 0)}`,
+    valueText: (r) => pctOf(r.values['No function'] ?? 0),
     labelShare: 0.3,
     labelMax: 220,
     aria: 'CYP2D6 allele frequency by clinical function in each CPIC biogeographic group',
-    describe: (r) => tipLines(r.key, 'CYP2D6 alleles by function', ...mixKeys.map(([f]) => `${f}: ${pctOf(r.values[f])}`)),
+    describe: (r) => tipLines(r.key, 'CYP2D6 alleles by function', ...mixKeys.map(([f]) => `${f} ${pctOf(r.values[f])}`)),
   });
   attachData('#cyp2d6-function-chart', 'cyp2d6-function-mix', ['Group', ...mixKeys.map(([f]) => f)], groups.map((g) => [g, ...mixKeys.map(([f]) => cy.mix[g]?.[f] ?? 0)]));
 };
@@ -3120,8 +3146,8 @@ const renderCyp2d6 = () => {
 const renderFdaLabels = () => {
   const fda = snapshot.fdaPgx;
   const boxed = fda.sections.find((s) => s.section === 'Boxed Warning')?.rows ?? 0;
-  const typo = fda.folded ? ` ${fda.folded === 1 ? 'One row' : `${exact(fda.folded)} rows`} spelled Onoclogy ${fda.folded === 1 ? 'is' : 'are'} counted as Oncology.` : '';
-  $('#fdalabels-dek').textContent = `FDA’s table, current as of ${longDate(fda.updated)}, gives each drug a row per biomarker, ${exact(fda.rows)} rows in all. ${fda.top[0].biomarker} appears in the most rows, ${exact(fda.top[0].rows)}. ${exact(boxed)} rows put the biomarker in a boxed warning.${typo}`;
+  const typo = fda.folded ? ` ${fda.folded === 1 ? 'One row' : `${exact(fda.folded)} rows`} with the spelling Onoclogy ${fda.folded === 1 ? 'is' : 'are'} counted as Oncology.` : '';
+  $('#fdalabels-dek').textContent = `The table of ${longDate(fda.updated)} has one row for each biomarker of each drug. The biomarker with the most rows is ${fda.top[0].biomarker}, with ${exact(fda.top[0].rows)}. ${exact(boxed)} rows have the biomarker in a boxed warning.${typo}`;
   dotplot({
     mount: $('#fdalabels-areas-chart'),
     rows: fda.areas.map((a, i) => ({
@@ -3129,7 +3155,7 @@ const renderFdaLabels = () => {
     })),
     labelShare: 0.4,
     rowH: 20,
-    aria: 'Rows of FDA’s pharmacogenomic biomarker table by therapeutic area, log scale',
+    aria: "Rows of FDA's pharmacogenomic biomarker table by therapeutic area, log scale",
     describe: (r) => tipLines(`${exact(r.value)} rows`, r.key, pct(r.value / fda.rows)),
   });
   attachData('#fdalabels-areas-chart', 'fda-pgx-areas', ['Therapeutic area', 'Rows'], fda.areas.map((a) => [a.area, a.rows]));
@@ -3142,7 +3168,7 @@ const renderFdaLabels = () => {
     labelShare: 0.4,
     labelMax: 320,
     rowH: 20,
-    aria: 'Biomarkers in the most rows of FDA’s pharmacogenomic biomarker table',
+    aria: "Biomarkers in the most rows of FDA's pharmacogenomic biomarker table",
     describe: (r) => tipLines(`${exact(r.value)} rows`, r.key, pct(r.value / fda.rows)),
   });
   attachData('#fdalabels-biomarkers-chart', 'fda-pgx-biomarkers', ['Biomarker', 'Rows'], fda.top.map((b) => [b.biomarker, b.rows]));
@@ -3154,7 +3180,7 @@ const renderFdaLabels = () => {
     scale: 'linear',
     labelShare: 0.4,
     rowH: 20,
-    aria: 'Label sections that carry pharmacogenomic information in FDA’s table',
+    aria: 'Label sections with pharmacogenomic information in the FDA table',
     describe: (r) => tipLines(`${exact(r.value)} rows`, r.key, pct(r.value / fda.rows)),
   });
   attachData('#fdalabels-sections-chart', 'fda-pgx-label-sections', ['Label section', 'Rows'], fda.sections.map((s) => [s.section, s.rows]));
@@ -3166,7 +3192,7 @@ const renderClinpgx = () => {
   const levels = ordered(ann.levels, CLINPGX_ORDER);
   const cats = Object.keys(ann.categories).sort((a, b) => sumOf(Object.values(ann.categories[b])) - sumOf(Object.values(ann.categories[a])));
   const agencies = Object.keys(lab.sources).sort((a, b) => sumOf(Object.values(lab.sources[b])) - sumOf(Object.values(lab.sources[a])));
-  $('#clinpgx-dek').textContent = `Clinical annotations file of ${longDate(ann.created)}; drug label annotations of ${longDate(lab.created)}. A level 1A annotation is a variant–drug pair in a guideline or in clinical use; level 4 rests on case reports, non-significant studies or lab assays. ${exact(ann.pediatric)} annotations concern children. ${exact(lab.labels)} label annotations come from ${exact(agencies.length)} agencies; ${exact(lab.onFdaList)} are on FDA’s biomarker list and ${exact(lab.cancer)} concern tumour genomes.`;
+  $('#clinpgx-dek').textContent = `The clinical annotations are from ${longDate(ann.created)}, and the drug label annotations are from ${longDate(lab.created)}. A level 1A annotation is a variant-drug pair in a guideline or in clinical use. Level 4 is based on case reports, non-significant studies or lab assays. ${exact(ann.pediatric)} annotations are about children. The ${exact(lab.labels)} label annotations come from ${exact(agencies.length)} agencies. ${exact(lab.onFdaList)} of them are on the FDA biomarker list, and ${exact(lab.cancer)} are about tumor genomes.`;
   const levelTotals = levels.map((l) => ann.levels[l]);
   const counts = levels.map((l) => cats.map((c) => ann.categories[c][l] ?? 0));
   shareGrid({
@@ -3188,7 +3214,7 @@ const renderClinpgx = () => {
     labelShare: 0.12,
     rowH: 18,
     aria: 'Genes with the most ClinPGx clinical annotations, by level of evidence',
-    describe: (r) => tipLines(`${exact(r.gene.total)} annotations`, r.gene.gene, ...levels.filter((l) => r.gene.levels[l]).map((l) => `Level ${l}: ${exact(r.gene.levels[l])}`)),
+    describe: (r) => tipLines(`${exact(r.gene.total)} annotations`, r.gene.gene, ...levels.filter((l) => r.gene.levels[l]).map((l) => `Level ${l} ${exact(r.gene.levels[l])}`)),
   });
   attachData('#clinpgx-genes-chart', 'clinpgx-annotations-by-gene', ['Gene', ...levels.map((l) => `Level ${l}`), 'Total'], ann.genes.map((g) => [g.gene, ...levels.map((l) => g.levels[l] ?? 0), g.total]));
   const testing = TESTING_LEVELS.filter(([t]) => agencies.some((a) => lab.sources[a][t]));
@@ -3198,7 +3224,7 @@ const renderClinpgx = () => {
     segments: testing.map(([key, color]) => ({ key, label: key, color })),
     labelShare: 0.14,
     aria: 'ClinPGx drug label annotations by agency and pharmacogenomic testing level',
-    describe: (r) => tipLines(`${exact(sumOf(Object.values(r.values)))} label annotations`, r.key, ...testing.filter(([t]) => r.values[t]).map(([t]) => `${t}: ${exact(r.values[t])}`)),
+    describe: (r) => tipLines(`${exact(sumOf(Object.values(r.values)))} label annotations`, r.key, ...testing.filter(([t]) => r.values[t]).map(([t]) => `${t} ${exact(r.values[t])}`)),
   });
   attachData('#clinpgx-labels-chart', 'clinpgx-label-annotations', ['Agency', ...testing.map(([t]) => t)], agencies.map((a) => [a, ...testing.map(([t]) => lab.sources[a][t] ?? 0)]));
 };
@@ -3221,7 +3247,7 @@ const renderManhattan = () => {
   const catalogBins = Object.entries(gw.manhattan).flatMap(([chrom, list]) => list.map((b) => [chrom, b]));
   const overCap = catalogBins.filter(([, b]) => b[1] > 300).length;
   const [chrom, top] = catalogBins.reduce((x, y) => (y[1][1] > x[1][1] ? y : x));
-  $('#manhattan-dek').textContent = `${exact(gw.placed)} of the ${exact(gw.associations)} associations carry a GRCh38 position, and ${exact(catalogBins.length)} megabases hold at least one. ${exact(overCap)} megabases pass −log10 p of 300 and are drawn at the cap; the strongest, ${top[4]} for ${top[3]} on chromosome ${chrom}, reaches ${pValue(top[1])}. The catalog’s latest addition is dated ${longDate(gw.latestAdded)}.`;
+  $('#manhattan-dek').textContent = `${exact(gw.placed)} of the ${exact(gw.associations)} associations have a GRCh38 position, and ${exact(catalogBins.length)} megabases have at least one. ${exact(overCap)} megabases are above −log10 p of 300 and are drawn at that cap. The strongest association is ${top[4]} for ${top[3]} on chromosome ${chrom}, with ${pValue(top[1])}. The latest addition to the catalog has the date ${longDate(gw.latestAdded)}.`;
   manhattan({
     mount: $('#manhattan-chart'),
     chromosomes: NUCLEAR.map((c) => ({ chrom: c.chrom, length: c.length, bins: gw.manhattan[c.chrom] ?? [] })),
@@ -3231,7 +3257,7 @@ const renderManhattan = () => {
     describe: (c, b) => tipLines(pValue(b[1]), `${b[3]}${b[4] ? `, ${b[4]}` : ''}`, `${b[5]}, ${megabase(c, b[0])}`, `${exact(b[2])} associations in this megabase`),
   });
   attachData('#manhattan-chart', 'gwas-catalog-manhattan', ['Chromosome', 'Megabase', 'Strongest -log10 p', 'Associations', 'Trait', 'Mapped gene', 'Variant'], catalogBins.map(([c, b]) => [c, b[0], b[1], b[2], b[3], b[4], b[5]]));
-  const contexts = Object.entries(gw.context).sort((x, y) => y[1] - x[1]);
+  const contexts = Object.entries(gw.context).map(([k, n]) => [k === 'Several variants' ? 'More than one variant' : k, n]).sort((x, y) => y[1] - x[1]);
   dotplot({
     mount: $('#manhattan-context-chart'),
     rows: contexts.map(([k, n], i) => ({
@@ -3251,7 +3277,7 @@ const renderGwasGrowth = () => {
   const rows = Object.keys(gw.byYear).sort().map((y) => ({ year: y, partial: y === latestYear, ...gw.byYear[y] }));
   const { sizes } = gw;
   const none = sumOf(sizes.counts[0]);
-  $('#gwasgrowth-dek').textContent = `The catalog records associations with p below 1×10⁻⁵ from each study it curates. ${exact(sizes.studies)} studies list a discovery sample; ${exact(none)} of them, ${pct(none / sizes.studies)}, have no association in the catalog.`;
+  $('#gwasgrowth-dek').textContent = `The catalog records the associations with p below 1×10⁻⁵ from each study it curates. ${exact(sizes.studies)} studies list a discovery sample, and ${exact(none)} of them (${pct(none / sizes.studies)}) have no association in the catalog.`;
   columns({
     mount: $('#gwasgrowth-years-chart'),
     rows,
@@ -3260,7 +3286,7 @@ const renderGwasGrowth = () => {
     overlay: (r) => r.studies,
     label: (r) => r.year,
     aria: 'GWAS Catalog associations and studies by publication year',
-    describe: (r) => tipLines(`${exact(r.associations)} associations`, `from studies published in ${r.year}${r.partial ? ', to date' : ''}`, `${exact(r.studies)} studies with at least one`),
+    describe: (r) => tipLines(`${exact(r.associations)} associations`, `from studies published in ${r.year}${r.partial ? ', to the date of the file' : ''}`, `${exact(r.studies)} studies with at least one`),
   });
   attachData('#gwasgrowth-years-chart', 'gwas-catalog-by-year', ['Year', 'Associations', 'Studies'], rows.map((r) => [r.year, r.associations, r.studies]));
   const most = Math.max(...sizes.counts.flat());
@@ -3289,7 +3315,7 @@ const renderGwasTraits = () => {
   const years = Object.keys(byYear).sort();
   const valueOf = (y, key) => (key === 'other' ? sumOf(rest.map((c) => byYear[y][c] ?? 0)) : byYear[y][key] ?? 0);
   const yearTotal = (y) => sumOf(Object.values(byYear[y]));
-  $('#gwastraits-dek').textContent = `Each association takes the parent category of its first mapped trait, matched by ontology term or by trait name. ${shown[0]} holds ${pct(totals[shown[0]] / gw.associations)} of all associations and ${shown[1]} ${pct(totals[shown[1]] / gw.associations)}; ${pct((totals['Not mapped'] ?? 0) / gw.associations)} could not be placed in a category.`;
+  $('#gwastraits-dek').textContent = `Each association has the parent category of its first mapped trait, matched by ontology term or by trait name. The largest categories are ${shown[0]} with ${pct(totals[shown[0]] / gw.associations)} of all associations and ${shown[1]} with ${pct(totals[shown[1]] / gw.associations)}. ${pct((totals['Not mapped'] ?? 0) / gw.associations)} of the associations have no category.`;
   stackedArea({
     mount: $('#gwastraits-years-chart'),
     years: years.map(Number),
@@ -3299,7 +3325,7 @@ const renderGwasTraits = () => {
     max: 100,
     format: pctOf,
     yFormat: (v) => `${v}%`,
-    head: (i) => `${years[i]}: ${exact(yearTotal(years[i]))} associations`,
+    head: (i) => `${years[i]}, ${exact(yearTotal(years[i]))} associations`,
     aria: 'Share of GWAS Catalog associations by parent trait category and publication year',
   });
   attachData('#gwastraits-years-chart', 'gwas-catalog-categories-by-year', ['Year', ...rankedCats], years.map((y) => [y, ...rankedCats.map((c) => byYear[y][c] ?? 0)]));
@@ -3334,13 +3360,13 @@ const renderGwasTraits = () => {
 
 const renderEffects = () => {
   const e = snapshot.gwas.effects;
-  const orLabel = (i) => (i === e.orEdges.length - 1 ? `≥${e.orEdges[i]}` : `${e.orEdges[i]}–${e.orEdges[i + 1]}`);
-  const rafLabels = e.rafEdges.slice(0, -1).map((lo, j) => `${lo.toFixed(1)}–${e.rafEdges[j + 1].toFixed(1)}`);
+  const orLabel = (i) => (i === e.orEdges.length - 1 ? `≥${e.orEdges[i]}` : `${e.orEdges[i]} to ${e.orEdges[i + 1]}`);
+  const rafLabels = e.rafEdges.slice(0, -1).map((lo, j) => `${lo.toFixed(1)} to ${e.rafEdges[j + 1].toFixed(1)}`);
   const order = e.orEdges.map((_, i) => i).reverse();
   const most = Math.max(...e.counts.flat());
-  const large = e.counts.slice(4);
+  const large = e.counts.filter((_, i) => e.orEdges[i] >= 2);
   const small = e.counts[0];
-  $('#effects-dek').textContent = `Disease traits only, where the catalog’s effect column holds odds ratios above 1. Of the associations with an odds ratio of 2 or more, ${pct(sumOf(large.map((r) => r[0])) / sumOf(large.flat()))} have a risk allele frequency below 0.1; of those below 1.1, ${pct(small[0] / sumOf(small))} do.`;
+  $('#effects-dek').textContent = `Only disease traits are counted, where the effect column of the catalog has an odds ratio above 1. A risk allele frequency below ${e.rafEdges[1]} is found in ${pct(sumOf(large.map((r) => r[0])) / sumOf(large.flat()))} of the associations with an odds ratio of 2 or more, and in ${pct(small[0] / sumOf(small))} of those below ${e.orEdges[1]}.`;
   shareGrid({
     mount: $('#effects-chart'),
     rows: order.map((i) => `OR ${orLabel(i)}`),
@@ -3361,14 +3387,14 @@ const renderPgs = () => {
   const fams = ordered(pg.families, FAMILY_ORDER);
   const years = Object.keys(pg.byYear).sort();
   const toDate = years.map((_, i) => Object.fromEntries(fams.map((f) => [f, sumOf(years.slice(0, i + 1).map((y) => pg.byYear[y][f] ?? 0))])));
-  $('#pgs-dek').textContent = `Release of ${longDate(pg.catalog.release)}: ${exact(pg.catalog.scores)} scores from ${exact(pg.catalog.publications)} publications. Their ${exact(pg.methods)} method names are grouped here into ${exact(fams.length)} families; penalized regression built ${exact(pg.families['Penalized regression'] ?? 0)} scores and genome-wide significant variants alone ${exact(pg.families['Genome-wide significant variants'] ?? 0)}.`;
+  $('#pgs-dek').textContent = `The scores in the release of ${longDate(pg.catalog.release)} are from ${exact(pg.catalog.publications)} publications. This page puts the ${exact(pg.methods)} method names into ${exact(fams.length)} families. ${exact(pg.families['Penalized regression'] ?? 0)} scores use penalized regression, and ${exact(pg.families['Genome-wide significant variants'] ?? 0)} use only genome-wide significant variants.`;
   stackedArea({
     mount: $('#pgs-years-chart'),
     years: years.map(Number),
     series: fams.map((f, i) => ({
       key: f, label: f, color: TRAIT_COLORS[i], values: toDate.map((x) => x[f]),
     })),
-    head: (i) => `${years[i]}: ${exact(sumOf(Object.values(toDate[i])))} scores by year end, ${exact(sumOf(Object.values(pg.byYear[years[i]])))} released that year`,
+    head: (i) => `${years[i]}, ${exact(sumOf(Object.values(toDate[i])))} scores by the end of the year, ${exact(sumOf(Object.values(pg.byYear[years[i]])))} released in the year`,
     aria: 'Polygenic scores in the PGS Catalog by release year and method family',
   });
   attachData('#pgs-years-chart', 'pgs-catalog-by-year', ['Year', ...fams], years.map((y) => [y, ...fams.map((f) => pg.byYear[y][f] ?? 0)]));
@@ -3419,7 +3445,7 @@ const renderPgsAncestry = () => {
       key, label, total, values: Object.fromEntries(segments.map((s) => [s.key, share(s.key)])),
     };
   });
-  $('#pgsancestry-dek').textContent = `Individuals are summed over the samples listed for each score, so a cohort used for many scores counts each time: ${compact(rows[0].total)} entries behind the GWAS, ${compact(rows[1].total)} in development and ${compact(rows[2].total)} in evaluation. Comma-joined categories count as Multiple categories.`;
+  $('#pgsancestry-dek').textContent = `The numbers are sums over the samples listed for each score, so a cohort counts again for each score that uses it. The sums are ${compact(rows[0].total)} entries for the GWAS, ${compact(rows[1].total)} for development and ${compact(rows[2].total)} for evaluation. Categories joined by commas count as Multiple categories.`;
   hbars({
     mount: $('#pgsancestry-chart'),
     rows,
@@ -3437,7 +3463,7 @@ const renderPgsAncestry = () => {
 const renderPgsPerformance = () => {
   const perf = snapshot.pgs.performance;
   const au = perf.auroc;
-  $('#pgsperformance-dek').textContent = `${exact(perf.metrics)} performance metrics, each as its paper reported it: ${exact(au.n)} AUROCs, ${exact(perf.cindex.n)} C-indices with a median of ${perf.cindex.median.toFixed(2)}, and ${exact(perf.r2.n)} R² values with a median of ${perf.r2.median.toFixed(2)}. Covariates differ between papers, so values compare loosely.`;
+  $('#pgsperformance-dek').textContent = `The catalog has ${exact(perf.metrics)} performance metrics, each as its paper reported it. ${exact(au.n)} are AUROCs, ${exact(perf.cindex.n)} are C-indices with a median of ${perf.cindex.median.toFixed(2)}, and ${exact(perf.r2.n)} are R² values. The covariates are different in each paper, so a comparison of values is only approximate.`;
   histo({
     mount: $('#pgsperformance-auroc-chart'),
     bins: au.counts.map((_, i) => i),
@@ -3478,7 +3504,7 @@ const renderHeritability = () => {
   const hp = snapshot.panukb;
   const { eur } = hp;
   const pops = Object.keys(hp.byPop).sort((x, y) => hp.byPop[y].passing - hp.byPop[x].passing || x.localeCompare(y));
-  $('#heritability-dek').textContent = `Pan-UKB estimated SNP heritability for ${exact(hp.phenotypes)} phenotypes in six genetic ancestry groups; ${exact(eur.passing)} European-ancestry estimates pass all of its quality flags. Estimates are on the liability scale, which equals the observed scale for continuous traits.`;
+  $('#heritability-dek').textContent = `Pan-UKB estimated the SNP heritability of ${exact(hp.phenotypes)} phenotypes in ${exact(pops.length)} genetic ancestry groups. ${exact(eur.passing)} European-ancestry estimates pass all of its quality flags. The estimates are on the liability scale, which equals the observed scale for continuous traits.`;
   histo({
     mount: $('#heritability-hist-chart'),
     bins: eur.counts.map((_, i) => i),
@@ -3557,7 +3583,7 @@ const renderOrthologs = () => {
   const deepest = vi >= 0 ? vi : rows.length - 1;
   const vertebrates = v.species.filter((s) => s[3] <= deepest);
   const fewest = [...vertebrates].sort((a, b) => a[4] - b[4]).slice(0, 2);
-  $('#orthologs-dek').textContent = `${exact(v.species.length)} species, ${exact(vertebrates.length)} of them vertebrates, against ${exact(v.genes)} human protein-coding genes. Row medians run from ${pctOf(rows[0].median)} in ${rows[0].key} to ${pctOf(rows[deepest].median)} in ${rows[deepest].key}. The fewest among vertebrates: ${fewest.map((s) => `${s[1]}, ${exact(s[4])} genes`).join('; ')}.`;
+  $('#orthologs-dek').textContent = `${exact(vertebrates.length)} of the species are vertebrates. NCBI compares them with ${exact(v.genes)} human protein-coding genes. The row median changes from ${pctOf(rows[0].median)} in ${rows[0].key} to ${pctOf(rows[deepest].median)} in ${rows[deepest].key}. The vertebrates with the fewest orthologs are ${andList(fewest.map((s) => `${s[1]} (${exact(s[4])} genes)`))}.`;
   dotRows({
     mount: $('#orthologs-chart'),
     rows,
@@ -3571,7 +3597,7 @@ const renderOrthologs = () => {
     describe: (r, p) => tipLines(`${exact(p.s[4])} genes, ${pctOf(p.value)}`, p.s[1], `${label[p.s[2]]}, shares ${r.key} with human`),
   });
   attachData('#orthologs-chart', 'ncbi-orthologs-by-species', ['Tax ID', 'Species', 'Group', 'Deepest shared taxon', 'Human genes with an ortholog', 'Share of human protein-coding genes'],
-    v.species.map((s) => [s[0], s[1], label[s[2]], v.nodes[s[3]].name, s[4], third(share(s[4]) / 100)]));
+    v.species.map((s) => [Number(s[0]), s[1], label[s[2]], v.nodes[s[3]].name, s[4], third(share(s[4]) / 100)]));
 };
 
 const renderDepth = () => {
@@ -3585,7 +3611,7 @@ const renderDepth = () => {
   const pi = nodeAt(d.nodes, 'Primates');
   const beyond = sumOf(d.nodes.slice(vi + 1).map((n) => n.genes));
   const primates = sumOf(d.nodes.slice(0, pi + 1).map((n) => n.genes));
-  $('#depth-dek').textContent = `Of ${exact(d.genes)} human protein-coding genes, ${exact(beyond)} (${pct(beyond / d.genes)}) have an ortholog outside the vertebrates and ${exact(primates)} have orthologs in primates and no further. ${exact(d.none.genes)} have none in any species either source covers.`;
+  $('#depth-dek').textContent = `Of ${exact(d.genes)} human protein-coding genes, ${exact(beyond)} (${pct(beyond / d.genes)}) have an ortholog outside the vertebrates, and ${exact(primates)} have orthologs only in primates.`;
   hbars({
     mount: $('#depth-chart'),
     rows,
@@ -3603,10 +3629,10 @@ const renderModels = () => {
   const segments = [
     { key: 'all', label: 'All methods agree', color: 'var(--s2)' },
     { key: 'most', label: 'At least half agree', color: 'var(--s4)' },
-    { key: 'fewer', label: 'Fewer than half', color: 'var(--data-2)' },
+    { key: 'fewer', label: 'Fewer than half agree', color: 'var(--data-2)' },
   ];
   const fly = m.species.find((s) => s.taxon === '7227');
-  $('#models-dek').textContent = `Alliance release ${m.version}, file of ${longDate(m.generated)}, against ${exact(m.genes)} human protein-coding genes, ${exact(m.disease)} of them with a definitive, strong or moderate ClinGen curation.${fly ? ` In ${fly.name}, all ${fly.methods} methods agree on ${exact(fly.all)} genes.` : ''}`;
+  $('#models-dek').textContent = `The Alliance file of ${longDate(m.generated)} (release ${m.version}) is compared with ${exact(m.genes)} human protein-coding genes. ${exact(m.disease)} of these genes have a definitive, strong or moderate ClinGen curation.${fly ? ` In ${fly.name}, all ${fly.methods} methods agree on ${exact(fly.all)} genes.` : ''}`;
   hbars({
     mount: $('#models-chart'),
     rows: m.species.map((s) => ({
@@ -3619,9 +3645,9 @@ const renderModels = () => {
     labelShare: 0.3,
     labelMax: 220,
     aria: 'Human protein-coding genes with an ortholog in each model organism, by how many prediction methods agree',
-    describe: (r) => tipLines(`${exact(r.s.genes)} genes, ${pct(r.s.genes / m.genes)}`, r.label, `methods compared: ${r.s.methods}`, `all agree: ${exact(r.s.all)}`, `at least half: ${exact(r.s.most)}`, `fewer than half: ${exact(r.s.fewer)}`),
+    describe: (r) => tipLines(`${exact(r.s.genes)} genes, ${pct(r.s.genes / m.genes)}`, r.label, `${r.s.methods} methods compared`, `all agree ${exact(r.s.all)}`, `at least half agree ${exact(r.s.most)}`, `fewer than half agree ${exact(r.s.fewer)}`),
   });
-  attachData('#models-chart', 'alliance-model-orthologs', ['Species', 'Methods', 'Human genes with an ortholog', 'All methods agree', 'At least half agree', 'Fewer than half', 'ClinGen disease genes with an ortholog'],
+  attachData('#models-chart', 'alliance-model-orthologs', ['Species', 'Methods', 'Human genes with an ortholog', 'All methods agree', 'At least half agree', 'Fewer than half agree', 'ClinGen disease genes with an ortholog'],
     m.species.map((s) => [s.name, s.methods, s.genes, s.all, s.most, s.fewer, s.disease]));
   dumbbell({
     mount: $('#models-disease-chart'),
@@ -3647,7 +3673,7 @@ const renderIdentity = () => {
     points: CMP.species.filter((s) => s.node === i && s.median !== null).map((s) => ({ value: s.median, kind: s.kind, s })),
   }));
   const [first, last] = [CMP.nodes[0], CMP.nodes.at(-1)];
-  $('#identity-dek').textContent = `Ensembl release ${CMP.release}, ${exact(CMP.species.length)} species with orthologs of human genes. Row medians run from ${first.median}% in ${first.name} to ${last.median}% in ${last.name}. Ensembl marks ${pct(sumOf(CMP.species.map((s) => s.highConfidence * s.one2one)) / sumOf(CMP.species.map((s) => s.one2one)))} of one-to-one pairs as high confidence.`;
+  $('#identity-dek').textContent = `The orthologs are from Ensembl release ${CMP.release}. The row median changes from ${first.median}% in ${first.name} to ${last.median}% in ${last.name}. Ensembl marks ${pct(sumOf(CMP.species.map((s) => s.highConfidence * s.one2one)) / sumOf(CMP.species.map((s) => s.one2one)))} of one-to-one pairs as high confidence.`;
   dotRows({
     mount: $('#identity-chart'),
     rows,
@@ -3685,7 +3711,7 @@ const renderIdentity = () => {
     valueText: (r) => compact(r.total),
     labelShare: 0.34,
     labelMax: 220,
-    aria: 'Human ortholog pairs in eight Ensembl species by homology type',
+    aria: `Human ortholog pairs in ${keys.length} Ensembl species by homology type`,
     describe: (r) => tipLines(`${exact(r.total)} ortholog pairs`, r.label, `one-to-one ${exact(r.s.one2one)}`, `one-to-many ${exact(r.s.one2many)}`, `many-to-many ${exact(r.s.many2many)}`),
   });
   attachData('#identity-types-chart', 'ensembl-homology-types', ['Species', 'One-to-one', 'One-to-many', 'Many-to-many'], typeRows.map((r) => [r.label, r.s.one2one, r.s.one2many, r.s.many2many]));
@@ -3703,10 +3729,10 @@ const renderIdentity = () => {
       return r.map((n) => (top ? n / top : 0));
     }),
     format: () => '',
-    aria: 'Identity of one-to-one orthologs with human proteins in eight species, in steps of 4%',
+    aria: `Identity of one-to-one orthologs with human proteins in ${keys.length} species, in steps of 4%`,
     describe: (i, j) => tipLines(`${pct(merged[i][j] / totals[i])} of one-to-one orthologs`, nameOf(keys[i]), `identity ${j * 4}% to ${j * 4 + 4}%`),
   });
-  attachData('#identity-hist-chart', 'ensembl-identity-distribution', ['Species', ...Array.from({ length: 25 }, (_, j) => `${j * 4} to ${j * 4 + 4}%`)], keys.map((k, i) => [nameOf(k), ...merged[i]]));
+  attachData('#identity-hist-chart', 'ensembl-identity-distribution', ['Species', ...Array.from({ length: 25 }, (_, j) => `${j * 4}% to ${j * 4 + 4}%`)], keys.map((k, i) => [nameOf(k), ...merged[i]]));
 };
 
 const EUK = snapshot.eukaryotes;
@@ -3720,7 +3746,7 @@ const renderEukaryotes = () => {
   const groups = EUK.groups.map((label, g) => ({ label, g, s: summary(EUK.points.filter((p) => p[2] === g).map((p) => p[1])) })).filter((b) => b.s);
   const longest = points.reduce((a, b) => (b.x > a.x ? b : a));
   const most = points.reduce((a, b) => (b.y > a.y ? b : a));
-  $('#eukaryotes-dek').textContent = `${exact(EUK.total)} species with an annotated reference genome. Human: ${bases(human.x * 1e6)} and ${exact(human.y)} protein-coding genes; the median for mammals is ${exact(groups[0].s.median)}. The longest assembly is ${longest.name}’s, ${bases(longest.x * 1e6)}; the most protein-coding genes as annotated, ${exact(most.y)}, are in ${most.name}.`;
+  $('#eukaryotes-dek').textContent = `The human genome has ${bases(human.x * 1e6)}. The median for mammals is ${exact(groups.find((b) => b.label === 'Mammals').s.median)} genes. The longest assembly is from ${longest.name}, with ${bases(longest.x * 1e6)}. The most annotated protein-coding genes, ${exact(most.y)}, are in ${most.name}.`;
   scatter({
     mount: $('#eukaryotes-chart'),
     points,
@@ -3760,7 +3786,7 @@ const renderPrimates = () => {
     key: String(i), x: yearOfDate(date), y: n50, color: levelOf(level)[1], date, level: levelOf(level)[0], name: PRI.names[name],
   }));
   const L = PRI.levels;
-  $('#primates-dek').textContent = `${exact(PRI.total)} GenBank assemblies of ${exact(PRI.species)} primate species other than human: ${exact(L['Complete Genome'] ?? 0)} complete genomes, ${exact(L.Chromosome ?? 0)} at chromosome level, ${exact(L.Scaffold ?? 0)} scaffolds and ${exact(L.Contig ?? 0)} contig assemblies. ${exact(PRI.apes.filter((a) => a.n50 >= 1e8).length)} ape species have an assembly with a contig N50 of 100 Mb or more.`;
+  $('#primates-dek').textContent = `${exact(L['Complete Genome'] ?? 0)} of the assemblies are complete genomes, ${exact(L.Chromosome ?? 0)} are at chromosome level, ${exact(L.Scaffold ?? 0)} at scaffold level and ${exact(L.Contig ?? 0)} at contig level. ${exact(PRI.apes.filter((a) => a.n50 >= 1e8).length)} ape species have an assembly with a contig N50 of 100 Mb or more.`;
   scatter({
     mount: $('#primates-chart'),
     points,
@@ -3797,7 +3823,7 @@ const conservedGenome = () => sumOf(Object.values(CON.byChrom).map((c) => c.leng
 const renderConservation = () => {
   const genome = conservedGenome();
   const segment = [{ key: 'share', label: 'In conserved elements', color: 'var(--s4)' }];
-  $('#conservation-dek').textContent = `${exact(CON.elements)} elements on chromosomes 1 to 22, X and Y cover ${bases(CON.bases)}, ${pct(CON.bases / genome)} of their sequenced bases. The median element is ${exact(CON.median)} bp and the longest, on chromosome ${CON.longest.chrom}, ${exact(CON.longest.length)} bp. Coding sequence holds ${pct(CON.classes.cds.conserved / CON.bases)} of conserved bases.`;
+  $('#conservation-dek').textContent = `On chromosomes 1 to 22, X and Y, ${exact(CON.elements)} elements cover ${bases(CON.bases)}, which is ${pct(CON.bases / genome)} of the sequenced bases. The median element has ${exact(CON.median)} bp. The longest one has ${exact(CON.longest.length)} bp and is on chromosome ${CON.longest.chrom}. Coding sequence has ${pct(CON.classes.cds.conserved / CON.bases)} of the conserved bases.`;
   hbars({
     mount: $('#conservation-classes-chart'),
     rows: TERRITORY.map(([key, label]) => ({
@@ -3855,10 +3881,10 @@ const renderZoonomia = () => {
       key: 'significant', label: 'Significantly constrained single bases, 240 mammals', values: { v: z.significantShare }, note: `${compact(z.significantBases)} bases`,
     },
     {
-      key: 'phastcons', label: 'Inside phastCons elements, 470 mammals', values: { v: weekly }, note: `${bases(CON.bases)}, recomputed weekly`,
+      key: 'phastcons', label: 'Inside phastCons elements, 470 mammals', values: { v: weekly }, note: `${bases(CON.bases)}, computed again each week`,
     },
   ];
-  $('#zoonomia-dek').textContent = `Of ${compact(z.significantBases)} significantly constrained single bases, ${z.outsideCoding}% lie outside protein-coding exons and ${z.unannotated}% have no functional annotation in ENCODE. The ${exact(z.hcondels)} human-specific deletions in conserved elements average ${z.hcondelLength} bp.`;
+  $('#zoonomia-dek').textContent = `Of the ${compact(z.significantBases)} significantly constrained single bases, ${z.unannotated}% have no functional annotation in ENCODE. The ${exact(z.hcondels)} human-specific deletions in conserved elements have a mean length of ${z.hcondelLength} bp.`;
   hbars({
     mount: $('#zoonomia-chart'),
     rows,
@@ -3894,7 +3920,7 @@ const signedPct = (v) => (v === 0 ? '0' : `${v > 0 ? '+' : '−'}${Math.abs(v)}%
 
 const renderMutation = () => {
   const d = DE_NOVO;
-  $('#mutation-dek').textContent = `${exact(d.mutations)} de novo mutations in ${exact(d.trios)} trios, ${exact(d.phased)} of them traced to a parent. A ${d.hotspot.mb} Mb region of chromosome ${d.hotspot.arm} has a maternal C>G rate up to ${d.hotspot.fold} times the rest of the genome.`;
+  $('#mutation-dek').textContent = `The study has ${exact(d.mutations)} de novo mutations, and ${exact(d.phased)} of them are traced to a parent. In a ${d.hotspot.mb} Mb region of chromosome ${d.hotspot.arm}, the maternal C>G rate is up to ${d.hotspot.fold} times the rate in the rest of the genome.`;
   intervals({
     mount: $('#mutation-chart'),
     rows: d.slopes.map((s) => ({ ...s, kind: s.key })),
@@ -3903,8 +3929,8 @@ const renderMutation = () => {
     kinds: [{ key: 'father', label: 'Father', color: 'var(--s2)' }, { key: 'mother', label: 'Mother', color: 'var(--accent)' }],
     format: (v) => String(v),
     valueText: (r) => `${r.value} per year`,
-    aria: 'De novo mutations per year of the father’s and the mother’s age, with 95% confidence intervals',
-    describe: (r) => tipLines(`${r.value} more per year`, `de novo mutations by ${r.label.toLowerCase()}`, `95% CI ${r.lo} to ${r.hi}`),
+    aria: "De novo mutations per year of the father's and the mother's age, with 95% confidence intervals",
+    describe: (r) => tipLines(`${r.value} more per year`, `de novo mutations by ${lower(r.label)}`, `95% CI ${r.lo} to ${r.hi}`),
   });
   attachData('#mutation-chart', 'de-novo-by-parental-age', ['Parent', 'Mutations per year of age', 'Lower 95% bound', 'Upper 95% bound'], d.slopes.map((s) => [s.label, s.value, s.lo, s.hi]));
   intervals({
@@ -3912,20 +3938,19 @@ const renderMutation = () => {
     rows: d.maternal.map((s) => ({ ...s, kind: 'maternal' })),
     domain: [-0.4, 0.4],
     ticks: [-0.4, 0, 0.4],
-    kinds: [{ key: 'maternal', label: 'Per year of the mother’s age', color: 'var(--accent)' }],
+    kinds: [{ key: 'maternal', label: "Per year of the mother's age", color: 'var(--accent)' }],
     format: signedPct,
     valueText: (r) => `${signedPct(r.value)} per year`,
-    aria: 'Change per year of the mother’s age in her CpG>TpG and C>G de novo mutations',
+    aria: "Change per year of the mother's age in her CpG>TpG and C>G de novo mutations",
     describe: (r) => tipLines(`${signedPct(r.value)} per year`, `${r.label} de novo mutations from mothers`, `95% CI ${signedPct(r.lo)} to ${signedPct(r.hi)}`),
   });
   attachData('#mutation-types-chart', 'maternal-mutation-types', ['Type', 'Change per year (%)', 'Lower 95% bound', 'Upper 95% bound'], d.maternal.map((s) => [s.label, s.value, s.lo, s.hi]));
 };
 
 const renderArchaic = () => {
-  const neandertal = ARCHAIC_ANCESTRY.find((a) => a.label === 'Non-Africans outside Oceania');
   const papuans = ARCHAIC_ANCESTRY.find((a) => a.label === 'Papuans');
   const years = ARCHAIC_GENOMES.map((g) => g.year);
-  $('#archaic-dek').textContent = `${ARCHAIC_GENOMES.length} genomes published from ${Math.min(...years)} to ${Math.max(...years)}, from ${Math.min(...ARCHAIC_GENOMES.map((g) => g.coverage))}-fold to ${Math.max(...ARCHAIC_GENOMES.map((g) => g.coverage))}-fold coverage. Neandertal DNA in non-Africans outside Oceania: ${neandertal.lo}–${neandertal.hi}%; Denisovan ancestry in Papuans: ${papuans.value}% by segment estimate.`;
+  $('#archaic-dek').textContent = `The ${ARCHAIC_GENOMES.length} genomes were published from ${Math.min(...years)} to ${Math.max(...years)} and have a coverage of ${Math.min(...ARCHAIC_GENOMES.map((g) => g.coverage))}-fold to ${Math.max(...ARCHAIC_GENOMES.map((g) => g.coverage))}-fold. By segment estimate, Denisovan ancestry is ${papuans.value}% in Papuans.`;
   dotplot({
     mount: $('#archaic-chart'),
     rows: ARCHAIC_GENOMES.map((g, i) => ({
@@ -3950,16 +3975,16 @@ const renderArchaic = () => {
     ticks: [0, 1, 2, 3],
     kinds: [{ key: 'Neandertal', label: 'Neandertal DNA, range', color: 'var(--s2)' }, { key: 'Denisovan', label: 'Denisovan ancestry, point estimate', color: 'var(--accent)' }],
     format: (v) => `${v}%`,
-    valueText: (r) => (r.value !== null ? `${r.value}%` : `${r.lo}–${r.hi}%`),
+    valueText: (r) => (r.value !== null ? `${r.value}%` : pctRange(r.lo, r.hi)),
     aria: 'Neandertal and Denisovan ancestry in present-day groups',
-    describe: (r) => tipLines(r.value !== null ? `${r.value}%` : `${r.lo}–${r.hi}%`, `${r.a.kind} ancestry, ${r.label}`, r.a.source === 'prufer2017' ? 'Prüfer et al. 2017' : 'Sankararaman et al. 2016'),
+    describe: (r) => tipLines(r.value !== null ? `${r.value}%` : pctRange(r.lo, r.hi), `${r.a.kind} ancestry, ${r.label}`, r.a.source === 'prufer2017' ? 'Prüfer et al. 2017' : 'Sankararaman et al. 2016'),
   });
   attachData('#archaic-ancestry-chart', 'archaic-ancestry', ['Group', 'Archaic source', 'Point estimate (%)', 'Range from (%)', 'Range to (%)'], ARCHAIC_ANCESTRY.map((a) => [a.label, a.kind, a.value, a.lo, a.hi]));
 };
 
 const renderApes = () => {
   const a = APE_GENOMES;
-  $('#apes-dek').textContent = `The six assemblies have ${a.gapless} gapless chromosomes between them and fewer than one error in ${bases(a.errorEvery)}. Gap divergence affects ${a.gapFold[0]} to ${a.gapFold[1]} times as many megabases as single-nucleotide differences; at the MHC, the apes average ${a.mhc.deletions} kb of deletions and ${a.mhc.insertions} kb of insertions against human.`;
+  $('#apes-dek').textContent = `The six assemblies have fewer than one error in ${bases(a.errorEvery)}. Gap divergence affects ${a.gapFold[0]} to ${a.gapFold[1]} times as many megabases as single-nucleotide differences. At the MHC, the apes have on average ${a.mhc.deletions} kb of deletions and ${a.mhc.insertions} kb of insertions in comparison with human.`;
   const fixed = [
     {
       key: 'unaligned', label: 'Not aligned one-to-one with human', value: null, lo: a.unaligned[0], hi: a.unaligned[1], kind: 'range',
@@ -3975,9 +4000,9 @@ const renderApes = () => {
     ticks: [0, 10, 20, 30],
     kinds: [{ key: 'range', label: 'Range across six apes', color: 'var(--s5)' }],
     format: (v) => `${v}%`,
-    valueText: (r) => `${r.lo}–${r.hi}%`,
+    valueText: (r) => pctRange(r.lo, r.hi),
     aria: 'Share of each complete ape genome outside a one-to-one alignment with human, and in highly divergent regions',
-    describe: (r) => tipLines(`${r.lo}–${r.hi}%`, r.label, 'of each ape genome'),
+    describe: (r) => tipLines(pctRange(r.lo, r.hi), r.label, 'of each ape genome'),
   });
   attachData('#apes-fixed-chart', 'ape-genome-divergence', ['Measure', 'From (%)', 'To (%)'], fixed.map((r) => [r.label, r.lo, r.hi]));
   const apes = CMP.species.filter((s) => ['Homininae', 'Hominidae', 'Hominoidea'].includes(CMP.nodes[s.node].name));
@@ -4000,17 +4025,20 @@ const renderApes = () => {
 };
 
 const decode = () => {
-  const value = $('#decoder-input').value;
-  if (!value.trim()) {
-    fill('#decoder-out', h('p', { class: 'none' }, 'Type an identifier, or pick an example below.'));
+  const value = $('#decoder-input').value.trim();
+  if (!value) {
+    fill('#decoder-out');
     return;
   }
   const hit = identify(value, { bands: A.bands });
   if (!hit) {
-    fill('#decoder-out', h('p', { class: 'none' }, `No match for “${value.trim()}”.`));
+    fill('#decoder-out', h('p', { class: 'none' }, `No match for "${value}".`));
     return;
   }
-  const known = EXAMPLES.find((e) => identify(e.id)?.id === hit.id)?.is;
+  const known = EXAMPLES.find((e) => {
+    const example = identify(e.id);
+    return example?.id === hit.id && example.type === hit.type;
+  })?.is;
   fill('#decoder-out', h('dl', {},
     h('dt', {}, 'Type'), h('dd', {}, h('span', { class: 'type' }, hit.type)),
     h('dt', {}, 'ID'), h('dd', {}, h('code', {}, hit.id)),
@@ -4022,7 +4050,7 @@ const decode = () => {
 };
 
 const renderDecoder = () => {
-  fill('#examples', ...EXAMPLES.map((e) => h('button', { type: 'button', class: 'example', 'data-id': e.id, title: e.is }, e.id)));
+  fill('#examples', ...EXAMPLES.map((e) => h('button', { type: 'button', class: 'example', 'data-id': e.id }, e.id)));
   $('#examples').addEventListener('click', (event) => {
     const btn = event.target.closest('[data-id]');
     if (!btn) return;
@@ -4134,28 +4162,41 @@ const DATA_SOURCES = [
 
 const renderSources = () => {
   const host = (url) => new URL(url).hostname.replace(/^www\./, '');
-  const item = (title, url) => h('li', { 'data-search': `${title} ${url}` }, ext(url, title), ' ', h('small', {}, host(url)));
+  const item = (title, url) => h('li', { class: 'row', 'data-search': `${title} ${url}` }, ext(url, title, { class: 'rowlink' }), ' ', h('small', {}, host(url)));
   const group = (title, items) => h('div', { class: 'srcgroup' }, h('h3', {}, title), h('ul', {}, items));
   const titled = (g) => Object.entries(SOURCES).filter(([key]) => SOURCE_TITLES[key]?.[0] === g).map(([key, url]) => item(SOURCE_TITLES[key][1], url));
   fill('#source-list',
     group('Data files', DATA_SOURCES.map(([name, url]) => item(name, url))),
     ...SOURCE_GROUPS.map((g) => [g, titled(g)]).filter(([, items]) => items.length).map(([g, items]) => group(g, items)));
-  const when = day(snapshot.generated);
   fill('#data-use',
-    'Every number on this page, as of ', when, ', is in ', h('a', { href: 'snapshot.json', download: '' }, 'snapshot.json'),
-    '. The code and the weekly rebuild are on ', ext(REPO, 'GitHub'),
-    `. Cite as: Human Genome in Numbers, snapshot of ${when}. ${SITE}`);
+    'The data of this page is in ', h('a', { href: 'snapshot.json', download: '' }, 'snapshot.json'),
+    ', and the code is on ', ext(REPO, 'GitHub'),
+    `. Cite as: Human genome in numbers, snapshot of ${longDate(snapshot.generated.slice(0, 10))}. ${SITE}`);
   fill('#foot',
-    h('p', {}, `Built from public data. Snapshot ${snapshot.generated.slice(0, 16).replace('T', ' ')} UTC. Not an official site of NIH, NCBI, EMBL-EBI, UCSC, ClinGen, FDA or any other source.`),
-    h('p', { class: 'made' }, 'Made by a person, with help from AI tools. Every line, chart and figure was reviewed before publishing; the numbers now refresh on their own each Sunday.'));
+    h('p', {}, 'Not an official site of NIH, NCBI, EMBL-EBI, UCSC, ClinGen, FDA or any other source.'),
+    h('p', { class: 'made' }, 'Made by a person, with help from AI tools. Every line, chart and figure was reviewed before publishing. The numbers update on their own every Sunday.'));
 };
 
-const SEARCHABLE = ['#source-list li', '.fig details.data tbody tr'];
+const applySections = () => {
+  const searched = searching();
+  const found = new Set([...figures.values()].filter((fig) => fig.found).map((fig) => fig.section));
+  const hit = (sec) => found.has(sec.id) || $$('#source-list li, #readme li', sec).some((n) => !n.hidden)
+    || matches(`${sec.dataset.nav ?? ''} ${$('h2', sec)?.textContent ?? ''}`, state.query);
+  $$('main > section').forEach((sec) => { sec.hidden = searched ? sec.id === 'lede' || !hit(sec) : !inLens(sec.dataset.lens, state.lens); });
+  for (const ch of $$('main > .chapter')) {
+    const members = [];
+    for (let n = ch.nextElementSibling; n && !n.classList.contains('chapter'); n = n.nextElementSibling) members.push(n);
+    ch.hidden = members.every((n) => n.hidden);
+  }
+  $$('#jump a').forEach((a) => { a.hidden = $(`#${a.dataset.for}`).hidden; });
+  $('#none').hidden = !searched || $$('main > section').some((sec) => !sec.hidden);
+};
 
 const applySearch = () => {
-  for (const sel of SEARCHABLE) {
-    for (const node of $$(sel)) node.hidden = !matches(node.dataset.search ?? node.textContent, state.query);
-  }
+  for (const fig of figures.values()) filterFigure(fig);
+  for (const node of $$('#source-list li, #readme li')) node.hidden = !matches(node.dataset.search ?? node.textContent, state.query);
+  for (const node of $$('.srcgroup')) node.hidden = $$('li', node).every((li) => li.hidden);
+  applySections();
 };
 
 let searchTimer;
@@ -4165,28 +4206,6 @@ const onSearch = (event) => {
     state.query = event.target.value;
     applySearch();
   }, 120);
-};
-
-const THEME_KEY = 'human-genome-theme';
-const darkQuery = matchMedia('(prefers-color-scheme: dark)');
-const theme = () => document.documentElement.dataset.theme || (darkQuery.matches ? 'dark' : 'light');
-
-const store = {
-  get: (key) => {
-    try {
-      return localStorage.getItem(key);
-    } catch {
-      return null;
-    }
-  },
-  set: (key, value) => {
-    try {
-      localStorage.setItem(key, value);
-    } catch {
-      return false;
-    }
-    return true;
-  },
 };
 
 const RENDERERS = [
@@ -4203,18 +4222,29 @@ const RENDERERS = [
   renderZoonomia, renderMutation, renderArchaic, renderApes,
 ];
 
+const CHUNK_MS = 32;
 let drawRun = 0;
 
-const drawCharts = () => {
+const showAll = () => $$('main > section, main > .chapter').forEach((n) => { n.hidden = false; });
+
+const emptyOnScreen = () => {
+  const next = $$('.chart').find((n) => !n.firstChild && n.offsetParent);
+  return Boolean(next) && next.getBoundingClientRect().top < window.innerHeight;
+};
+
+const drawCharts = (whole = false) => {
   drawRun += 1;
   const run = drawRun;
   delete document.documentElement.dataset.drawn;
+  tip.hide();
+  showAll();
   measureWidths($$('.chart'));
+  applySections();
   const queue = [...RENDERERS];
-  const step = () => {
+  const step = (first) => {
     if (run !== drawRun) return;
-    const until = performance.now() + 32;
-    while (queue.length && performance.now() < until) {
+    const until = performance.now() + CHUNK_MS;
+    while (queue.length && (whole || performance.now() < until || (first && emptyOnScreen()))) {
       const render = queue.shift();
       try {
         render();
@@ -4230,52 +4260,25 @@ const drawCharts = () => {
     applySearch();
     document.documentElement.dataset.drawn = 'true';
   };
-  step();
+  step(true);
 };
 
-const paintTheme = () => {
-  $('#theme').textContent = theme() === 'dark' ? 'Light' : 'Dark';
-  $('#theme').setAttribute('aria-pressed', String(theme() === 'dark'));
-};
-
-const initTheme = () => {
-  const saved = store.get(THEME_KEY);
-  if (saved) document.documentElement.dataset.theme = saved;
-  paintTheme();
-  darkQuery.addEventListener('change', paintTheme);
-  $('#theme').addEventListener('click', () => {
-    const next = theme() === 'dark' ? 'light' : 'dark';
-    document.documentElement.dataset.theme = next;
-    store.set(THEME_KEY, next);
-    paintTheme();
-  });
-};
-
-const applyLens = (lens, push) => {
+const applyLens = (lens) => {
   state.lens = lens;
   $$('#lenses button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lens === lens)));
-  $$('main > section.story').forEach((sec) => { sec.hidden = !inLens(sec.dataset.lens, lens); });
-  for (const ch of $$('main > .chapter')) {
-    const members = [];
-    for (let n = ch.nextElementSibling; n && !n.classList.contains('chapter'); n = n.nextElementSibling) members.push(n);
-    ch.hidden = members.every((n) => n.hidden);
-  }
-  $$('#jump a').forEach((a) => { a.hidden = $(`#${a.dataset.for}`).hidden; });
-  $('#lens-hint').textContent = LENSES.find((l) => l.id === lens).hint;
-  if (push) {
-    history.replaceState(null, '', `${location.pathname}${lensSearch(location.search, lens)}${location.hash}`);
-    drawCharts();
-  }
+  applySections();
 };
 
 const renderLenses = () => {
-  fill('#lenses', ...LENSES.map((l) => h('button', { type: 'button', 'data-lens': l.id, 'aria-pressed': 'false', title: l.hint }, l.label)));
+  fill('#lenses', ...LENSES.map((l) => h('button', { type: 'button', 'data-lens': l.id, 'aria-pressed': 'false' }, l.label)));
   fill('#jump', ...$$('main > .chapter, main > section[data-nav]').map((n) => (n.classList.contains('chapter')
     ? h('a', { href: `#${n.id}`, 'data-for': n.id, class: 'jump-ch' }, $('.chapter-title', n).textContent)
     : h('a', { href: `#${n.id}`, 'data-for': n.id }, n.dataset.nav))));
   $('#lenses').addEventListener('click', (event) => {
     const btn = event.target.closest('button[data-lens]');
-    if (btn) applyLens(btn.dataset.lens, true);
+    if (!btn) return;
+    applyLens(btn.dataset.lens);
+    history.replaceState(null, '', `${location.pathname}${lensSearch(location.search, state.lens)}${location.hash}`);
   });
 };
 
@@ -4291,15 +4294,16 @@ const onResize = () => {
 };
 
 const init = () => {
-  initTheme();
   renderLenses();
   renderHead();
   renderLede();
   renderDecoder();
   renderSources();
-  drawCharts();
-  applyLens(readLens(location.search), false);
-  observeFigures();
+  $('main').removeAttribute('aria-busy');
+  applyLens(readLens(location.search));
+  const target = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+  drawCharts(Boolean(target));
+  target?.scrollIntoView();
   lastWidth = window.innerWidth;
   window.addEventListener('resize', onResize);
   $('#q').addEventListener('input', onSearch);

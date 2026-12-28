@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  waffle, scaleLinear, scaleLog, logTicks, stack, zoomDomain, panDomain, easeOut, spread, squarify, spanTicks,
+  waffle, scaleLinear, scaleLog, logTicks, stack, zoomDomain, panDomain, spread, squarify, spanTicks,
 } from '../../src/lib.js';
 
 const close = (a, b, eps = 1e-6) => Math.abs(a - b) <= eps;
@@ -56,12 +56,6 @@ test('zoomDomain zooms around a point and stays inside limits', () => {
 test('panDomain shifts and clamps', () => {
   assert.deepEqual(panDomain([1900, 1950], 100, [1800, 2026]), [1976, 2026]);
   assert.deepEqual(panDomain([1900, 1950], -200, [1800, 2026]), [1800, 1850]);
-});
-
-test('easeOut eases toward one', () => {
-  assert.equal(easeOut(0), 0);
-  assert.equal(easeOut(1), 1);
-  assert.equal(easeOut(0.5), 0.875);
 });
 
 test('spread keeps labels a minimum gap apart and inside the range', () => {

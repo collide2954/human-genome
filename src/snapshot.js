@@ -1,5 +1,5 @@
 export default {
-  "generated": "2026-12-27T13:04:35.129Z",
+  "generated": "2026-12-28T18:58:00.115Z",
   "asOf": {
     "assembly": "2026-12-27T13:04:35.129Z",
     "sequence": "2026-12-27T13:04:35.129Z",
@@ -30,7 +30,7 @@ export default {
     "regions": "2026-12-27T13:04:35.129Z",
     "expansions": "2026-12-27T13:04:35.129Z",
     "hpo": "2026-12-27T13:04:35.129Z",
-    "orphanet": "2026-12-27T13:04:35.129Z",
+    "orphanet": "2026-12-28T18:58:00.115Z",
     "gtr": "2026-12-27T13:04:35.129Z",
     "fda": "2026-12-27T13:04:35.129Z",
     "trials": "2026-12-27T13:04:35.129Z",
@@ -48,12 +48,7 @@ export default {
     "primates": "2026-12-27T13:04:35.129Z",
     "conservation": "2026-12-27T13:04:35.129Z"
   },
-  "failed": [
-    {
-      "section": "ancient",
-      "error": "HTTP 403 https://dataverse.harvard.edu/api/datasets/:persistentId/?persistentId=doi%3A10.7910%2FDVN%2FFFIDCW"
-    }
-  ],
+  "failed": [],
   "assembly": {
     "grch38": {
       "name": "GRCh38.p14",
@@ -35671,27 +35666,74 @@ export default {
   },
   "orphanet": {
     "genes": {
-      "date": null,
-      "disorders": 0,
-      "genes": 0,
-      "associations": {},
+      "date": "2026-12-14",
+      "disorders": 3450,
+      "genes": 4648,
+      "associations": {
+        "Disease-causing germline mutation(s) in": 5477,
+        "Disease-causing somatic mutation(s) in": 251,
+        "Disease-causing germline mutation(s) (loss of function) in": 1228,
+        "Modifying germline mutation in": 57,
+        "Biomarker tested in": 53,
+        "Candidate gene tested in": 301,
+        "Major susceptibility factor in": 437,
+        "Disease-causing germline mutation(s) (gain of function) in": 215,
+        "Role in the phenotype of": 290,
+        "Part of a fusion gene in": 270
+      },
       "perDisorder": {
         "bins": ["1", "2", "3-5", "6-10", ">10"],
-        "counts": [0, 0, 0, 0, 0]
+        "counts": [2588, 396, 306, 98, 62]
       }
     },
     "prevalence": {
-      "date": null,
-      "disorders": 0,
-      "classes": {}
+      "date": "2026-12-14",
+      "disorders": 5908,
+      "classes": {
+        "Unknown": 1500,
+        "1-9 / 1 000 000": 217,
+        "<1 / 1 000 000": 3520,
+        "1-9 / 100 000": 332,
+        "1-5 / 10 000": 173,
+        "No point prevalence": 149,
+        ">1 / 1000": 5,
+        "6-9 / 10 000": 4,
+        "Not yet documented": 6,
+        "Case reports only": 2
+      }
     },
     "ages": {
-      "date": null,
-      "disorders": 0,
-      "onset": {},
-      "inheritance": {},
-      "noOnset": 0,
-      "noInheritance": 0
+      "date": "2026-12-14",
+      "disorders": 6689,
+      "onset": {
+        "All ages": 708,
+        "Neonatal": 2928,
+        "Infancy": 2488,
+        "Childhood": 1742,
+        "Antenatal": 905,
+        "Adolescent": 913,
+        "Adult": 1602,
+        "Elderly": 434,
+        "No data available": 84,
+        "Not yet documented": 3
+      },
+      "inheritance": {
+        "Autosomal dominant": 1772,
+        "Not applicable": 2110,
+        "Autosomal recessive": 2238,
+        "X-linked recessive": 312,
+        "Unknown": 640,
+        "Mitochondrial inheritance": 36,
+        "X-linked dominant": 97,
+        "Multigenic/multifactorial": 164,
+        "Semi-dominant": 4,
+        "Y-linked": 3,
+        "Oligogenic": 5,
+        "No data available": 17,
+        "Not yet documented": 1
+      },
+      "noOnset": 43,
+      "noInheritance": 125
     }
   },
   "gtr": {
